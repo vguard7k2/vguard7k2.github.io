@@ -1362,15 +1362,13 @@ var PVK=false; /* 지금 판이 미리보기 한 판인지 */
 function stageLabel(){return DAY1?'규칙 배우기':'미리보기'}
 function showTitle(){document.getElementById('wrap').classList.add('cover');
  let h=`<h1>${PC.n} 초소</h1><p class="note" style="font-size:22px;color:#ffc94a">미리보기</p><canvas id="hero" width="640" height="200"></canvas>`;
- h+=`<p class="note">진짜 수비대는 1월 4일부터예요. 오늘은 미리 한 판 해 봐요!</p>`;
+ h+=`<p class="note">진짜 수비대는 1월 4일부터예요. 미리보기는 몇 번이든 다시 할 수 있어요!</p>`;
  h+=`<button class="go" id="pv1">미리보기 한 판 (약 10분)</button>`;
- h+=`<button class="sub" id="pv0">규칙부터 배우기 (첫날 연습, 약 15분)</button>`;
  h+=`<div class="days"><button class="day now" disabled>미리<small>보기</small></button>`+DATES.map((d,i)=>`<button class="day lock" disabled>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}<small></small></button>`).join('')+`</div>`;
  h+=`<p class="note">미리보기 점수는 저장되지 않아요. 1월 4일부터 진짜 점수가 쌓여요.</p>`;
  h+=`<label class="opt"><input type="checkbox" id="few"> 노트북이 느리면 좀비 수 줄이기</label><button class="sub" id="tch">선생님</button>`;
  show(h);
  document.getElementById('pv1').onclick=playPreview;
- document.getElementById('pv0').onclick=()=>{PVK=false;CUR=0;MK=false;HELP=0;STG=1;const f=document.getElementById('few');FEW=!!(f&&f.checked);setMode(true,false);reset();begin()};
  document.getElementById('tch').onclick=teacher}
 /* 미리보기 한 판: 보통 날 규칙(13분 판)을 약 55% 길이로 줄인 판 */
 function playPreview(){PVK=true;CUR=1;MK=false;HELP=2;STG=.8;const f=document.getElementById('few');FEW=!!(f&&f.checked);
@@ -1383,7 +1381,7 @@ function record(){LS=calc();
 function fbBox(){return `<div id="fb" style="margin-top:10px"><p class="note">재미있었나요?</p><div><button class="sub fb1" data-v="재밌어요" style="display:inline-block;margin:6px">😀 재밌어요</button><button class="sub fb1" data-v="보통" style="display:inline-block;margin:6px">🙂 보통</button><button class="sub fb1" data-v="별로" style="display:inline-block;margin:6px">😐 별로</button></div>
  <p class="note">문제는 어땠나요?</p><div><button class="sub fb2" data-v="쉬워요" style="display:inline-block;margin:6px">쉬워요</button><button class="sub fb2" data-v="딱 좋아요" style="display:inline-block;margin:6px">딱 좋아요</button><button class="sub fb2" data-v="어려워요" style="display:inline-block;margin:6px">어려워요</button></div></div>`}
 var _result=result;
-result=function(){_result();const ag=document.getElementById('again');if(ag)ag.textContent='처음으로';
+result=function(){_result();const ag=document.getElementById('again');if(ag){ag.textContent='미리보기 한 판 더';ag.onclick=playPreview}
  const rec={t:ymd(),판:DAY1?'규칙':'미리보기',점수:DAY1?'-':LS.t,맞힘:S.ok+'/'+(S.ok+S.no),재미:'',문제:''};
  const all=loadFB();all.push(rec);saveFB(all);
  const pick=(cls,key)=>document.querySelectorAll('.'+cls).forEach(b=>b.onclick=()=>{rec[key]=b.dataset.v;saveFB(all);document.querySelectorAll('.'+cls).forEach(c=>{c.style.background=c===b?'#ffc94a':'';c.style.color=c===b?'#3a2200':''})});
