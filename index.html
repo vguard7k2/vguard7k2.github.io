@@ -31,10 +31,19 @@ button{font:inherit;cursor:pointer;border:0}
 .mode.main{background:#d9402f;box-shadow:0 5px 0 #7a1f18}
 details{margin-top:16px}summary{cursor:pointer;font-weight:700;color:#4a5aa8}
 .places{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.places input{font-size:15px;padding:6px 8px}
+#tch{position:fixed;right:14px;bottom:12px;background:rgba(255,255,255,.12);color:#cfd6ff;font-size:14px;padding:6px 14px;border-radius:999px}
+.sec{margin-top:22px;padding-top:16px;border-top:2px dashed #e0d0a6}.sec h3{font-size:19px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:90px repeat(3,1fr);gap:6px;align-items:center;font-size:15px}
+.grid button{background:#3a4a8c;color:#fff;border-radius:10px;padding:8px 4px;font-size:14px}.grid button.pv{background:#d9402f}.grid button.ts{background:#6b6250}
+select{font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:2px solid #d8c9a0}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;margin:8px 0}.chk input{width:auto}
+.warn{background:#c0392b;color:#fff;border-radius:10px;padding:8px 14px;font-size:15px;margin:6px 6px 0 0}
+.note{font-size:14px;color:#6b6250;margin-top:6px;line-height:1.5}
 #load{text-align:center;font-size:22px;padding:30px}
 </style></head><body><main>
 <h1>우리 마을 수비대</h1><p class="sub">좀비로부터 우리 마을을 지켜라!</p>
 <div id="app"><div id="load">불러오는 중…</div></div>
+<button id="tch">선생님</button>
 </main>
 <script>
 (()=>{
@@ -65,23 +74,28 @@ function codeScreen(msg){
   $('ok').onclick=go;$('code').onkeydown=e=>{if(e.key=='Enter')go()};$('code').focus()}
 
 /* 2. 학교 설정 (선생님) */
+async function pinHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vgpin:'+p.trim()));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function setupScreen(code,cfg){
   const isNew=!cfg; cfg=cfg||{school:'',kids:['','','','',''],homes:['','',''],places:PLACE_DEF.slice()};
   const hl=['1번 초소 아이의 집','2·3·4번 초소 아이들의 집','5번 초소 아이의 집'];
-  app.innerHTML=`<div class="card"><h2>${isNew?'처음 쓰는 학교 코드예요':'학교 설정 바꾸기'}</h2>
+  app.innerHTML=`<div class="card"><h2>${isNew?'처음 쓰는 학교 코드예요':'학교 설정'}</h2>
   <p class="hint">${isNew?'학교를 설정해 주세요. ':''}이름은 이 학교 코드를 아는 기기에서만 보여요.</p>
   <label>학교 이름 (지도에 표시)</label><input id="sc" value="${esc(cfg.school)}" placeholder="예: 우리분교장">
   ${POSTS.map((p,i)=>`<label>${i+1}번 초소 · ${p.g}학년 문제</label><input id="k${i}" value="${esc(cfg.kids[i])}" placeholder="아이 이름">`).join('')}
   ${hl.map((h,i)=>`<label>${h} 이름표</label><input id="h${i}" value="${esc(cfg.homes[i])}" placeholder="예: 민수네">`).join('')}
   <details><summary>마을 장소 이름 (고르지 않아도 돼요)</summary><div class="places">${cfg.places.map((p,i)=>`<input id="pl${i}" value="${esc(p)}">`).join('')}</div></details>
-  <div class="err" id="err"></div><button class="go" id="ok">저장하기</button>${isNew?'<button class="link" id="back">코드 다시 넣기</button>':''}</div>`;
-  if($('back'))$('back').onclick=()=>codeScreen();
+  <label>${isNew?'선생님 비밀번호 (선생님 칸에 들어갈 때 써요)':'선생님 비밀번호 바꾸기 (바꿀 때만 넣어요)'}</label><input id="pw" type="password" autocomplete="new-password">
+  <div class="err" id="err"></div><button class="go" id="ok">저장하기</button><button class="link" id="back">${isNew?'코드 다시 넣기':'선생님 칸으로'}</button></div>`;
+  $('back').onclick=()=>isNew?codeScreen():teacherScreen(code,cfg);
   $('ok').onclick=async()=>{
-    const n={school:$('sc').value.trim(),kids:POSTS.map((_,i)=>$('k'+i).value.trim()),homes:[0,1,2].map(i=>$('h'+i).value.trim()),places:cfg.places.map((_,i)=>$('pl'+i).value.trim()||PLACE_DEF[i])};
+    const n={school:$('sc').value.trim(),kids:POSTS.map((_,i)=>$('k'+i).value.trim()),homes:[0,1,2].map(i=>$('h'+i).value.trim()),places:cfg.places.map((_,i)=>$('pl'+i).value.trim()||PLACE_DEF[i]),pin:cfg.pin};
     if(!n.school||n.kids.some(x=>!x)){$('err').textContent='학교 이름과 다섯 초소의 이름을 모두 넣어 주세요.';return}
+    const pw=$('pw').value.trim();
+    if(isNew&&pw.length<4){$('err').textContent='선생님 비밀번호를 4글자 이상 정해 주세요.';return}
+    if(pw)n.pin=await pinHash(pw);
     n.homes=n.homes.map((h,i)=>h||(n.kids[POSTS.findIndex(p=>p.h==i)]+'네'));
     $('err').textContent='저장하는 중…';
-    try{await saveCfg(code,n,isNew);ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(n));pickScreen(code,n)}
+    try{await saveCfg(code,n,isNew);ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(n));isNew?pickScreen(code,n):teacherScreen(code,n,'저장했어요.')}
     catch(e){$('err').textContent=e.message=='exists'?'이미 쓰고 있는 코드예요. 다른 코드를 골라 주세요.':'저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}}}
 
 /* 3. 초소 고르기 */
@@ -91,22 +105,68 @@ function pickScreen(code,cfg){
   const draw=()=>{app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">내 초소를 골라요. 이 노트북은 다음부터 기억해요.</p>
     <div class="posts">${POSTS.map((p,i)=>`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
     ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>한 판 맛보기</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button></div>`:''}
-    <div class="err" id="err"></div><button class="link" id="set">학교 설정 바꾸기 (선생님)</button> &nbsp; <button class="link" id="out">다른 학교 코드</button></div>`;
+    <div class="err" id="err"></div></div>`;
     app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{sel=b.dataset.k;ls.set('vg_post',sel);draw()});
-    app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m));
-    $('set').onclick=()=>setupScreen(code,cfg);
-    $('out').onclick=()=>{ls.set('vg_code','');ls.set('vg_post','');codeScreen()}};
+    app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m))};
   draw()}
 
-/* 4. 게임 열기: 빈 이름표를 학교 설정으로 채움 */
-async function launch(cfg,post,mode){
-  $('err').textContent='게임을 불러오는 중… (처음에는 조금 걸려요)';
-  let h;try{h=await (await fetch('g/'+post+'_'+mode+'.html')).text()}catch(e){$('err').textContent='게임을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
+/* 4. 선생님 칸 */
+const DATES=(()=>{const r=[],d=new Date(2027,0,4);while(r.length<16){const w=d.getDay();if(w>0&&w<6)r.push(new Date(d));d.setDate(d.getDate()+1)}return r})();
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+function loginScreen(){
+  const code0=ls.get('vg_code')||'';
+  app.innerHTML=`<div class="card"><h2>선생님 칸</h2><p class="hint">학교 코드와 선생님 비밀번호를 넣어 주세요.</p>
+  <label>학교 코드</label><input id="code" value="${esc(code0)}" autocomplete="off">
+  <label>선생님 비밀번호</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="err" id="err"></div><button class="go" id="ok">들어가기</button><button class="link" id="back">돌아가기</button></div>`;
+  $('back').onclick=()=>location.reload();
+  const go=async()=>{const c=$('code').value.trim(),p=$('pw').value;$('err').textContent='확인하는 중…';
+    let cfg;try{cfg=await loadCfg(c)}catch(e){$('err').textContent='인터넷 연결을 확인해 주세요.';return}
+    if(!cfg){$('err').textContent='없는 학교 코드예요.';return}
+    if(!cfg.pin||cfg.pin!==await pinHash(p)){$('err').textContent='비밀번호가 맞지 않아요.';return}
+    sessionStorage.setItem('vg_t',c);teacherScreen(c,cfg)};
+  $('ok').onclick=go;$('pw').onkeydown=e=>{if(e.key=='Enter')go()};(code0?$('pw'):$('code')).focus()}
+function teacherScreen(code,cfg,msg){
+  const mine=ls.get('vg_code')==code;
+  app.innerHTML=`<div class="card"><h2>선생님 칸 · ${esc(cfg.school)}</h2><p class="hint">${msg?'<b>'+esc(msg)+'</b> ':''}학교 코드: ${esc(code)}</p>
+  <button class="go" id="set" style="margin-top:6px;background:#3a4a8c;box-shadow:0 5px 0 #1b2450">학교 설정 (이름·집·장소·비밀번호)</button>
+  <div class="sec"><h3>초소 바로 열기</h3>
+   <label class="chk"><input type="checkbox" id="dev" checked> 개발자 모드(F9) 켜고 열기</label>
+   <label class="chk">날짜: <select id="day"><option value="">실제 오늘</option><option value="2026-12-21">방학 전 (12/21)</option>${DATES.map(d=>`<option value="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}">${md(d)}${d.getDay()==3?' (수)':''}</option>`).join('')}</select></label>
+   <div class="grid"><span></span><b>미리보기</b><b>본 게임</b><b>테스트판</b>
+   ${POSTS.map((p,i)=>`<span><b>${esc(cfg.kids[i])}</b> ${p.g}학년</span><button class="pv" data-p="${p.k}" data-m="preview">열기</button><button data-p="${p.k}" data-m="release">열기</button><button class="ts" data-p="${p.k}" data-m="test">열기</button>`).join('')}</div>
+   <p class="note">여기서 연 게임의 기록은 아이 기록과 따로 저장돼요. 아이 노트북에서 열어도 아이 기록은 그대로예요.</p></div>
+  <div class="sec"><h3>이 노트북</h3>
+   <p class="note">기억된 학교: ${mine?esc(cfg.school):'없음'} · 기억된 초소: ${(()=>{const k=ls.get('vg_post');const i=POSTS.findIndex(p=>p.k==k);return i<0?'없음':esc(cfg.kids[i])})()}</p>
+   ${mine?'':'<button class="warn" id="use" style="background:#2f9e57">이 노트북을 이 학교로 정하기</button>'}
+   <button class="warn" id="rp">기억된 초소 지우기</button><button class="warn" id="rr">이 노트북 게임 기록 지우기</button>
+   <div class="err" id="err"></div></div>
+  <button class="link" id="out">선생님 칸 나가기</button></div>`;
+  $('set').onclick=()=>setupScreen(code,cfg);
+  app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{dev:$('dev').checked,day:$('day').value,sandbox:true}));
+  if($('use'))$('use').onclick=()=>{ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(cfg));teacherScreen(code,cfg,'이 노트북을 이 학교로 정했어요.')};
+  $('rp').onclick=()=>{ls.set('vg_post','');teacherScreen(code,cfg,'기억된 초소를 지웠어요. 다음에 아이가 초소를 다시 골라요.')};
+  let armed=false;
+  $('rr').onclick=()=>{if(!armed){armed=true;$('rr').textContent='정말 지울까요? 한 번 더 누르세요';$('err').textContent='다섯 초소의 날짜별 점수와 미리보기 기록이 이 노트북에서 모두 지워져요. 되돌릴 수 없어요.';return}
+    let n=0;try{for(const k of Object.keys(localStorage))if(/^p[1-5]_village_/.test(k)){localStorage.removeItem(k);n++}}catch(e){}
+    teacherScreen(code,cfg,`이 노트북 게임 기록을 지웠어요 (${n}개).`)};
+  $('out').onclick=()=>{sessionStorage.removeItem('vg_t');location.reload()}}
+$('tch').onclick=async()=>{const c=sessionStorage.getItem('vg_t');if(c){try{const cfg=await loadCfg(c);if(cfg){teacherScreen(c,cfg);return}}catch(e){}}loginScreen()};
+
+/* 5. 게임 열기: 빈 이름표를 학교 설정으로 채움 */
+async function launch(cfg,post,mode,opt){
+  opt=opt||{};const E=$('err');if(E)E.textContent='게임을 불러오는 중… (처음에는 조금 걸려요)';
+  let h;try{const r=await fetch('g/'+post+'_'+mode+'.html');if(!r.ok)throw 0;h=await r.text()}catch(e){if(E)E.textContent='게임을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
   const T={SC:cfg.school,SC0:cfg.school,H1:cfg.homes[0],H2:cfg.homes[1],H3:cfg.homes[2],H2S:cfg.homes[1].replace(/네$/,'')};
   cfg.kids.forEach((n,i)=>T['K'+(i+1)]=n);
   cfg.places.forEach((p,i)=>T['P'+String(i+1).padStart(2,'0')]=p);
   const js=v=>String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/`/g,'\\`').replace(/\$\{/g,'$\\{').replace(/</g,'\\x3c');
   h=h.replace(/@@([A-Z0-9]+)@@/g,(m,k)=>k in T?js(T[k]):'');
+  if(opt.sandbox)h=h.replace(/_village_/g,'_village_tch_');
+  let pre='';
+  if(opt.day){const [y,m,d]=opt.day.split('-').map(Number);pre+=`<script>(function(){const R=Date,F=new R(${y},${m-1},${d},10,0).getTime()-R.now();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+F)}static now(){return R.now()+F}}window.Date=D})()<\/script>`}
+  if(opt.dev)h=h.replace('</body>',`<script>setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'F9'})),400)<\/script></body>`);
+  if(pre)h=h.replace('<head>','<head>'+pre);
   document.open();document.write(h);document.close()}
 
 /* 시작 */
