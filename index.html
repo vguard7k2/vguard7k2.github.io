@@ -33,7 +33,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;color:#4a5aa8}
 .places{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.places input{font-size:15px;padding:6px 8px}
 #tch{position:fixed;right:14px;bottom:12px;background:rgba(255,255,255,.12);color:#cfd6ff;font-size:14px;padding:6px 14px;border-radius:999px}
 .sec{margin-top:22px;padding-top:16px;border-top:2px dashed #e0d0a6}.sec h3{font-size:19px;margin-bottom:6px}
-.grid{display:grid;grid-template-columns:90px repeat(3,1fr);gap:6px;align-items:center;font-size:15px}
+.grid{display:grid;grid-template-columns:90px repeat(4,1fr);gap:6px;align-items:center;font-size:15px}
 .grid button{background:#3a4a8c;color:#fff;border-radius:10px;padding:8px 4px;font-size:14px}.grid button.pv{background:#d9402f}.grid button.ts{background:#6b6250}
 select{font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:2px solid #d8c9a0}
 .chk{display:flex;align-items:center;gap:8px;font-size:15px;margin:8px 0}.chk input{width:auto}
@@ -104,10 +104,10 @@ function pickScreen(code,cfg){
   const pre=new Date()<new Date(2027,0,4);
   const draw=()=>{app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">내 초소를 골라요. 이 노트북은 다음부터 기억해요.</p>
     <div class="posts">${POSTS.map((p,i)=>`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
-    ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>한 판 맛보기</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button></div>`:''}
+    ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>한 판 맛보기</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button><button class="mode" data-m="coop" style="grid-column:1/-1;background:#b0407a;box-shadow:0 5px 0 #6a1f48">🤝 협동 미리보기<small>다섯 초소가 함께 · 한 판 약 15분</small></button></div>`:''}
     <div class="err" id="err"></div></div>`;
     app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{sel=b.dataset.k;ls.set('vg_post',sel);draw()});
-    app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m))};
+    app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m,{code}))};
   draw()}
 
 /* 4. 선생님 칸 */
@@ -133,9 +133,11 @@ function teacherScreen(code,cfg,msg){
   <div class="sec"><h3>초소 바로 열기</h3>
    <label class="chk"><input type="checkbox" id="dev" checked> 개발자 모드(F9) 켜고 열기</label>
    <label class="chk">날짜: <select id="day"><option value="">실제 오늘</option><option value="2026-12-21">방학 전 (12/21)</option>${DATES.map(d=>`<option value="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}">${md(d)}${d.getDay()==3?' (수)':''}</option>`).join('')}</select></label>
-   <div class="grid"><span></span><b>미리보기</b><b>본 게임</b><b>테스트판</b>
-   ${POSTS.map((p,i)=>`<span><b>${esc(cfg.kids[i])}</b> ${p.g}학년</span><button class="pv" data-p="${p.k}" data-m="preview">열기</button><button data-p="${p.k}" data-m="release">열기</button><button class="ts" data-p="${p.k}" data-m="test">열기</button>`).join('')}</div>
+   <div class="grid"><span></span><b>미리보기</b><b>본 게임</b><b>테스트판</b><b>협동</b>
+   ${POSTS.map((p,i)=>`<span><b>${esc(cfg.kids[i])}</b> ${p.g}학년</span><button class="pv" data-p="${p.k}" data-m="preview">열기</button><button data-p="${p.k}" data-m="release">열기</button><button class="ts" data-p="${p.k}" data-m="test">열기</button><button class="pv" style="background:#b0407a" data-p="${p.k}" data-m="coop">열기</button>`).join('')}</div>
    <p class="note">여기서 연 게임의 기록은 아이 기록과 따로 저장돼요. 아이 노트북에서 열어도 아이 기록은 그대로예요.</p></div>
+  <div class="sec"><h3>협동방</h3><p class="note">협동판은 같은 학교 코드로 들어온 노트북끼리 한 방에 모여요. 선생님 칸에서 연 협동판도 같은 방에 들어가요(아이 초소 자리를 차지해요).</p>
+   <button class="warn" id="cclr" style="background:#3a4a8c">협동방 정리하기 (나간 친구 표시 지우기)</button></div>
   <div class="sec"><h3>이 노트북</h3>
    <p class="note">기억된 학교: ${mine?esc(cfg.school):'없음'} · 기억된 초소: ${(()=>{const k=ls.get('vg_post');const i=POSTS.findIndex(p=>p.k==k);return i<0?'없음':esc(cfg.kids[i])})()}</p>
    ${mine?'':'<button class="warn" id="use" style="background:#2f9e57">이 노트북을 이 학교로 정하기</button>'}
@@ -143,7 +145,9 @@ function teacherScreen(code,cfg,msg){
    <div class="err" id="err"></div></div>
   <button class="link" id="out">선생님 칸 나가기</button></div>`;
   $('set').onclick=()=>setupScreen(code,cfg);
-  app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{dev:$('dev').checked,day:$('day').value,sandbox:true}));
+  $('cclr').onclick=async()=>{const id=await docId(code)+'_coop',q=['p1','p2','p3','p4','p5'].map(k=>'updateMask.fieldPaths='+k).join('&'),f={};['p1','p2','p3','p4','p5'].forEach(k=>f[k]={stringValue:''});
+    try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'협동방을 정리했어요.')}catch(e){$('err').textContent='정리하지 못했어요.'}};
+  app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{code,dev:$('dev').checked,day:$('day').value,sandbox:true}));
   if($('use'))$('use').onclick=()=>{ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(cfg));teacherScreen(code,cfg,'이 노트북을 이 학교로 정했어요.')};
   $('rp').onclick=()=>{ls.set('vg_post','');teacherScreen(code,cfg,'기억된 초소를 지웠어요. 다음에 아이가 초소를 다시 골라요.')};
   let armed=false;
@@ -157,13 +161,14 @@ $('tch').onclick=async()=>{const c=sessionStorage.getItem('vg_t');if(c){try{cons
 async function launch(cfg,post,mode,opt){
   opt=opt||{};const E=$('err');if(E)E.textContent='게임을 불러오는 중… (처음에는 조금 걸려요)';
   let h;try{const r=await fetch('g/'+post+'_'+mode+'.html');if(!r.ok)throw 0;h=await r.text()}catch(e){if(E)E.textContent='게임을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
+  let pre='';
   const T={SC:cfg.school,SC0:cfg.school,H1:cfg.homes[0],H2:cfg.homes[1],H3:cfg.homes[2],H2S:cfg.homes[1].replace(/네$/,'')};
   cfg.kids.forEach((n,i)=>T['K'+(i+1)]=n);
   cfg.places.forEach((p,i)=>T['P'+String(i+1).padStart(2,'0')]=p);
   const js=v=>String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/`/g,'\\`').replace(/\$\{/g,'$\\{').replace(/</g,'\\x3c');
   h=h.replace(/@@([A-Z0-9]+)@@/g,(m,k)=>k in T?js(T[k]):'');
   if(opt.sandbox)h=h.replace(/_village_/g,'_village_tch_');
-  let pre='';
+  if(mode=='coop'&&opt.code){const room=await docId(opt.code)+'_coop';pre+=`<script>var COOP=${JSON.stringify({base:FB.base,key:FB.key,room,me:post,names:cfg.kids}).replace(/</g,'\\u003c')}<\/script>`}
   if(opt.day){const [y,m,d]=opt.day.split('-').map(Number);pre+=`<script>(function(){const R=Date,F=new R(${y},${m-1},${d},10,0).getTime()-R.now();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+F)}static now(){return R.now()+F}}window.Date=D})()<\/script>`}
   if(opt.dev)h=h.replace('</body>',`<script>setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'F9'})),400)<\/script></body>`);
   if(pre)h=h.replace('<head>','<head>'+pre);
