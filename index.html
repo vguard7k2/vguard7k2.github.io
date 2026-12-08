@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>우리 마을 수비대</title>
+<style>
+:root{--night:#17203f;--deep:#0d1330;--lamp:#ffc94a;--paper:#fff8e6;--ink:#1c2340;--danger:#e8503f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:radial-gradient(ellipse at 50% 0,#26336a,var(--deep) 70%);color:#fff;font-family:'Malgun Gothic','Noto Sans KR',sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:46px;color:var(--lamp);text-align:center;text-shadow:0 5px 0 var(--deep);letter-spacing:-1px}
+.sub{text-align:center;opacity:.8;margin:8px 0 30px;font-size:17px}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:24px 26px;box-shadow:0 0 0 4px var(--lamp),0 10px 0 4px rgba(0,0,0,.35)}
+.card h2{font-size:24px;margin-bottom:6px}.card p.hint{font-size:15px;color:#6b6250;margin-bottom:14px;line-height:1.5}
+label{display:block;font-size:15px;font-weight:700;margin:12px 0 4px}
+input{width:100%;font:inherit;font-size:19px;padding:10px 14px;border:2px solid #d8c9a0;border-radius:12px;background:#fff;color:var(--ink)}
+input:focus{outline:3px solid var(--lamp);border-color:#c99a2e}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer;border:0}
+.go{display:block;width:100%;margin-top:20px;background:#2f9e57;color:#fff;font-size:22px;font-weight:700;padding:14px;border-radius:999px;box-shadow:0 5px 0 #1b6a39}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #1b6a39}
+.link{background:none;color:#4a5aa8;text-decoration:underline;font-size:15px;margin-top:14px}
+.err{color:var(--danger);font-weight:700;margin-top:10px;min-height:1.2em}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.post{background:#fff;border:3px solid #e6d6ad;border-radius:16px;padding:14px;text-align:left;color:var(--ink)}
+.post b{display:block;font-size:24px}.post span{font-size:14px;color:#6b6250}
+.post.on{border-color:#2f9e57;background:#eaf8ee}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.mode{border-radius:18px;padding:16px;font-size:20px;font-weight:700;color:#fff;background:#3a4a8c;box-shadow:0 5px 0 #1b2450}
+.mode small{display:block;font-size:13px;font-weight:400;opacity:.9;margin-top:4px}
+.mode.main{background:#d9402f;box-shadow:0 5px 0 #7a1f18}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;color:#4a5aa8}
+.places{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.places input{font-size:15px;padding:6px 8px}
+#load{text-align:center;font-size:22px;padding:30px}
+</style></head><body><main>
+<h1>우리 마을 수비대</h1><p class="sub">좀비로부터 우리 마을을 지켜라!</p>
+<div id="app"><div id="load">불러오는 중…</div></div>
+</main>
+<script>
+(()=>{
+const FB={key:'AIzaSyDh8n9OxNuvHjeA8dXbjWQx98HRj35kvMU',base:'https://firestore.googleapis.com/v1/projects/village-guard-819da/databases/(default)/documents/vg7k2q/'};
+const POSTS=[{k:'p1',g:5,h:0},{k:'p2',g:4,h:1},{k:'p3',g:2,h:1},{k:'p4',g:4,h:1},{k:'p5',g:3,h:2}];
+const PLACE_DEF=['마을 경로당','강가 교회','중학교','체육관','보건진료소','슈퍼','게이트볼장','늪','펜션','언덕 교회','마을회관','윗마을 경로당','농협','안길','마을길','중학교','마을'];
+const $=id=>document.getElementById(id), app=$('app');
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function docId(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vg7k2q:'+code.trim().toLowerCase()));return 's_'+[...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function loadCfg(code){
+  const r=await fetch(FB.base+await docId(code)+'?key='+FB.key);
+  if(r.status==404)return null; if(!r.ok)throw new Error('net');
+  const j=await r.json();return JSON.parse(j.fields.cfg.stringValue)}
+async function saveCfg(code,cfg,isNew){
+  const u=FB.base+await docId(code)+'?key='+FB.key+'&updateMask.fieldPaths=cfg'+(isNew?'&currentDocument.exists=false':'');
+  const r=await fetch(u,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{cfg:{stringValue:JSON.stringify(cfg)}}})});
+  if(!r.ok)throw new Error(r.status==409||r.status==400?'exists':'net')}
+
+/* 1. 학교 코드 */
+function codeScreen(msg){
+  app.innerHTML=`<div class="card"><h2>학교 코드</h2><p class="hint">선생님께 받은 학교 코드를 넣어 주세요. 이 노트북에서는 한 번만 넣으면 돼요.</p>
+  <input id="code" autocomplete="off" placeholder="학교 코드"><div class="err" id="err">${msg||''}</div><button class="go" id="ok">들어가기</button></div>`;
+  const go=async()=>{const c=$('code').value.trim();if(c.length<4){$('err').textContent='코드를 4글자 이상 넣어 주세요.';return}
+    $('err').textContent='확인하는 중…';
+    try{const cfg=await loadCfg(c);if(!cfg){setupScreen(c,null);return}ls.set('vg_code',c);ls.set('vg_cfg',JSON.stringify(cfg));pickScreen(c,cfg)}
+    catch(e){$('err').textContent='인터넷 연결을 확인해 주세요.'}};
+  $('ok').onclick=go;$('code').onkeydown=e=>{if(e.key=='Enter')go()};$('code').focus()}
+
+/* 2. 학교 설정 (선생님) */
+function setupScreen(code,cfg){
+  const isNew=!cfg; cfg=cfg||{school:'',kids:['','','','',''],homes:['','',''],places:PLACE_DEF.slice()};
+  const hl=['1번 초소 아이의 집','2·3·4번 초소 아이들의 집','5번 초소 아이의 집'];
+  app.innerHTML=`<div class="card"><h2>${isNew?'처음 쓰는 학교 코드예요':'학교 설정 바꾸기'}</h2>
+  <p class="hint">${isNew?'학교를 설정해 주세요. ':''}이름은 이 학교 코드를 아는 기기에서만 보여요.</p>
+  <label>학교 이름 (지도에 표시)</label><input id="sc" value="${esc(cfg.school)}" placeholder="예: 우리분교장">
+  ${POSTS.map((p,i)=>`<label>${i+1}번 초소 · ${p.g}학년 문제</label><input id="k${i}" value="${esc(cfg.kids[i])}" placeholder="아이 이름">`).join('')}
+  ${hl.map((h,i)=>`<label>${h} 이름표</label><input id="h${i}" value="${esc(cfg.homes[i])}" placeholder="예: 민수네">`).join('')}
+  <details><summary>마을 장소 이름 (고르지 않아도 돼요)</summary><div class="places">${cfg.places.map((p,i)=>`<input id="pl${i}" value="${esc(p)}">`).join('')}</div></details>
+  <div class="err" id="err"></div><button class="go" id="ok">저장하기</button>${isNew?'<button class="link" id="back">코드 다시 넣기</button>':''}</div>`;
+  if($('back'))$('back').onclick=()=>codeScreen();
+  $('ok').onclick=async()=>{
+    const n={school:$('sc').value.trim(),kids:POSTS.map((_,i)=>$('k'+i).value.trim()),homes:[0,1,2].map(i=>$('h'+i).value.trim()),places:cfg.places.map((_,i)=>$('pl'+i).value.trim()||PLACE_DEF[i])};
+    if(!n.school||n.kids.some(x=>!x)){$('err').textContent='학교 이름과 다섯 초소의 이름을 모두 넣어 주세요.';return}
+    n.homes=n.homes.map((h,i)=>h||(n.kids[POSTS.findIndex(p=>p.h==i)]+'네'));
+    $('err').textContent='저장하는 중…';
+    try{await saveCfg(code,n,isNew);ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(n));pickScreen(code,n)}
+    catch(e){$('err').textContent=e.message=='exists'?'이미 쓰고 있는 코드예요. 다른 코드를 골라 주세요.':'저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}}}
+
+/* 3. 초소 고르기 */
+function pickScreen(code,cfg){
+  let sel=ls.get('vg_post');
+  const pre=new Date()<new Date(2027,0,4);
+  const draw=()=>{app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">내 초소를 골라요. 이 노트북은 다음부터 기억해요.</p>
+    <div class="posts">${POSTS.map((p,i)=>`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
+    ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>한 판 맛보기</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button></div>`:''}
+    <div class="err" id="err"></div><button class="link" id="set">학교 설정 바꾸기 (선생님)</button> &nbsp; <button class="link" id="out">다른 학교 코드</button></div>`;
+    app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{sel=b.dataset.k;ls.set('vg_post',sel);draw()});
+    app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m));
+    $('set').onclick=()=>setupScreen(code,cfg);
+    $('out').onclick=()=>{ls.set('vg_code','');ls.set('vg_post','');codeScreen()}};
+  draw()}
+
+/* 4. 게임 열기: 빈 이름표를 학교 설정으로 채움 */
+async function launch(cfg,post,mode){
+  $('err').textContent='게임을 불러오는 중… (처음에는 조금 걸려요)';
+  let h;try{h=await (await fetch('g/'+post+'_'+mode+'.html')).text()}catch(e){$('err').textContent='게임을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
+  const T={SC:cfg.school,SC0:cfg.school,H1:cfg.homes[0],H2:cfg.homes[1],H3:cfg.homes[2],H2S:cfg.homes[1].replace(/네$/,'')};
+  cfg.kids.forEach((n,i)=>T['K'+(i+1)]=n);
+  cfg.places.forEach((p,i)=>T['P'+String(i+1).padStart(2,'0')]=p);
+  const js=v=>String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/`/g,'\\`').replace(/\$\{/g,'$\\{').replace(/</g,'\\x3c');
+  h=h.replace(/@@([A-Z0-9]+)@@/g,(m,k)=>k in T?js(T[k]):'');
+  document.open();document.write(h);document.close()}
+
+/* 시작 */
+(async()=>{const code=ls.get('vg_code');if(!code){codeScreen();return}
+  let cfg=null;try{cfg=await loadCfg(code)}catch(e){try{cfg=JSON.parse(ls.get('vg_cfg'))}catch(_){}}
+  if(!cfg){codeScreen('학교 설정을 찾지 못했어요. 코드를 다시 넣어 주세요.');return}
+  ls.set('vg_cfg',JSON.stringify(cfg));pickScreen(code,cfg)})();
+})();
+</script></body></html>
