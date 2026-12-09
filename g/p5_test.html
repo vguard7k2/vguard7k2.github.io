@@ -530,7 +530,7 @@ function update(dt){
  }
  for(const z of S.z)if(z.hp<=0&&!z.gone){z.gone=true;S.kills++;if(z.k==(DAY1?'mid':'boss'))S.won=true;const gv=z.T.boss?z.T.gold:z.T.gold/MOB();S.pouch+=gv;const g=Math.floor(S.pouch);S.pouch-=g;S.money+=g;S.score+=z.T.pt;
   if(S.comboT<=0){S.combo=0;S.cx=0;S.cy=0}S.combo++;S.comboT=.3;S.cx+=z.x;S.cy+=z.y;
-  if(z.k=='mid'){S.hp=S.hp>0?Math.min(100,S.hp+20):S.hp;say('중간 보스를 물리쳤어요! +80원, 초소 +20%',5)}
+  if(z.k=='mid'){S.hp=S.hp>0?Math.min(100,S.hp+20):S.hp;say('중간 보스를 물리쳤어요! +80원, 체력 +20%',5)}
   if(z.T.boss||z.k=='pot')S.fx.push({k:'die',x:z.x,y:z.y-30,gold:Math.max(1,Math.round(gv)),s:z.T.boss?2.4:.9,t:.75,dur:.75});
   else if(S.fx.length<240)S.fx.push({k:'fly',zk:z.k,x:z.x,y:z.y-(z.T.air?40:0),vx:30+Math.random()*90,vy:60+Math.random()*80,sp:(Math.random()<.5?-1:1)*(6+Math.random()*7),t:.55,dur:.55})}
  if(S.comboT>0){S.comboT-=dt;if(S.comboT<=0&&S.combo>=6)S.fx.push({k:'combo',x:S.cx/S.combo,y:S.cy/S.combo-70,n:S.combo,t:1.1,dur:1.1})}
@@ -543,7 +543,7 @@ function update(dt){
 const boss=()=>S.z.find(z=>z.T.boss);
 const ACT={
  money:{n:'💰 돈 문제',on:()=>true,cd:0},
- repair:{n:'🔧 긴급 수리',on:()=>S.hp>0&&S.hp<=30&&S.repairWave!=S.wave,cd:30,why:'초소 30% 이하'},
+ repair:{n:'🔧 긴급 수리',on:()=>S.hp>0&&S.hp<=30&&S.repairWave!=S.wave,cd:30,why:'체력 30% 이하'},
  freeze:{n:'❄️ 시간 얼리기',on:()=>S.z.some(z=>z.d/z.L>.72),cd:30,why:'좀비가 가까이'},
  revive:{n:'💡 초소 다시 켜기',on:()=>S.hp<=0,cd:0,why:'초소가 꺼졌을 때'},
  ult:{n:'💥 필살기 충전',on:()=>S.ult||S.z.length>=Math.round(28*MOB()),cd:30,why:'좀비가 몰릴 때'},
@@ -649,7 +649,7 @@ function show(h){const o=$('over');o.innerHTML='<div class="panel">'+h+'</div>';
 function begin(){$('over').style.display='none';S.state='play';if(!DAY1)say('동그라미 자리를 눌러 타워를 세워요!',5)}
 /* 문제창 */
 const bar=$('acts');
-const BTN={repair:['긴급 수리','초소 +30%','초소 30% 이하'],freeze:['시간 얼리기','5초 멈춤','좀비가 가까이'],revive:['초소 켜기','불 다시 켜기','꺼졌을 때'],ult:['필살기','좀비 모두 공격','좀비가 몰리면'],boss:['방패 깨기','보스 공격','잠시 뒤']};
+const BTN={repair:['긴급 수리','체력 +30%','체력 30% 이하'],freeze:['시간 얼리기','5초 멈춤','좀비가 가까이'],revive:['초소 켜기','불 다시 켜기','꺼졌을 때'],ult:['필살기','좀비 모두 공격','좀비가 몰리면'],boss:['방패 깨기','보스 공격','잠시 뒤']};
 for(const k in BTN){const b=document.createElement('button');b.id='a_'+k;b.className='act '+k;b.disabled=true;if(k=='boss')b.style.display='none';b.onclick=()=>{b.blur();openQ(k)};bar.appendChild(b)}
 function openQ(k){if(!usable(k))return;closeMenu();const Q=makeQ(S.level);const lim=limitOf(Q,S.level);S.q={k,Q,left:lim,limit:lim,sec:0,done:false,wait:0,pad:false};$('dim').style.display='block';
  $('qh').textContent=BTN[k]?`${BTN[k][0]} 도전: ${Q.sub}`:Q.sub;$('qt').innerHTML=FX(Q.q);const box=$('qo');box.innerHTML='';
@@ -1271,7 +1271,7 @@ function watchtower(){const[x,y]=POST,on=S.hp>0,hit=S.fx.some(f=>f.k=='hit'),f=S
 function postBar(){if(S.state=='ready')return;const h=Math.ceil(S.hp),hit=!S.q&&S.fx.some(f=>f.k=='hit'&&f.t>.2),w=176,x=POST[0]-w/2+(hit?Math.sin(t*90)*5:0),y=POST[1]-206,col=h>60?'#4ad07a':h>30?'#ffa531':'#e8503f',blink=h<=30&&Math.sin(t*10)>0;
  x2.fillStyle=blink?'#fff':'#0d1330';x2.beginPath();x2.roundRect(x-4,y-4,w+8,34,17);x2.fill();x2.fillStyle='#3a4270';x2.beginPath();x2.roundRect(x,y,w,26,13);x2.fill();
  if(h>0){x2.save();x2.beginPath();x2.roundRect(x,y,w,26,13);x2.clip();x2.fillStyle=col;x2.fillRect(x,y,w*h/100,26);x2.fillStyle='rgba(255,255,255,.3)';x2.fillRect(x,y,w*h/100,8);x2.restore()}
- txt(h>0?`초소 ${h}%`:'불 꺼짐',x+w/2,y+14,19,'#fff')}
+ txt(h>0?`체력 ${h}%`:'불 꺼짐',x+w/2,y+14,19,'#fff')}
 
 /* 새벽 햇살: 동쪽(오른쪽)에서 해가 떠오름 */
 function sunrise(){const a=S.dawn||0;if(!a)return;const sx=Math.min(AX+AW,cam.cx+900)-120,sy=cam.cy-125-a*210;x2.save();x2.globalCompositeOperation='lighter';

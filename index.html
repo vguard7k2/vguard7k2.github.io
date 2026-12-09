@@ -182,7 +182,7 @@ async function roomWatch(code,cfg){if(RW)clearInterval(RW);const id=await docId(
    K.forEach(k=>{const v=J(D[k]);P[k]=v;if(v&&v.t!==seen[k]){seen[k]=v.t;chg[k]=now}});
    const on=k=>chg[k]&&now-chg[k]<12000&&P[k];
    $('room').innerHTML=K.map((k,i)=>{const v=P[k],ab=abs.includes(k);let st='안 들어옴',c='';
-     if(ab){st='오늘 결석'}else if(on(k)){if(v.st=='ready'){st='준비 완료';c='ok'}else if(v.st=='in')st='들어왔어요';else if(v.st=='a1'){st=`1막 ${v.w}단계 · 초소 ${Math.max(0,v.hp)}%`;c='go'}else if(v.st=='w'){st='기다리며 응원';c='wt'}else if(v.st=='a2'){st='학교 결전';c='go'}else if(v.st=='done'){st='끝';c='wt'}}
+     if(ab){st='오늘 결석'}else if(on(k)){if(v.st=='ready'){st='준비 완료';c='ok'}else if(v.st=='in')st='들어왔어요';else if(v.st=='a1'){st=`1막 ${v.w}단계 · 체력 ${Math.max(0,v.hp)}%`;c='go'}else if(v.st=='w'){st='기다리며 응원';c='wt'}else if(v.st=='a2'){st='학교 결전';c='go'}else if(v.st=='done'){st='끝';c='wt'}}
      return `<div class="r ${ab?'abs':''}"><b>${esc(cfg.kids[i])}</b><span class="st ${c}">${st}</span><button class="ab ${ab?'on':''}" data-k="${k}">${ab?'결석 취소':'결석'}</button></div>`}).join('');
    $('room').querySelectorAll('.ab').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,a=abs.includes(k)?abs.filter(x=>x!=k):[...abs,k];await put({abs:JSON.stringify(a)});tick()});
    const rd=K.filter(k=>on(k)&&P[k].st=='ready'&&!abs.includes(k)),playing=K.some(k=>on(k)&&['a1','w','a2'].includes(P[k].st)&&P[k].r==ctl.r);
