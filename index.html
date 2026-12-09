@@ -39,6 +39,12 @@ select{font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:2p
 .chk{display:flex;align-items:center;gap:8px;font-size:15px;margin:8px 0}.chk input{width:auto}
 .warn{background:#c0392b;color:#fff;border-radius:10px;padding:8px 14px;font-size:15px;margin:6px 6px 0 0}
 .note{font-size:14px;color:#6b6250;margin-top:6px;line-height:1.5}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.role button{border-radius:22px;padding:34px 10px;font-size:30px;font-weight:700;color:#fff;background:#2f9e57;box-shadow:0 7px 0 #1b6a39}.role button.t{background:#3a4a8c;box-shadow:0 7px 0 #1b2450}.role small{display:block;font-size:15px;font-weight:400;margin-top:8px;opacity:.9}
+.room{display:flex;flex-direction:column;gap:8px;margin:10px 0}.room .r{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border:3px solid #e6d6ad;border-radius:14px;padding:10px 14px;font-size:20px}
+.room .r b{font-size:22px}.room .st{font-size:16px;padding:4px 10px;border-radius:999px;background:#e9e3d2;color:#6b6250;white-space:nowrap}.room .st.ok{background:#2f9e57;color:#fff}.room .st.go{background:#d9402f;color:#fff}.room .st.wt{background:#ffc94a;color:#1c2340}
+.room .ab{font-size:14px;padding:6px 10px;border-radius:10px;background:#efe7d3;color:#6b6250}.room .ab.on{background:#6b6250;color:#fff}.room .r.abs{opacity:.55}
+#cstart{font-size:28px;padding:18px}#cstart:disabled{background:#9aa;box-shadow:none}
+@media(max-width:560px){main{padding:18px 10px 40px}h1{font-size:34px}.card{padding:18px 14px}.grid{grid-template-columns:70px repeat(4,1fr);font-size:13px}.role button{font-size:24px;padding:26px 6px}}
 #load{text-align:center;font-size:22px;padding:30px}
 </style></head><body><main>
 <h1>우리 마을 수비대</h1><p class="sub">좀비로부터 우리 마을을 지켜라!</p>
@@ -113,37 +119,45 @@ function pickScreen(code,cfg){
 /* 4. 선생님 칸 */
 const DATES=(()=>{const r=[],d=new Date(2027,0,4);while(r.length<16){const w=d.getDay();if(w>0&&w<6)r.push(new Date(d));d.setDate(d.getDate()+1)}return r})();
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
-function loginScreen(){
-  const code0=ls.get('vg_code')||'';
+function roleScreen(){
+  app.innerHTML=`<div class="card"><h2 style="text-align:center">누가 들어왔나요?</h2><div class="role"><button id="rs">🧒 학생<small>게임하러 왔어요</small></button><button class="t" id="rt">🧑‍🏫 선생님<small>협동 시작·설정</small></button></div></div>`;
+  $('rs').onclick=()=>{ls.set('vg_role','s');boot()};$('rt').onclick=()=>loginScreen(true)}
+function loginScreen(persist){
+  const code0=ls.get('vg_tcode')||ls.get('vg_code')||'';
   app.innerHTML=`<div class="card"><h2>선생님 칸</h2><p class="hint">학교 코드와 선생님 비밀번호를 넣어 주세요.</p>
   <label>학교 코드</label><input id="code" value="${esc(code0)}" autocomplete="off">
   <label>선생님 비밀번호</label><input id="pw" type="password" autocomplete="current-password">
   <div class="err" id="err"></div><button class="go" id="ok">들어가기</button><button class="link" id="back">돌아가기</button></div>`;
-  $('back').onclick=()=>location.reload();
+  $('back').onclick=()=>persist?roleScreen():location.reload();
   const go=async()=>{const c=$('code').value.trim(),p=$('pw').value;$('err').textContent='확인하는 중…';
     let cfg;try{cfg=await loadCfg(c)}catch(e){$('err').textContent='인터넷 연결을 확인해 주세요.';return}
     if(!cfg){$('err').textContent='없는 학교 코드예요.';return}
     if(!cfg.pin||cfg.pin!==await pinHash(p)){$('err').textContent='비밀번호가 맞지 않아요.';return}
-    sessionStorage.setItem('vg_t',c);teacherScreen(c,cfg)};
+    sessionStorage.setItem('vg_t',c);if(persist){ls.set('vg_role','t');ls.set('vg_tcode',c);ls.set('vg_tpin',cfg.pin)}teacherScreen(c,cfg)};
   $('ok').onclick=go;$('pw').onkeydown=e=>{if(e.key=='Enter')go()};(code0?$('pw'):$('code')).focus()}
 function teacherScreen(code,cfg,msg){
   const mine=ls.get('vg_code')==code;
   app.innerHTML=`<div class="card"><h2>선생님 칸 · ${esc(cfg.school)}</h2><p class="hint">${msg?'<b>'+esc(msg)+'</b> ':''}학교 코드: ${esc(code)}</p>
-  <button class="go" id="set" style="margin-top:6px;background:#3a4a8c;box-shadow:0 5px 0 #1b2450">학교 설정 (이름·집·장소·비밀번호)</button>
+  <div class="sec" style="margin-top:4px;border:0;padding-top:0"><h3 style="font-size:24px">🤝 협동방</h3><p class="note">아이들이 협동판에서 「준비!」를 누르면 초록으로 바뀌어요. 준비한 아이들로 시작해요.</p>
+   <div class="room" id="room"><p class="note">불러오는 중…</p></div>
+   <button class="go" id="cstart" disabled>▶ 시작</button><p class="note" id="rnote" style="text-align:center"></p></div>
+  <button class="go" id="set" style="margin-top:16px;background:#3a4a8c;box-shadow:0 5px 0 #1b2450">학교 설정 (이름·집·장소·비밀번호)</button>
   <div class="sec"><h3>초소 바로 열기</h3>
    <label class="chk"><input type="checkbox" id="dev" checked> 개발자 모드(F9) 켜고 열기</label>
    <label class="chk">날짜: <select id="day"><option value="">실제 오늘</option><option value="2026-12-21">방학 전 (12/21)</option>${DATES.map(d=>`<option value="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}">${md(d)}${d.getDay()==3?' (수)':''}</option>`).join('')}</select></label>
    <div class="grid"><span></span><b>미리보기</b><b>본 게임</b><b>테스트판</b><b>협동</b>
    ${POSTS.map((p,i)=>`<span><b>${esc(cfg.kids[i])}</b> ${p.g}학년</span><button class="pv" data-p="${p.k}" data-m="preview">열기</button><button data-p="${p.k}" data-m="release">열기</button><button class="ts" data-p="${p.k}" data-m="test">열기</button><button class="pv" style="background:#b0407a" data-p="${p.k}" data-m="coop">열기</button>`).join('')}</div>
    <p class="note">여기서 연 게임의 기록은 아이 기록과 따로 저장돼요. 아이 노트북에서 열어도 아이 기록은 그대로예요.</p></div>
-  <div class="sec"><h3>협동방</h3><p class="note">협동판은 같은 학교 코드로 들어온 노트북끼리 한 방에 모여요. 선생님 칸에서 연 협동판도 같은 방에 들어가요(아이 초소 자리를 차지해요).</p>
+  <div class="sec"><h3>협동방 관리</h3><p class="note">선생님 칸에서 연 협동판도 같은 방에 들어가요(그 아이 초소 자리를 차지해요).</p>
    <button class="warn" id="cclr" style="background:#3a4a8c">협동방 정리하기 (나간 친구 표시 지우기)</button></div>
   <div class="sec"><h3>이 노트북</h3>
    <p class="note">기억된 학교: ${mine?esc(cfg.school):'없음'} · 기억된 초소: ${(()=>{const k=ls.get('vg_post');const i=POSTS.findIndex(p=>p.k==k);return i<0?'없음':esc(cfg.kids[i])})()}</p>
    ${mine?'':'<button class="warn" id="use" style="background:#2f9e57">이 노트북을 이 학교로 정하기</button>'}
    <button class="warn" id="rp">기억된 초소 지우기</button><button class="warn" id="rr">이 노트북 게임 기록 지우기</button>
    <div class="err" id="err"></div></div>
-  <button class="link" id="out">선생님 칸 나가기</button></div>`;
+  <button class="link" id="out">선생님 칸 나가기</button> &nbsp; <button class="link" id="tolearn">이 기기를 학생용으로 바꾸기</button></div>`;
+  roomWatch(code,cfg);
+  $('tolearn').onclick=()=>{ls.set('vg_role','s');ls.set('vg_tcode','');ls.set('vg_tpin','');sessionStorage.removeItem('vg_t');location.reload()};
   $('set').onclick=()=>setupScreen(code,cfg);
   $('cclr').onclick=async()=>{const id=await docId(code)+'_coop',q=['p1','p2','p3','p4','p5'].map(k=>'updateMask.fieldPaths='+k).join('&'),f={};['p1','p2','p3','p4','p5'].forEach(k=>f[k]={stringValue:''});
     try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'협동방을 정리했어요.')}catch(e){$('err').textContent='정리하지 못했어요.'}};
@@ -154,7 +168,29 @@ function teacherScreen(code,cfg,msg){
   $('rr').onclick=()=>{if(!armed){armed=true;$('rr').textContent='정말 지울까요? 한 번 더 누르세요';$('err').textContent='다섯 초소의 날짜별 점수와 미리보기 기록이 이 노트북에서 모두 지워져요. 되돌릴 수 없어요.';return}
     let n=0;try{for(const k of Object.keys(localStorage))if(/^p[1-5]_village_/.test(k)){localStorage.removeItem(k);n++}}catch(e){}
     teacherScreen(code,cfg,`이 노트북 게임 기록을 지웠어요 (${n}개).`)};
-  $('out').onclick=()=>{sessionStorage.removeItem('vg_t');location.reload()}}
+  $('out').onclick=()=>{sessionStorage.removeItem('vg_t');if(ls.get('vg_role')=='t'){ls.set('vg_role','');ls.set('vg_tpin','')}location.reload()}}
+
+/* 협동방 보기 (선생님) */
+let RW=null;
+async function roomWatch(code,cfg){if(RW)clearInterval(RW);const id=await docId(code)+'_coop',K=['p1','p2','p3','p4','p5'],seen={},chg={};let D={},busy=false;
+  const val=v=>!v?null:'stringValue' in v?v.stringValue:'integerValue' in v?+v.integerValue:null;
+  const put=async o=>{const q=Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&'),f={};for(const k in o)f[k]={stringValue:o[k]};return fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})})};
+  const J=s=>{try{return s?JSON.parse(s):null}catch(e){return null}};
+  const tick=async()=>{if(!$('room')){clearInterval(RW);return}if(busy)return;busy=true;
+   try{const r=await fetch(FB.base+id+'?key='+FB.key,{cache:'no-store'});const f=r.status==404?{}:((await r.json()).fields||{});D={};for(const k in f)D[k]=val(f[k])}catch(e){$('rnote').textContent='연결을 확인해 주세요.';busy=false;return}
+   const ctl=J(D.ctl)||{r:0},ct2=J(D.ct2),abs=J(D.abs)||[],now=performance.now(),P={};
+   K.forEach(k=>{const v=J(D[k]);P[k]=v;if(v&&v.t!==seen[k]){seen[k]=v.t;chg[k]=now}});
+   const on=k=>chg[k]&&now-chg[k]<12000&&P[k];
+   $('room').innerHTML=K.map((k,i)=>{const v=P[k],ab=abs.includes(k);let st='안 들어옴',c='';
+     if(ab){st='오늘 결석'}else if(on(k)){if(v.st=='ready'){st='준비 완료';c='ok'}else if(v.st=='in')st='들어왔어요';else if(v.st=='a1'){st=`1막 ${v.w}단계 · 초소 ${Math.max(0,v.hp)}%`;c='go'}else if(v.st=='w'){st='기다리며 응원';c='wt'}else if(v.st=='a2'){st='학교 결전';c='go'}else if(v.st=='done'){st='끝';c='wt'}}
+     return `<div class="r ${ab?'abs':''}"><b>${esc(cfg.kids[i])}</b><span class="st ${c}">${st}</span><button class="ab ${ab?'on':''}" data-k="${k}">${ab?'결석 취소':'결석'}</button></div>`}).join('');
+   $('room').querySelectorAll('.ab').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,a=abs.includes(k)?abs.filter(x=>x!=k):[...abs,k];await put({abs:JSON.stringify(a)});tick()});
+   const rd=K.filter(k=>on(k)&&P[k].st=='ready'&&!abs.includes(k)),playing=K.some(k=>on(k)&&['a1','w','a2'].includes(P[k].st)&&P[k].r==ctl.r);
+   const btn=$('cstart');btn.disabled=!rd.length;btn.textContent=rd.length?`▶ 시작 (${rd.length}명)`:'▶ 시작';
+   $('rnote').textContent=playing?`지금 ${ctl.r}판 진행 중${ct2&&ct2.r==ctl.r?' · 2막 학교 결전':''}. 끝난 아이들이 다시 준비하면 다음 판을 시작할 수 있어요.`:rd.length?'준비한 아이들로 시작할 수 있어요.':'아이들이 「준비!」를 누르길 기다려요.';
+   btn.onclick=async()=>{btn.disabled=true;const r=Math.max(ctl.r||0,...K.map(k=>P[k]&&P[k].r||0))+1;await put({ctl:JSON.stringify({r,ids:rd,at:Date.now()}),ct2:''});$('rnote').textContent=`${r}판 시작! (${rd.map(k=>cfg.kids[K.indexOf(k)]).join(', ')})`;setTimeout(tick,800)};
+   busy=false};
+  tick();RW=setInterval(tick,2000)}
 $('tch').onclick=async()=>{const c=sessionStorage.getItem('vg_t');if(c){try{const cfg=await loadCfg(c);if(cfg){teacherScreen(c,cfg);return}}catch(e){}}loginScreen()};
 
 /* 5. 게임 열기: 빈 이름표를 학교 설정으로 채움 */
@@ -168,16 +204,25 @@ async function launch(cfg,post,mode,opt){
   const js=v=>String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/`/g,'\\`').replace(/\$\{/g,'$\\{').replace(/</g,'\\x3c');
   h=h.replace(/@@([A-Z0-9]+)@@/g,(m,k)=>k in T?js(T[k]):'');
   if(opt.sandbox)h=h.replace(/_village_/g,'_village_tch_');
-  if(mode=='coop'&&opt.code){const room=await docId(opt.code)+'_coop';pre+=`<script>var COOP=${JSON.stringify({base:FB.base,key:FB.key,room,me:post,names:cfg.kids}).replace(/</g,'\\u003c')}<\/script>`}
+  if(mode=='coop'&&opt.code){const room=await docId(opt.code)+'_coop';pre+=`<script>var COOP=${JSON.stringify({base:FB.base,key:FB.key,room,me:post,names:cfg.kids,school:cfg.school}).replace(/</g,'\\u003c')}<\/script>`}
   if(opt.day){const [y,m,d]=opt.day.split('-').map(Number);pre+=`<script>(function(){const R=Date,F=new R(${y},${m-1},${d},10,0).getTime()-R.now();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+F)}static now(){return R.now()+F}}window.Date=D})()<\/script>`}
   if(opt.dev)h=h.replace('</body>',`<script>setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'F9'})),400)<\/script></body>`);
   if(pre)h=h.replace('<head>','<head>'+pre);
   document.open();document.write(h);document.close()}
 
 /* 시작 */
-(async()=>{const code=ls.get('vg_code');if(!code){codeScreen();return}
+async function boot(){const role=ls.get('vg_role');
+  if(role=='t'){const c=ls.get('vg_tcode');let cfg=null;try{cfg=await loadCfg(c)}catch(e){}
+    if(cfg&&cfg.pin&&cfg.pin==ls.get('vg_tpin')){sessionStorage.setItem('vg_t',c);teacherScreen(c,cfg);$('tch').style.display='none';return}
+    loginScreen(true);return}
+  if(role!='s'&&!ls.get('vg_code')){roleScreen();return}
+  const code=ls.get('vg_code');if(!code){codeScreen();return}
   let cfg=null;try{cfg=await loadCfg(code)}catch(e){try{cfg=JSON.parse(ls.get('vg_cfg'))}catch(_){}}
   if(!cfg){codeScreen('학교 설정을 찾지 못했어요. 코드를 다시 넣어 주세요.');return}
-  ls.set('vg_cfg',JSON.stringify(cfg));pickScreen(code,cfg)})();
+  ls.set('vg_cfg',JSON.stringify(cfg));
+  let auto=null;try{auto=sessionStorage.getItem('vg_auto');sessionStorage.removeItem('vg_auto')}catch(e){}
+  if(auto=='coop'&&ls.get('vg_post')){app.innerHTML='<div id="load">협동판으로 돌아가는 중…</div><div class="err" id="err"></div>';launch(cfg,ls.get('vg_post'),'coop',{code});return}
+  pickScreen(code,cfg)}
+boot();
 })();
 </script></body></html>
