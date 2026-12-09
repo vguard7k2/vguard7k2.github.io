@@ -1336,7 +1336,7 @@ let TEAM={},CTL={r:0},CT2=null,ABS=[],myR=0,lastR=null,seenT={},chgT={},coBusy=0
 const online=k=>k==CO.me||(chgT[k]&&performance.now()-chgT[k]<12000);
 const inRound=k=>{const v=k==CO.me?{r:myR}:TEAM[k];return v&&v.r==myR&&CTL.ids&&CTL.ids.includes(k)};
 function myState(){const st=PH==0?(ready?'ready':'in'):PH==1?'a1':PH==3?'w':PH==4?'a2':'done';
- return {r:myR,st,hp:Math.round(S.hp),k:S.kills+(S.kills0||0),ok:S.ok,no:S.no,w:S.wave+1,sc:a1Res?a1Res.t:0,a1:a1Res?(a1Res.ok?1:0):null,dn:a1Res?a1Res.at:0,t:Date.now()}}
+ return {r:myR,st,hp:Math.round(S.hp),k:S.kills+(S.kills0||0),ok:S.ok,no:S.no,w:S.wave+1,u:S.ult?1:0,sc:a1Res?a1Res.t:0,a1:a1Res?(a1Res.ok?1:0):null,dn:a1Res?a1Res.at:0,t:Date.now()}}
 async function coTick(){if(!CO||coBusy&&performance.now()-coBusy<9000)return;coBusy=performance.now();
  try{const d=await coGet();
   try{const c=JSON.parse(d.ctl||'{"r":0}');if(!(c.r<CTL.r))CTL=c}catch(e){}
@@ -1432,7 +1432,7 @@ function askCheer(){if(curQ)return;const Q=makeQ(S.level),box=document.getElemen
   box.querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j==Q.a)x.classList.add('right');else if(j==i)x.classList.add('wrong')});
   if(good){tokens++;S.ok++;S.wok=(S.wok||0)+1}else S.no++;
   setTimeout(()=>{box.style.display='none';curQ=null;drawWait()},good?700:2000)})}
-function sendCheer(f,t){if(tokens<1)return;if(t=='u'&&ultSent[f])return;tokens--;if(t=='u')ultSent[f]=1;
+function sendCheer(f,t){if(tokens<1)return;if(t=='u'&&(ultSent[f]||TEAM[f]&&TEAM[f].u)){say(`${nm(f)}은(는) 필살기가 이미 있어요`,2);return}tokens--;if(t=='u')ultSent[f]=1;
  const o=SENT[f]||(SENT[f]={r:myR,m:0,u:0,h:0});o[t]++;coSet({['s_'+f+'_'+CO.me]:JSON.stringify(o)});
  say(`${nm(f)}에게 ${t=='m'?'💰 돈':t=='u'?'💥 필살기':'🔧 수리'}을 보냈어요!`,2.5);drawWait()}
 function drawWait(){const el=document.getElementById('wq');if(!el)return;
@@ -1440,7 +1440,7 @@ function drawWait(){const el=document.getElementById('wq');if(!el)return;
  const fs=CK.filter(k=>k!=CO.me&&inRound(k)&&online(k));
  el.innerHTML=fs.map(k=>{const v=TEAM[k],fight=v.st=='a1';
   return `<div class="f" style="border-color:${PCOL[k]}"><b>${nm(k)}</b><small>${fight?`싸우는 중 · ${v.w}단계 · 체력 ${Math.max(0,v.hp)}%`:v.st=='w'?'기다리는 중':'학교로!'}</small>
-  ${fight?`<button data-f="${k}" data-t="m" ${tokens<1?'disabled':''} title="돈 +100">💰</button><button data-f="${k}" data-t="u" ${tokens<1||ultSent[k]?'disabled':''} title="필살기">💥</button><button data-f="${k}" data-t="h" ${tokens<1?'disabled':''} title="체력 +30%">🔧</button>`:''}</div>`}).join('')||'<p class="note">함께하는 친구가 없어요. 곧 학교로 가요!</p>';
+  ${fight?`<button data-f="${k}" data-t="m" ${tokens<1?'disabled':''} title="돈 +100">💰</button>${v.u?'<button disabled title="이미 있어요">💥<small style="font-size:12px;display:inline"> 이미 있어요</small></button>':`<button data-f="${k}" data-t="u" ${tokens<1||ultSent[k]?'disabled':''} title="필살기">💥</button>`}<button data-f="${k}" data-t="h" ${tokens<1?'disabled':''} title="체력 +30%">🔧</button>`:''}</div>`}).join('')||'<p class="note">함께하는 친구가 없어요. 곧 학교로 가요!</p>';
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>sendCheer(b.dataset.f,b.dataset.t));
  const wt=document.getElementById('wtime');if(wt){const ds=CK.filter(k=>inRound(k)).map(k=>{const v=k==CO.me?myState():TEAM[k];return v&&v.dn||Infinity}),first=Math.min(...ds);
   const go=CT2&&CT2.r==myR,left=go?Math.max(0,Math.ceil((CT2.t0-sNow())/1000)):Math.max(0,Math.ceil((first+120000-sNow())/1000));
