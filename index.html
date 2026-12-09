@@ -45,11 +45,21 @@ select{font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:2p
 .room .ab{font-size:14px;padding:6px 10px;border-radius:10px;background:#efe7d3;color:#6b6250}.room .ab.on{background:#6b6250;color:#fff}.room .r.abs{opacity:.55}
 #cstart{font-size:28px;padding:18px}#cstart:disabled{background:#9aa;box-shadow:none}
 @media(max-width:560px){main{padding:18px 10px 40px}h1{font-size:34px}.card{padding:18px 14px}.grid{grid-template-columns:70px repeat(4,1fr);font-size:13px}.role button{font-size:24px;padding:26px 6px}}
+#story{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;cursor:pointer;display:none}
+#story .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .9s}
+#story .bg.on{opacity:1;animation:kb 7s ease-out forwards}
+@keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.08)}}
+#story .cap{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(92%,980px);background:rgba(13,19,48,.86);border:3px solid #ffc94a;border-radius:20px;padding:18px 26px;font-size:clamp(20px,3.2vw,34px);line-height:1.45;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+#story .kids{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);display:flex;gap:2.5vw;align-items:flex-end;opacity:0;transition:opacity .6s}
+#story .kids.on{opacity:1}#story .kids div{text-align:center;color:#ffc94a;font-size:clamp(16px,2vw,24px);text-shadow:0 2px 0 #000}#story .kids img{display:block;height:clamp(90px,17vh,170px);image-rendering:pixelated;margin:4px auto 0;filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
+#story .skip{position:absolute;right:18px;top:16px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;padding:8px 18px;border-radius:999px}
+#story .dots{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;gap:8px}#story .dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}#story .dots i.on{background:#ffc94a}
 #load{text-align:center;font-size:22px;padding:30px}
 </style></head><body><main>
 <h1>우리 마을 수비대</h1><p class="sub">좀비로부터 우리 마을을 지켜라!</p>
 <div id="app"><div id="load">불러오는 중…</div></div>
 <button id="tch">선생님</button>
+<div id="story"></div>
 </main>
 <script>
 (()=>{
@@ -75,7 +85,7 @@ function codeScreen(msg){
   <input id="code" autocomplete="off" placeholder="학교 코드"><div class="err" id="err">${msg||''}</div><button class="go" id="ok">들어가기</button></div>`;
   const go=async()=>{const c=$('code').value.trim();if(c.length<4){$('err').textContent='코드를 4글자 이상 넣어 주세요.';return}
     $('err').textContent='확인하는 중…';
-    try{const cfg=await loadCfg(c);if(!cfg){setupScreen(c,null);return}ls.set('vg_code',c);ls.set('vg_cfg',JSON.stringify(cfg));pickScreen(c,cfg)}
+    try{const cfg=await loadCfg(c);if(!cfg){setupScreen(c,null);return}ls.set('vg_code',c);ls.set('vg_cfg',JSON.stringify(cfg));pickScreen(c,cfg);if(!ls.get('vg_story'))story(cfg)}
     catch(e){$('err').textContent='인터넷 연결을 확인해 주세요.'}};
   $('ok').onclick=go;$('code').onkeydown=e=>{if(e.key=='Enter')go()};$('code').focus()}
 
@@ -104,6 +114,28 @@ function setupScreen(code,cfg){
     try{await saveCfg(code,n,isNew);ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(n));isNew?pickScreen(code,n):teacherScreen(code,n,'저장했어요.')}
     catch(e){$('err').textContent=e.message=='exists'?'이미 쓰고 있는 코드예요. 다른 코드를 골라 주세요.':'저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}}}
 
+
+/* 시작 이야기 (처음 한 번, 이후 「이야기 다시 보기」) */
+function story(cfg,done){
+  const R=s=>{const c=s.charCodeAt(s.length-1)-0xAC00;return s+(c>=0&&c<11172&&c%28&&c%28!=8?'으로':'로')};
+  const P=[['i1','겨울방학, 조용한 우리 마을에<br>밤이 찾아왔어요.'],
+    ['i2','그런데 마을 밖 숲에서 초록 눈들이 반짝…<br>좀비들이 깨어났어요!'],
+    ['i3',`마을 사람들은 모두<br>${esc(R(cfg.school))} 대피했어요.`],
+    ['i4','남은 건 우리 수비대!<br>집 가까운 길은 내가 지킨다!'],
+    ['i5','문제를 풀어 타워를 세우고,<br>새벽이 올 때까지 마을을 지켜라!']];
+  const el=$('story');el.style.display='block';
+  el.innerHTML=P.map((p,i)=>`<div class="bg" id="sb${i}" style="background-image:url(intro/${p[0]}.webp)"></div>`).join('')+
+   `<div class="kids" id="skids">${cfg.kids.map((n,i)=>`<div>${esc(n)}<img src="intro/k${i+1}.png" alt=""></div>`).join('')}</div>`+
+   `<div class="dots">${P.map(()=>'<i></i>').join('')}</div><div class="cap" id="scap"></div><button class="skip" id="sskip">건너뛰기 ▶</button>`;
+  let i=-1,T=null;
+  const end=()=>{clearTimeout(T);el.style.display='none';el.innerHTML='';ls.set('vg_story','1');done&&done()};
+  const go=()=>{clearTimeout(T);i++;if(i>=P.length)return end();
+    el.querySelectorAll('.bg').forEach((b,j)=>b.classList.toggle('on',j==i));
+    el.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j<=i));
+    $('skids').classList.toggle('on',i==3);$('scap').innerHTML=P[i][1];T=setTimeout(go,6200)};
+  el.onclick=e=>{if(e.target.id=='sskip')return end();go()};
+  go()}
+
 /* 3. 초소 고르기 */
 function pickScreen(code,cfg){
   let sel=ls.get('vg_post');
@@ -111,7 +143,8 @@ function pickScreen(code,cfg){
   const draw=()=>{app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">내 초소를 골라요. 이 노트북은 다음부터 기억해요.</p>
     <div class="posts">${POSTS.map((p,i)=>`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
     ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>한 판 맛보기</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button><button class="mode" data-m="coop" style="grid-column:1/-1;background:#b0407a;box-shadow:0 5px 0 #6a1f48">🤝 협동 미리보기<small>다섯 초소가 함께 · 한 판 약 15분</small></button></div>`:''}
-    <div class="err" id="err"></div></div>`;
+    <div class="err" id="err"></div><button class="link" id="again">📖 이야기 다시 보기</button></div>`;
+    $('again').onclick=()=>story(cfg);
     app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{sel=b.dataset.k;ls.set('vg_post',sel);draw()});
     app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m,{code}))};
   draw()}
@@ -222,7 +255,7 @@ async function boot(){const role=ls.get('vg_role');
   ls.set('vg_cfg',JSON.stringify(cfg));
   let auto=null;try{auto=sessionStorage.getItem('vg_auto');sessionStorage.removeItem('vg_auto')}catch(e){}
   if(auto=='coop'&&ls.get('vg_post')){app.innerHTML='<div id="load">협동판으로 돌아가는 중…</div><div class="err" id="err"></div>';launch(cfg,ls.get('vg_post'),'coop',{code});return}
-  pickScreen(code,cfg)}
+  pickScreen(code,cfg);if(!ls.get('vg_story'))story(cfg)}
 boot();
 })();
 </script></body></html>
