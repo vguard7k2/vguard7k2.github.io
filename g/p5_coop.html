@@ -470,12 +470,12 @@ function setMode(d,mk){DAY1=d;WAVES.length=0;if(mk)WAVES.push(...NORMALW.map(w=>
 let FEW=false;
 const MOB=()=>DAY1?2:1.3;
 /* 강화: p=힘, s=속도, a=범위. 타워마다 3번까지, 자유롭게 고름 */
-const MAXLV=4, UPC={p:'#ff5a48',s:'#ffd93d',a:'#52b6ff'};
+var MAXLV=4;const  UPC={p:'#ff5a48',s:'#ffd93d',a:'#52b6ff'};
 const UPS={cannon:{p:['💪 힘','더 아프게'],s:['⚡ 속도','더 자주 쏘기'],a:['💥 범위','여러 마리 펑!']},
  bolt:{p:['💪 힘','더 센 번개'],s:['⚡ 속도','더 자주 번개'],a:['💥 범위','2마리 더 맞혀요']},
  ice:{p:['💪 힘','더 많이 느리게'],s:['⚡ 속도','더 자주 쏘기'],a:['💥 범위','더 넓게 느리게']},
  fix:{p:['💪 수리량','더 빨리 고쳐요'],s:['🌙 밤참 수리','웨이브 뒤에 더 고쳐요'],a:['🤝 응원','옆 타워가 빨라져요']}};
-const rng=w=>TW[w.k].r?TW[w.k].r+(w.lv-1)*8+(w.a||0)*10:(w.a?180:0);
+const rng=w=>(window.RGM||1)*_rng0(w);const _rng0=w=>TW[w.k].r?TW[w.k].r+(w.lv-1)*8+(w.a||0)*10:(w.a?180:0);
 /* 발사 위치: 포구, 전기 구슬, 수정 */
 const org=(k,lv,x,y,dir)=>{const l=Math.min(2,lv-1);return k=='cannon'?[x+dir*[21,34,38][l],y-[27,36,46][l]]:k=='bolt'?[x,y+[10,-3,-14][l]]:k=='ice'?[x,y-[14,22,28][l]]:[x,y-18]};
 const cheerOf=([x,y])=>Math.max(0,...Object.keys(S.towers).map(i=>{const w=S.towers[i];return w.k=='fix'&&w.a&&Math.hypot(SPOTS[i][0]-x,SPOTS[i][1]-y)<180?w.a:0}));
@@ -516,15 +516,15 @@ function update(dt){
    if(z.at&&S.freeze<=0){z.hitT-=dt;if(z.hitT<=0){z.hitT=1.5;hurtPost(z.T.hit)}}}
  }
  if(S.hp>0)for(const key in S.towers){const w=S.towers[key],T=TW[w.k],[x,y]=SPOTS[key],p=w.p||0,sp=w.s||0,ar=w.a||0;
-  if(w.st&&CSTEP<w.st)continue;if(w.k=='fix'){S.hp=Math.min(100,S.hp+.35*(1+.9*p+.15*(w.lv-1))*dt);continue}
+  if(w.st&&CSTEP<w.st)continue;if(w.k=='fix'){S.hp=Math.min(100,S.hp+(w.lv>=5?2:1)*.35*(1+.9*p+.15*(w.lv-1))*dt);continue}
   w.t-=dt;if(w.t>0)continue;
   const R=rng(w),near=S.z.filter(z=>!z.gone&&z.hp>0&&(w.k!='cannon'||!z.T.air)&&Math.hypot(z.x-x,z.y-y)<R).sort((a,b)=>(b.d/b.L)-(a.d/a.L));
   if(!near.length)continue;w.t=T.cd/(1+.95*sp)/(1+.15*cheerOf(SPOTS[key]));w.ang=Math.atan2(near[0].y-14-(y-18),near[0].x-x);
-  const dmg=T.dmg*(1+(w.k=='ice'?.6:.95)*p+(w.k=='bolt'?.2*ar:0));
+  const dmg=(window.DMM||1)*T.dmg*(1+(w.k=='ice'?.6:.95)*p+(w.k=='bolt'?.2*ar:0));
   const chill=z=>{z.slow=2.4+.2*(w.lv-1);z.sf=Math.min(z.sf||1,.5-.1*p)};
-  const blast=w.k=='cannon'?(ar>0?30+ar*19:0):w.k=='ice'?44+ar*20:0;
-  const cm=o=>w.k=='cannon'&&(o.k=='pot'||o.k=='mid')?.45:1;
-  for(const z of near.slice(0,w.k=='bolt'?2+ar*2:1)){damage(z,dmg*cm(z),p);if(w.k=='ice')chill(z);
+  const blast=w.k=='cannon'?(ar>0?30+ar*19:0)+(w.lv>=5?40:0):w.k=='ice'?44+ar*20:0;
+  const cm=o=>w.k=='cannon'&&w.lv<5&&(o.k=='pot'||o.k=='mid')?.45:1;
+  for(const z of near.slice(0,w.k=='bolt'?2+ar*2+(w.lv>=5?3:0):1)){damage(z,dmg*cm(z),p);if(w.k=='ice'){chill(z);if(w.lv>=5&&!z.T.boss&&Math.random()<.18){z.slow=1.3;z.sf=.04}}
    if(blast)for(const o of S.z)if(o!==z&&!o.gone&&o.hp>0&&(w.k!='cannon'||!o.T.air)&&Math.hypot(o.x-z.x,o.y-z.y)<blast){damage(o,dmg*((w.k=='cannon'?.55:.65)+.1*ar)*cm(o),p);if(w.k=='ice')chill(o)}
    const d=w.k=='cannon'?.32:w.k=='ice'&&blast?.3:.18;const[fx0,fy0]=org(w.k,w.lv,x,y,Math.cos(w.ang)>0?1:-1);S.fx.push({k:w.k,x:fx0,y:fy0,tx:z.x,ty:z.y-(z.T.air?40:16),t:d,dur:d,pw:p,blast})}
  }
@@ -576,9 +576,9 @@ function answer(k,Q,idx,sec,limit,pad){
  return{good,wait}
 }
 /* 타워가 5개를 넘으면 새 타워 값이 조금씩 오름 */
-const priceOf=k=>Math.round(TW[k].cost*(1+.15*Math.max(0,Object.keys(S.towers).length-4))/5)*5;
+const priceOf=k=>(window.PRM||1)*Math.round(TW[k].cost*(1+.15*Math.max(0,Object.keys(S.towers).length-4))/5)*5;
 function build(i,k){const c=priceOf(k);if(S.towers[i]||S.money<c)return false;S.money-=c;S.towers[i]={k,lv:1,t:0,p:0,s:0,a:0};return true}
-const upCost=w=>Math.round(TW[w.k].cost*[1.5,2,2.5][w.lv-1]);
+const upCost=w=>Math.round((window.UCM||1)*TW[w.k].cost*[1.5,2,2.5,3.75][w.lv-1]);
 function upgrade(i,kind='p'){const w=S.towers[i];if(!w||w.lv>=MAXLV||S.money<upCost(w))return false;S.money-=upCost(w);w[kind]++;w.lv++;S.fx.push({k:'up',x:SPOTS[i][0],y:SPOTS[i][1]-30,col:UPC[kind],t:.8,dur:.8});return true}
 /* ---------- 첫날 안내: 한 번에 하나씩, 누를 곳을 가리켜요 ---------- */
 const FIRST=PC.first;
@@ -1454,12 +1454,12 @@ function showTitle(){document.getElementById('wrap').classList.add('cover');PH=0
 function countdown(){let n=5;const note=document.getElementById('cnote');cdT=setInterval(()=>{if(note)note.textContent=`${n}초 뒤에 시작해요!`;if(n--<=0){clearInterval(cdT);cdT=null;startAct1()}},1000);drawLobby()}
 /* ---------- 1막: 각자 초소 ---------- */
 const A1W=[
- {at:8,m:3.4,hk:2,dur:22,pack:7,rush:14,l:{walk:46,run:10},n:'비틀 좀비 떼',tip:'좀비 떼가 와요!'},
- {at:58,m:3.6,hk:2,dur:28,pack:9,rush:20,l:{walk:56,run:24,pot:4},n:'질주 좀비와 냄비머리',tip:'냄비머리 등장! 대포가 잘 안 통해요!'},
- {at:118,m:1.75,pack:9,rush:24,l:{walk:44,run:18,pot:6,bat:18},n:'박쥐',tip:'박쥐는 번개탑으로!'},
- {at:180,m:1.9,pack:7,rush:14,l:{mid:1,walk:30,run:12,bat:10},n:'대왕 냄비머리',tip:'대장 좀비! 대왕 냄비머리를 막아요!'}];
+ {at:8,m:3.4,hk:2,dur:18,pack:7,rush:12,l:{walk:40,run:8},n:'비틀 좀비 떼',tip:'좀비 떼가 와요!'},
+ {at:46,m:3.6,hk:2,dur:22,pack:9,rush:16,l:{walk:46,run:20,pot:4},n:'질주 좀비와 냄비머리',tip:'냄비머리 등장! 대포가 잘 안 통해요!'},
+ {at:92,m:1.75,pack:9,rush:20,l:{walk:38,run:14,pot:5,bat:16},n:'박쥐',tip:'박쥐는 번개탑으로!'},
+ {at:140,m:1.9,pack:7,rush:12,l:{mid:1,walk:26,run:10,bat:8},n:'대왕 냄비머리',tip:'대장 좀비! 대왕 냄비머리를 막아요!'}];
 function startAct1(){PH=1;myR=CTL.r;a1Res=null;SPSeen={};SENT={};ultSent={};tokens=0;MYEV=[];CT2=null;
- CUR=1;MK=false;HELP=2;STG=.85;FEW=false;setMode(false,false);WAVES.length=0;WAVES.push(...A1W.map(w=>Object.assign({},w)));LIMIT=270;
+ PRM=1;UCM=1;DMM=1;RGM=1;MAXLV=4;CUR=1;MK=false;HELP=2;STG=.85;FEW=false;setMode(false,false);WAVES.length=0;WAVES.push(...A1W.map(w=>Object.assign({},w)));LIMIT=215;
  reset();S.money=260;begin();say('🤝 협동 1막! 내 초소를 지켜요',5);coTick()}
 /* ---------- 결과 가로채기 ---------- */
 const _res=result;
@@ -1516,17 +1516,17 @@ const A2W=[
  {at:128,m:2.8,pack:12,rush:34,l:{walk:84,run:34,pot:12,bat:22},n:'좀비 대군',tip:'좀비 대군이에요!'},
  {at:195,m:2.8,pack:11,rush:28,l:{boss:1,walk:70,run:26,pot:10,bat:18},n:'왕좀비',tip:'👑 왕좀비! 방패는 여러 명이 문제를 맞혀야 깨져요!'}];
 var CSTEP=0,PEND={};let A2=null,MYEV=[],EVQ=[],EVK={},APPLY=false,simOn=false,SR=Math.random;
-const DT=1/30,BUILD=75,NSC=[.45,.6,.75,.88,1];
+const DT=1/30,BUILD=75,NSC=[.5,.68,.68,1.15,1.3],HPX=[1,1,1,1.3,1.5];
 function rngSeed(s){return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 function setArr(a,b){a.length=0;b.forEach(x=>a.push(x.slice()))}
 function enterAct2(){if(PH==4)return;PH=4;closeQ();closeMenu();tm.style.display='none';
  const n=Math.min(5,Math.max(1,CT2.n||1));A2={t0:CT2.t0,seed:CT2.seed,n,shN:Math.max(1,Math.ceil(n/2)),cracks:0};
  setArr(SPOTS,SCX.spots);setArr(ROAD,SCX.roads.W);setArr(AIR,SCX.air);POST[0]=SCX.tgt[0];POST[1]=SCX.tgt[1];
  CAMC[0]=SCX.cam[0];CAMC[1]=SCX.cam[1];PC.view=SCX.view.slice();
- const carry=Math.round(Math.max(220,(S.money||0)*.6+tokens*40))+[160,120,80,40,0][n-1];
+ const carry=Math.round(Math.max(260,(S.money||0)*.8+tokens*40))+[200,150,100,50,0][n-1];
  const keep={ok:S.ok,no:S.no,nq:S.nq,wq:S.wq,wok:S.wok,fastN:S.fastN,kills0:(S.kills||0)};
  reset();Object.assign(S,keep);
- DAY1=false;HELP=0;STG=.85;FEW=false;WAVES.length=0;WAVES.push(...A2W.map(w=>Object.assign({},w,{l:Object.assign({},w.l)})));LIMIT=300;QGAP=1e6;
+ PRM=2;UCM=1.5;DMM=1.8;RGM=1.15;MAXLV=5;DAY1=false;HELP=0;STG=.85;FEW=false;WAVES.length=0;WAVES.push(...A2W.map(w=>Object.assign({},w,{l:Object.assign({},w.l)})));LIMIT=300;QGAP=1e6;
  S.money=carry;S.state='play';S.qT=1e9;S.due=false;CSTEP=0;EVQ=[];EVK={};MYEV=[];PEND={};
  document.getElementById('over').style.display='none';document.getElementById('wrap').classList.remove('cover');
  SR=rngSeed(A2.seed);simOn=false;
@@ -1539,10 +1539,10 @@ const TU2={hit:2.2,cnt:.42,d2:1.3,dl:.25,df:.7,ot:60,cons:80,rb:1,rbHp:60,fb:1,p
 const _update=update;
 update=function(dt){if(PH==4&&!APPLY)return;_update(dt)};
 const _spawn=spawn;
-spawn=function(k,back){_spawn(k,back);if(PH!=4)return;const z=S.z[S.z.length-1];z.v/=(z.T.air?AIRK:PATHK);
+spawn=function(k,back){_spawn(k,back);if(PH==1&&k=='mid'){const z=S.z[S.z.length-1];z.hp*=.6;z.max=z.hp}if(PH!=4)return;const z=S.z[S.z.length-1];z.v/=(z.T.air?AIRK:PATHK);
  if(z.T.air)z.path=AIR;else if(z.T.boss)z.path=SCX.roads.W;else{const r=Math.random();z.path=r<.4?SCX.roads.W:r<.7?SCX.roads.E:SCX.roads.S}
  z.L=len(z.path);z.x=z.path[0][0];z.y=z.path[0][1];
- if(z.T.boss){z.hp=z.max=ZT.boss.hp*.85*.9*A2.n;z.callT=1e9}else{z.hp*=NSC[A2.n-1]*1.25;z.max=z.hp}};
+ const hx=HPX[A2.n-1];if(z.T.boss){z.hp=z.max=ZT.boss.hp*.85*.9*A2.n*hx;z.callT=1e9}else{z.hp*=NSC[A2.n-1]*1.25*hx;z.max=z.hp}};
 const _startWave=startWave;
 startWave=function(){if(PH==4){const w=WAVES[S.wave+1];if(w&&!w._n){w._n=1;for(const k in w.l)if(!ZT[k].boss)w.l[k]=Math.max(1,Math.round(w.l[k]*NSC[A2.n-1]*1.6))}}_startWave()};
 function simStep(){APPLY=true;const mr=Math.random,tu=TU,hk=PC.hk,ok=S.ok,no=S.no,rage=S.rage,money=S.money,score=S.score;
@@ -1563,7 +1563,7 @@ function insertEv(e){let i=EVQ.length;while(i>0&&(EVQ[i-1].s>e.s||EVQ[i-1].s==e.
 function takeEvents(l){for(const e of l){if(EVK[e.id])continue;EVK[e.id]=1;insertEv(e)}}
 function applyEv(e){
  if(e.t=='b'){const w=S.towers[e.i];if(!w)S.towers[e.i]={k:e.k,lv:1,t:0,p:0,s:0,a:0,own:e.by,st:e.s}}
- else if(e.t=='u'){const w=S.towers[e.i];if(w&&w.lv<MAXLV){w[e.kind]++;w.lv++;S.fx.push({k:'up',x:SPOTS[e.i][0],y:SPOTS[e.i][1]-30,col:UPC[e.kind],t:.8,dur:.8})}}
+ else if(e.t=='u'){const w=S.towers[e.i];if(w&&w.lv<MAXLV){w[e.kind]++;w.lv++;S.fx.push({k:'up',x:SPOTS[e.i][0],y:SPOTS[e.i][1]-30,col:UPC[e.kind],t:.8,dur:.8});if(w.lv==5){S.fx.push({k:'perfect',x:SPOTS[e.i][0],y:SPOTS[e.i][1]-90,t:1.6,dur:1.6});say(`✨ ${nm(e.by)} ${TW[w.k].n} 각성! ${AWK[w.k]}`,3.5)}}}
  else if(e.t=='repair'){S.hp=Math.min(100,S.hp+20)}
  else if(e.t=='revive'){if(S.hp<=0){S.hp=50;S.freeze=Math.max(S.freeze,3)}}
  else if(e.t=='freeze'){S.freeze=Math.max(S.freeze,5)}
@@ -1586,13 +1586,15 @@ reward=function(k,fast){if(PH!=4)return _rw(k,fast);
  if(k=='money'){const g=Math.round((TU2.gold+(fast?25:0))*(S.streak>=3?1.5:1));S.money+=g;say(`정답! +${g}원`,2.5)}
  else{S.money+=10;S.cd[k]=ACT_CD[k]||20;if(k=='ult')S.ult=false;emit({t:k})}
  if(S.streak==5){S.ult=true;S.cd.ult=0;say('5연속 정답! 💥 필살기!',3)}};
+const AWK={cannon:'큰 폭발! 냄비머리도 펑',bolt:'번개가 3마리 더!',ice:'가끔 꽁꽁 얼려요',fix:'학교를 2배로 고쳐요'};
+var PRM=1,UCM=1,DMM=1,RGM=1;
 const ACT_CD={repair:25,freeze:30,revive:0,ult:0,boss:5};
 /* 2막에서는 돈 문제를 버튼으로 풀어요 (자동으로 뜨지 않음) */
 {const b=document.createElement('button');b.id='a_cash';b.className='act';b.style.display='none';b.innerHTML='<b>돈 문제</b><small>맞히면 +돈</small>';b.onclick=()=>{b.blur();openQ('money')};bar.prepend(b)}
 setInterval(()=>{const b=document.getElementById('a_cash');if(b){b.style.display=PH==4&&S.state=='play'?'':'none';b.disabled=!!S.q}},400);
 /* 2막 그림: 타워 밑 이름·공사 표시 */
 const _tower=tower;
-tower=function(i){_tower(i);if(PH!=4)return;const w=S.towers[i],p=PEND[i],[x,y]=SPOTS[i];
+tower=function(i){const w0=S.towers[i];if(w0&&w0.lv>4){w0.lv=4;try{_tower(i)}finally{w0.lv=5}const[x,y]=SPOTS[i];x2.save();x2.globalAlpha=.55+.25*Math.sin(t*4+i);ell(x2,x,y+4,34,16,null,0);x2.lineWidth=4;x2.strokeStyle='#ffe27a';x2.stroke();x2.restore();x2.save();x2.font='22px sans-serif';x2.textAlign='center';x2.fillText('👑',x,y-96);x2.restore()}else _tower(i);if(PH!=4)return;const w=S.towers[i],p=PEND[i],[x,y]=SPOTS[i];
  const lab=(s,yy,col)=>{x2.save();x2.font='bold 16px Jua, sans-serif';x2.textAlign='center';x2.lineWidth=4;x2.strokeStyle='rgba(13,19,48,.9)';x2.fillStyle=col;x2.strokeText(s,x,yy);x2.fillText(s,x,yy);x2.restore()};
  if(w&&w.own){lab(nm(w.own),y+32,PCOL[w.own]||'#fff');if(CSTEP<w.st)lab('🔨 공사 중',y-64,'#ffe9ad')}
  else if(p)lab('🔨 확인 중…',y-12,'#ffe9ad')};
