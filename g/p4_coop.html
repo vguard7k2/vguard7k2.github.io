@@ -1368,6 +1368,7 @@ const ga=s=>s+(jb(s)?'이':'가');
 const nm=k=>CO?CO.names[CK.indexOf(k)]:k;
 const PCOL={p1:'#ff6b5a',p2:'#4fc3f7',p3:'#ffd23d',p4:'#7ee08a',p5:'#d48bff'};
 const SCHN=()=>CO&&CO.school?CO.school:'학교';
+const ROx=s=>{const c=s.charCodeAt(s.length-1)-0xAC00;return s+(c>=0&&c<11172&&c%28&&c%28!=8?'으로':'로')},EULx=s=>s+(jb(s)?'을':'를');
 /* ---------- 서버 ---------- */
 let OFF=0,OFFQ=1e9;const sNow=()=>Date.now()+OFF;
 function tfetch(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);return fetch(u,Object.assign({},o||{},{signal:c.signal})).finally(()=>clearTimeout(t))}
@@ -1448,7 +1449,7 @@ function drawLobby(){const L=document.getElementById('lob');if(!L)return;
 function showTitle(){document.getElementById('wrap').classList.add('cover');PH=0;tm.style.display='none';
  if(!CO){show(`<h1>🤝 협동 미리보기</h1><p class="note">협동판은 웹판에서 학교 코드로 들어와야 할 수 있어요.</p>`);return}
  show(`<h1>🤝 협동 미리보기</h1><p class="note" style="font-size:22px;color:#ffc94a">${PC.n} 초소</p>
- <p class="note">1막: 내 초소에서 대왕 냄비머리까지! 먼저 끝나면 친구를 응원해요.<br>2막: 모두 <b style="color:#ffc94a">${SCHN()}</b>로 모여 왕좀비를 함께 막아요!</p>
+ <p class="note">1막: 내 초소에서 대왕 냄비머리까지! 먼저 끝나면 친구를 응원해요.<br>2막: 모두 <b style="color:#ffc94a">${SCHN()}</b>${ROx(SCHN()).slice(SCHN().length)} 모여 왕좀비를 함께 막아요!</p>
  <div class="lob" id="lob"></div><button class="go rdy" id="crdy">준비!</button><button class="sub" id="crej" style="display:none">🏫 학교 결전으로 돌아가기</button><p class="note" id="cnote"></p>`);
  document.getElementById('crdy').onclick=()=>{ready=!ready;drawLobby();coSet({[CO.me]:JSON.stringify(myState())})};
  document.getElementById('crej').onclick=()=>{myR=CTL.r;a1Res={ok:false,t:0,at:1};enterAct2()};
@@ -1495,7 +1496,7 @@ function drawWait(){const el=document.getElementById('wq');if(!el)return;
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>sendCheer(b.dataset.f,b.dataset.t));
  const wt=document.getElementById('wtime');if(wt){const ds=CK.filter(k=>inRound(k)).map(k=>{const v=k==CO.me?myState():TEAM[k];return v&&v.dn||Infinity}),first=Math.min(...ds);
   const go=CT2&&CT2.r==myR,left=go?Math.max(0,Math.ceil((CT2.t0-sNow())/1000)):Math.max(0,Math.ceil((first+120000-sNow())/1000));
-  wt.textContent=go?`${left}초 뒤 ${SCHN()}로 출발!`:`모두 끝나면 ${SCHN()}로 가요 (늦어도 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} 뒤)`}}
+  wt.textContent=go?`${left}초 뒤 ${ROx(SCHN())} 출발!`:`모두 끝나면 ${ROx(SCHN())} 가요 (늦어도 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} 뒤)`}}
 setInterval(()=>{if(PH==3)drawWait()},1000);
 /* 방장: 함께 시작한 아이 중 앞 번호로 접속해 있는 노트북 — 2막 시작 시각을 정함 */
 const liveIds=()=>(CTL.ids||[]).filter(k=>online(k)&&(k==CO.me||TEAM[k]&&TEAM[k].r==myR));
@@ -1604,7 +1605,7 @@ setInterval(()=>{if(PH!=4||S.state!='play')return;const b=boss();if(b&&b.shield)
 /* ---------- 2막 끝 ---------- */
 function endAct2(){PH=5;simOn=false;S.state='end';const won=!!S.won;A2.won=won;
  show(`<h1>${won?'👑 왕좀비를 물리쳤어요!':S.hp<=0?'학교가 무너졌어요…':'아깝다! 왕좀비가 남았어요'}</h1>
- <p class="note" style="font-size:20px">${won?`모두 함께 ${SCHN()}를 지켰어요!`:'다음 판에 다시 도전해요!'}</p><div id="tres"></div>
+ <p class="note" style="font-size:20px">${won?`모두 함께 ${EULx(SCHN())} 지켰어요!`:'다음 판에 다시 도전해요!'}</p><div id="tres"></div>
  <button class="go" id="again">다음 판 준비하러 가기</button>`);
  document.getElementById('again').onclick=()=>{try{sessionStorage.setItem('vg_auto','coop')}catch(e){}location.reload()};drawTeamResult();coTick()}
 function drawTeamResult(){const el=document.getElementById('tres');if(!el)return;let sum=0,cnt=0;
