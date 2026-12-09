@@ -126,26 +126,35 @@ function story(cfg,done){
   const el=$('story');el.style.display='block';
   el.innerHTML=P.map((p,i)=>`<div class="bg" id="sb${i}" style="background-image:url(intro/${p[0]}.webp)"></div>`).join('')+
    `<div class="kids" id="skids">${cfg.kids.map((n,i)=>`<div>${esc(n)}<img src="intro/k${i+1}.png" alt=""></div>`).join('')}</div>`+
-   `<div class="dots">${P.map(()=>'<i></i>').join('')}</div><div class="cap" id="scap"></div><button class="skip" id="sskip">건너뛰기 ▶</button>`;
+   `<div class="dots">${P.map(()=>'<i></i>').join('')}</div><div class="cap" id="scap"></div>`;
   let i=-1,T=null;
   const end=()=>{clearTimeout(T);el.style.display='none';el.innerHTML='';ls.set('vg_story','1');done&&done()};
   const go=()=>{clearTimeout(T);i++;if(i>=P.length)return end();
     el.querySelectorAll('.bg').forEach((b,j)=>b.classList.toggle('on',j==i));
     el.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j<=i));
     $('skids').classList.toggle('on',i==3);$('scap').innerHTML=P[i][1];T=setTimeout(go,6200)};
-  el.onclick=e=>{if(e.target.id=='sskip')return end();go()};
+  el.onclick=null;
   go()}
 
 /* 3. 초소 고르기 */
 function pickScreen(code,cfg){
   let sel=ls.get('vg_post');
   const pre=new Date()<new Date(2027,0,4);
-  const draw=()=>{app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">내 초소를 골라요. 이 노트북은 다음부터 기억해요.</p>
-    <div class="posts">${POSTS.map((p,i)=>`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
+  let ask=null,unl=false;
+  const draw=()=>{const si=POSTS.findIndex(p=>p.k==sel);
+    if(ask!=null){const i=POSTS.findIndex(p=>p.k==ask);app.innerHTML=`<div class="card" style="text-align:center"><h2>${esc(cfg.kids[i])} 맞아요?</h2>
+      <p class="hint" style="font-size:20px">한 번 고르면 <b>이 노트북에서는 다른 이름으로 바꿀 수 없어요.</b></p>
+      <div class="modes"><button class="mode main" id="yes">네, 제가 ${esc(cfg.kids[i])}예요</button><button class="mode" id="no">아니에요, 다시 고를래요</button></div></div>`;
+      $('yes').onclick=()=>{sel=ask;ask=null;ls.set('vg_post',sel);draw()};$('no').onclick=()=>{ask=null;draw()};return}
+    app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">${sel?`이 노트북은 <b>${esc(cfg.kids[si])}</b> 초소예요.`:'내 이름을 골라요. 한 번 고르면 이 노트북은 내 것이 돼요.'}</p>
+    <div class="posts">${POSTS.map((p,i)=>sel&&sel!=p.k?'':`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
     ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>한 판 맛보기</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button><button class="mode" data-m="coop" style="grid-column:1/-1;background:#b0407a;box-shadow:0 5px 0 #6a1f48">🤝 협동 미리보기<small>다섯 초소가 함께 · 한 판 약 15분</small></button></div>`:''}
-    <div class="err" id="err"></div><button class="link" id="again">📖 이야기 다시 보기</button></div>`;
+    <div class="err" id="err"></div><button class="link" id="again">📖 이야기 다시 보기</button>
+    ${sel?(unl?`<div style="margin-top:10px"><input id="upw" type="password" placeholder="선생님 비밀번호" style="max-width:220px"> <button class="link" id="uok">이름 고정 풀기</button></div>`:'<button class="link" id="unl" style="opacity:.55;font-size:14px">🔒 선생님: 이름 바꾸기</button>'):''}</div>`;
     $('again').onclick=()=>story(cfg);
-    app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{sel=b.dataset.k;ls.set('vg_post',sel);draw()});
+    if($('unl'))$('unl').onclick=()=>{unl=true;draw();$('upw').focus()};
+    if($('uok')){const go=async()=>{if(cfg.pin&&cfg.pin===await pinHash($('upw').value)){sel='';unl=false;ls.set('vg_post','');draw()}else $('err').textContent='비밀번호가 맞지 않아요.'};$('uok').onclick=go;$('upw').onkeydown=e=>{if(e.key=='Enter')go()}}
+    app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{if(sel)return;ask=b.dataset.k;draw()});
     app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m,{code}))};
   draw()}
 
@@ -173,7 +182,8 @@ function teacherScreen(code,cfg,msg){
   app.innerHTML=`<div class="card"><h2>선생님 칸 · ${esc(cfg.school)}</h2><p class="hint">${msg?'<b>'+esc(msg)+'</b> ':''}학교 코드: ${esc(code)}</p>
   <div class="sec" style="margin-top:4px;border:0;padding-top:0"><h3 style="font-size:24px">🤝 협동방</h3><p class="note">아이들이 협동판에서 「준비!」를 누르면 초록으로 바뀌어요. 준비한 아이들로 시작해요.</p>
    <div class="room" id="room"><p class="note">불러오는 중…</p></div>
-   <button class="go" id="cstart" disabled>▶ 시작</button><p class="note" id="rnote" style="text-align:center"></p></div>
+   <button class="go" id="cstart" disabled>▶ 시작</button><p class="note" id="rnote" style="text-align:center"></p>
+   <button class="warn" id="ckick" style="background:#8a2f2f">🚪 모두 내보내기 (협동판을 끝내고 처음 화면으로)</button></div>
   <button class="go" id="set" style="margin-top:16px;background:#3a4a8c;box-shadow:0 5px 0 #1b2450">학교 설정 (이름·집·장소·비밀번호)</button>
   <div class="sec"><h3>초소 바로 열기</h3>
    <label class="chk"><input type="checkbox" id="dev" checked> 개발자 모드(F9) 켜고 열기</label>
@@ -186,17 +196,21 @@ function teacherScreen(code,cfg,msg){
   <div class="sec"><h3>이 노트북</h3>
    <p class="note">기억된 학교: ${mine?esc(cfg.school):'없음'} · 기억된 초소: ${(()=>{const k=ls.get('vg_post');const i=POSTS.findIndex(p=>p.k==k);return i<0?'없음':esc(cfg.kids[i])})()}</p>
    ${mine?'':'<button class="warn" id="use" style="background:#2f9e57">이 노트북을 이 학교로 정하기</button>'}
-   <button class="warn" id="rp">기억된 초소 지우기</button><button class="warn" id="rr">이 노트북 게임 기록 지우기</button>
+   <button class="warn" id="rp">이름 고정 풀기 (기억된 초소 지우기)</button><button class="warn" id="rr">이 노트북 게임 기록 지우기</button>
    <div class="err" id="err"></div></div>
   <button class="link" id="out">선생님 칸 나가기</button> &nbsp; <button class="link" id="tolearn">이 기기를 학생용으로 바꾸기</button></div>`;
   roomWatch(code,cfg);
   $('tolearn').onclick=()=>{ls.set('vg_role','s');ls.set('vg_tcode','');ls.set('vg_tpin','');sessionStorage.removeItem('vg_t');location.reload()};
   $('set').onclick=()=>setupScreen(code,cfg);
+  let kArm=false;$('ckick').onclick=async()=>{if(!kArm){kArm=true;$('ckick').textContent='정말 모두 내보낼까요? 한 번 더 누르세요';$('rnote').textContent='협동판에 있는 아이들이 모두 처음 화면으로 돌아가요. 하던 판은 기록 없이 끝나요.';return}
+    const id=await docId(code)+'_coop',K=['p1','p2','p3','p4','p5'],o={kick:String(Date.now()),ct2:''};K.forEach(k=>o[k]='');
+    const q=Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&'),f={};for(const k in o)f[k]={stringValue:o[k]};
+    try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'모두 내보냈어요. 아이 화면이 몇 초 안에 처음 화면으로 돌아가요.')}catch(e){$('err').textContent='내보내지 못했어요. 인터넷 연결을 확인해 주세요.'}};
   $('cclr').onclick=async()=>{const id=await docId(code)+'_coop',q=['p1','p2','p3','p4','p5'].map(k=>'updateMask.fieldPaths='+k).join('&'),f={};['p1','p2','p3','p4','p5'].forEach(k=>f[k]={stringValue:''});
     try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'협동방을 정리했어요.')}catch(e){$('err').textContent='정리하지 못했어요.'}};
   app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{code,dev:$('dev').checked,day:$('day').value,sandbox:true}));
   if($('use'))$('use').onclick=()=>{ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(cfg));teacherScreen(code,cfg,'이 노트북을 이 학교로 정했어요.')};
-  $('rp').onclick=()=>{ls.set('vg_post','');teacherScreen(code,cfg,'기억된 초소를 지웠어요. 다음에 아이가 초소를 다시 골라요.')};
+  $('rp').onclick=()=>{ls.set('vg_post','');teacherScreen(code,cfg,'이름 고정을 풀었어요. 다음에 아이가 이름을 다시 골라요.')};
   let armed=false;
   $('rr').onclick=()=>{if(!armed){armed=true;$('rr').textContent='정말 지울까요? 한 번 더 누르세요';$('err').textContent='다섯 초소의 날짜별 점수와 미리보기 기록이 이 노트북에서 모두 지워져요. 되돌릴 수 없어요.';return}
     let n=0;try{for(const k of Object.keys(localStorage))if(/^p[1-5]_village_/.test(k)){localStorage.removeItem(k);n++}}catch(e){}
