@@ -1231,7 +1231,8 @@ function drawZ(z){const k=z.k,air=z.T.air,boss=!!z.T.boss,lift=air?30+Math.sin(t
  const bob=air?0:Math.abs(Math.sin(ph))*({walk:4,run:5,pot:3,boss:5,mid:5}[k]),rot=air?Math.sin(ph)*.06:Math.sin(ph)*({walk:.1,run:.06,pot:.07,boss:.03,mid:.045}[k])+(k=='run'?.09:0);
  x2.fillStyle='rgba(8,12,28,.34)';x2.beginPath();x2.ellipse(z.x,z.y+(boss?18:9),boss?52:air?11:14,boss?12:4.5,0,0,7);x2.fill();
  const bottom=z.y+(boss?22:11)-lift-bob,H=m.ay*q,img=zimg(k,f,z.flash>0?'fl':S.freeze>0?'fz':z.slow>0?'sl':null);
- x2.save();x2.translate(z.x,bottom);x2.rotate(rot);if(z.flee)x2.scale(-1,1);x2.drawImage(img,-m.ax*q,-m.ay*q,m.w*q,m.h*q);x2.restore();
+ if(z.lx!=null){const dx=z.x-z.lx;if(Math.abs(dx)>.15)z.fd=dx<0?-1:1}z.lx=z.x;const fl=(z.fd||1)<0;
+ x2.save();x2.translate(z.x,bottom);if(fl)x2.scale(-1,1);x2.rotate(rot);x2.drawImage(img,-m.ax*q,-m.ay*q,m.w*q,m.h*q);x2.restore();
  if(S.freeze>0){x2.fillStyle='#d9f6ff';x2.beginPath();const w=boss?44:12,h=boss?30:11,gy=bottom+2;for(let i=-1;i<2;i++){x2.moveTo(z.x+i*w-5,gy);x2.lineTo(z.x+i*w,gy-h*(i?.7:1));x2.lineTo(z.x+i*w+5,gy)}x2.fill()}
  if(boss&&z.shield){const cy=bottom-H*.48;for(let i=0;i<48;i++){const g=i/48*6.283+t*.9,R=100+Math.sin(t*5+i)*3;x2.fillStyle=i%4?'rgba(198,130,255,.85)':'#f3dcff';x2.fillRect(z.x+Math.cos(g)*R*.9-3,cy+Math.sin(g)*R-3,7,7)}ell(x2,z.x,cy,86,96,'rgba(175,100,255,.09)',0)}
  if(z.flee)return;
