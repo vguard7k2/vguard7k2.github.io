@@ -459,7 +459,7 @@ function update(dt){
  if(S.freeze>0)S.freeze-=dt;
  for(const z of S.z){
   if(z.slow>0){z.slow-=dt;if(z.slow<=0)z.sf=0}
-  if(S.freeze<=0&&!z.at){z.d+=z.T.v*z.v*(z.slow>0?(z.T.boss?Math.max(.8,z.sf||.5):z.sf||.5):1)*S.rage*dt;if(z.d>=z.L){z.d=z.L;if(z.T.boss)z.at=true;else{z.gone=true;S.leaks++;hurtPost(z.T.hit*(S.wave>=0&&WAVES[S.wave].hk||1)/MOB())}}}
+  if(S.freeze<=0&&!z.at){z.d+=z.T.v*z.v*(z.slow>0?(z.T.boss?Math.max(.8,z.sf||.5):z.sf||.5):1)*S.rage*dt;if(z.d>=z.L){z.d=z.L;if(z.T.boss){hurtPost(20);z.d=Math.max(0,z.L-Math.min(z.L/3,650));z.slow=Math.max(z.slow||0,2.5);z.lx=null;z.pushN=(z.pushN||0)+1;S.fx.push({k:'hit',x:POST[0],y:POST[1],t:.6,dur:.6});say(`💡 초소가 ${z.T.n}${/[가-힣]/.test(z.T.n.slice(-1))&&(z.T.n.slice(-1).charCodeAt(0)-44032)%28?'을':'를'} 밀어냈어요! 다시 막아요!`,4)}else{z.gone=true;S.leaks++;hurtPost(z.T.hit*(S.wave>=0&&WAVES[S.wave].hk||1)/MOB())}}}
   const p=along(z.path,Math.min(z.d,z.L-.01));if(p){const near=Math.max(0,z.d/z.L-.7)/.3;z.x=p[0];z.y=p[1]+z.off*(1-.75*near)}
   if(z.T.boss){if(!z.shield){z.shieldT-=dt;if(z.shieldT<=0){z.shield=true;say('방패가 다시 생겼어요!',2.5)}}
    if(z.k=='mid'&&S.freeze<=0&&!z.at){z.callT-=dt;if(z.callT<=0){z.callT=11;const n=FEW?4:7;for(let i=0;i<n;i++){spawn('walk');const c=S.z[S.z.length-1];c.d=z.d-20-Math.random()*70}say('부하를 불렀어요!',2)}}
