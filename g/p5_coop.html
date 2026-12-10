@@ -1373,7 +1373,8 @@ function tfetch(u,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),60
 function coVal(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;return null}
 async function coGet(doc){const r=await tfetch(CO.base+(doc||CO.room)+'?key='+CO.key,{cache:'no-store'});if(r.status==404)return{};if(!r.ok)throw 0;const f=(await r.json()).fields||{},o={};for(const k in f)o[k]=coVal(f[k]);return o}
 /* 반환: true 성공, false 이미 있음(먼저 지은 친구), null 연결 문제 */
-async function coSet(obj,doc,mustNew){const q=Object.keys(obj).map(k=>'updateMask.fieldPaths='+k).join('&'),fields={};
+const SID=Math.random().toString(36).slice(2,9),S0=Date.now();let GONE=false;
+async function coSet(obj,doc,mustNew){if(GONE)return false;const q=Object.keys(obj).map(k=>'updateMask.fieldPaths='+k).join('&'),fields={};
  for(const k in obj)fields[k]=typeof obj[k]=='number'?{integerValue:String(obj[k])}:{stringValue:String(obj[k])};
  const t0=Date.now();
  try{const r=await tfetch(CO.base+(doc||CO.room)+'?key='+CO.key+'&'+q+(mustNew?'&currentDocument.exists=false':''),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields})});
@@ -1382,14 +1383,15 @@ async function coSet(obj,doc,mustNew){const q=Object.keys(obj).map(k=>'updateMas
  catch(e){return null}}
 /* ---------- 상태 ---------- */
 let KICK0='';
+function gone(){GONE=true;PH=5;simOn=false;try{sessionStorage.removeItem('vg_auto')}catch(e){}show(`<h1>💻 다른 컴퓨터에서 ${nm(CO.me)}${ROx(nm(CO.me)).slice(nm(CO.me).length)} 들어왔어요</h1><p class="note">이 화면은 여기서 멈춰요. 새로 들어온 컴퓨터에서 계속해요.</p><button class="go" onclick="location.reload()">처음 화면으로</button>`)}
 function kickOut(){PH=5;simOn=false;try{sessionStorage.removeItem('vg_auto')}catch(e){}show(`<h1>👋 선생님이 협동을 마쳤어요</h1><p class="note">처음 화면으로 돌아가요…</p>`);setTimeout(()=>location.reload(),2500)}
 let PH=0; /* 0 대기실, 1 1막, 3 기다리기, 4 2막, 5 끝 */
 let TEAM={},CTL={r:0},CT2=null,ABS=[],myR=0,lastR=null,seenT={},chgT={},coBusy=0,ready=false,cdT=null,SPSeen={},SENT={},tokens=0,ultSent={},a1Res=null,firstSync=true;
 const online=k=>k==CO.me||(chgT[k]&&performance.now()-chgT[k]<12000);
 const inRound=k=>{const v=k==CO.me?{r:myR}:TEAM[k];return v&&v.r==myR&&CTL.ids&&CTL.ids.includes(k)};
 function myState(){const st=PH==0?(ready?'ready':'in'):PH==1?'a1':PH==3?'w':PH==4?'a2':'done';
- return {r:myR,st,hp:Math.round(S.hp),k:S.kills+(S.kills0||0),ok:S.ok,no:S.no,w:S.wave+1,u:S.ult?1:0,sc:a1Res?a1Res.t:0,a1:a1Res?(a1Res.ok?1:0):null,dn:a1Res?a1Res.at:0,t:Date.now()}}
-async function coTick(){if(!CO||coBusy&&performance.now()-coBusy<9000)return;coBusy=performance.now();
+ return {r:myR,st,hp:Math.round(S.hp),k:S.kills+(S.kills0||0),ok:S.ok,no:S.no,w:S.wave+1,u:S.ult?1:0,sc:a1Res?a1Res.t:0,a1:a1Res?(a1Res.ok?1:0):null,dn:a1Res?a1Res.at:0,t:Date.now(),sid:SID,s0:S0}}
+async function coTick(){if(!CO||GONE||coBusy&&performance.now()-coBusy<9000)return;coBusy=performance.now();
  try{const d=await coGet();
   try{const c=JSON.parse(d.ctl||'{"r":0}');if(!(c.r<CTL.r))CTL=c}catch(e){}
   try{CT2=d.ct2?JSON.parse(d.ct2):null}catch(e){CT2=null}
@@ -1404,6 +1406,7 @@ async function coTick(){if(!CO||coBusy&&performance.now()-coBusy<9000)return;coB
     if(c.u>o.u){S.ult=true;S.cd.ult=0;say(`💥 ${ga(nm(f))} 필살기를 보냈어요!`,3.5)}
     if(c.h>o.h){for(let i=o.h;i<c.h;i++){if(S.hp<=0){S.hp=50;S.freeze=Math.max(S.freeze,2)}else S.hp=Math.min(100,S.hp+30)}say(`🔧 ${ga(nm(f))} 체력을 채워 줬어요! +30%`,3.5)}}
    SPSeen[f]=c}
+  {let v=null;try{v=d[CO.me]?JSON.parse(d[CO.me]):null}catch(e){}if(v&&v.sid&&v.sid!==SID&&(v.s0||0)>S0){gone();return}}
   {const kk=d.kick||'';if(firstSync)KICK0=kk;else if(kk&&kk!==KICK0){kickOut();return}}
   if(firstSync){firstSync=false;if(!myR)myR=CTL.r}
   else if(PH==0&&ready&&CTL.r>myR&&CTL.r!=lastR&&CTL.ids&&CTL.ids.includes(CO.me)&&!cdT)countdown();

@@ -140,21 +140,22 @@ function story(cfg,done){
 function pickScreen(code,cfg){
   let sel=ls.get('vg_post');
   const pre=new Date()<new Date(2027,0,4);
+  const LOCK=false; /* 본안 공개 때 true: 고른 이름을 이 브라우저에 고정 */
   let ask=null,unl=false;
   const draw=()=>{const si=POSTS.findIndex(p=>p.k==sel);
     if(ask!=null){const i=POSTS.findIndex(p=>p.k==ask);app.innerHTML=`<div class="card" style="text-align:center"><h2>${esc(cfg.kids[i])} 맞아요?</h2>
       <p class="hint" style="font-size:20px">한 번 고르면 <b>이 노트북에서는 다른 이름으로 바꿀 수 없어요.</b></p>
       <div class="modes"><button class="mode main" id="yes">네, 제가 ${esc(cfg.kids[i])}예요</button><button class="mode" id="no">아니에요, 다시 고를래요</button></div></div>`;
       $('yes').onclick=()=>{sel=ask;ask=null;ls.set('vg_post',sel);draw()};$('no').onclick=()=>{ask=null;draw()};return}
-    app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">${sel?`이 노트북은 <b>${esc(cfg.kids[si])}</b> 초소예요.`:'내 이름을 골라요. 한 번 고르면 이 노트북은 내 것이 돼요.'}</p>
-    <div class="posts">${POSTS.map((p,i)=>sel&&sel!=p.k?'':`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
+    app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">${!LOCK?'내 초소를 골라요.':sel?`이 노트북은 <b>${esc(cfg.kids[si])}</b> 초소예요.`:'내 이름을 골라요. 한 번 고르면 이 노트북은 내 것이 돼요.'}</p>
+    <div class="posts">${POSTS.map((p,i)=>LOCK&&sel&&sel!=p.k?'':`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
     ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>한 판 맛보기</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button><button class="mode" data-m="coop" style="grid-column:1/-1;background:#b0407a;box-shadow:0 5px 0 #6a1f48">🤝 협동 미리보기<small>다섯 초소가 함께 · 한 판 약 15분</small></button></div>`:''}
     <div class="err" id="err"></div><button class="link" id="again">📖 이야기 다시 보기</button>
-    ${sel?(unl?`<div style="margin-top:10px"><input id="upw" type="password" placeholder="선생님 비밀번호" style="max-width:220px"> <button class="link" id="uok">이름 고정 풀기</button></div>`:'<button class="link" id="unl" style="opacity:.55;font-size:14px">🔒 선생님: 이름 바꾸기</button>'):''}</div>`;
+    ${LOCK&&sel?(unl?`<div style="margin-top:10px"><input id="upw" type="password" placeholder="선생님 비밀번호" style="max-width:220px"> <button class="link" id="uok">이름 고정 풀기</button></div>`:'<button class="link" id="unl" style="opacity:.55;font-size:14px">🔒 선생님: 이름 바꾸기</button>'):''}</div>`;
     $('again').onclick=()=>story(cfg);
     if($('unl'))$('unl').onclick=()=>{unl=true;draw();$('upw').focus()};
     if($('uok')){const go=async()=>{if(cfg.pin&&cfg.pin===await pinHash($('upw').value)){sel='';unl=false;ls.set('vg_post','');draw()}else $('err').textContent='비밀번호가 맞지 않아요.'};$('uok').onclick=go;$('upw').onkeydown=e=>{if(e.key=='Enter')go()}}
-    app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{if(sel)return;ask=b.dataset.k;draw()});
+    app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{if(!LOCK){sel=b.dataset.k;ls.set('vg_post',sel);draw();return}if(sel)return;ask=b.dataset.k;draw()});
     app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m,{code}))};
   draw()}
 
