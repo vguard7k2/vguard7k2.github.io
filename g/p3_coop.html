@@ -278,66 +278,66 @@ function kid(x,y,k,walk){const s=Math.sin(walk)*5;x2.save();x2.translate(x,y);x2
 /* ---------- 문제은행: 2학년 (@@K3@@) — 1·2학기 전 단원 ---------- */
 const QB={grade:2,ratio:{m:.7,e:0,t:.3},tw:{국어:1,통합:1},M:[
  /* 1-1 세 자리 수 */
- ['1-1 세 자리 수',0,()=>{const a=ri(1,9),b=ri(0,9),c=ri(0,9),n=a*100+b*10+c;return num(`100이 ${a}개, 10이 ${b}개,<br>1이 ${c}개인 수는?`,n,[a*100+c*10+b,b*100+a*10+c,n+100])}],
- ['1-1 세 자리 수',0,()=>{const n=ri(1,9)*100;return num(`10이 ${n/10}개이면?`,n,[n/10,n*10,n+10])}],
- ['1-1 세 자리 수',1,()=>{const n=ri(101,889),k=pick([10,100]);return num(`${n}보다 ${k} 큰 수는?`,n+k,[n+1,n+(k==10?100:10),n-k])}],
- ['1-1 세 자리 수',1,()=>{const a=ri(1,9),b=ri(1,9),c=ri(1,9),n=a*100+b*10+c,i=ri(0,2),v=[a*100,b*10,c][i],d=[a,b,c][i];return num(`${n}에서 ${['백','십','일'][i]}의 자리 숫자가<br>나타내는 값은?`,v,[d,d*10,d*100,d*1000])}],
- ['1-1 세 자리 수',2,()=>{const a=ri(1,9),b=ri(0,9),c=ri(0,9),n=a*100+b*10+c;return num(`백의 자리 숫자 ${a}, 십의 자리 숫자 ${b},<br>일의 자리 숫자 ${c}인 수보다<br>1 작은 수는?`,n-1,[n+1,n,n-10])}],
- ['1-1 세 자리 수',2,()=>{const s=ri(120,700),k=pick([10,100]);return num(`${s}에서 ${k}씩 3번<br>뛰어 센 수는?`,s+3*k,[s+3*(k==10?100:10),s+2*k,s+4*k])}],
+ ['1-1 세 자리 수',0,()=>{const a=ri(1,9),b=ri(0,9),c=ri(0,9),n=a*100+b*10+c;return num(`100이 ${a}개, 10이 ${b}개,<br>1이 ${c}개인 수는?`,n,[a*100+c*10+b,b*100+a*10+c,n+100],`100이 ${a}개 → ${a*100}<br>10이 ${b}개 → ${b*10}<br>1이 ${c}개 → ${c}<br>모두 합치면 <b>${n}</b>`)}],
+ ['1-1 세 자리 수',0,()=>{const n=ri(1,9)*100;return num(`10이 ${n/10}개이면?`,n,[n/10,n*10,n+10],`10이 10개면 100이에요.<br>10이 ${n/10}개면 <b>${n}</b>`)}],
+ ['1-1 세 자리 수',1,()=>{const n=ri(101,889),k=pick([10,100]);return num(`${n}보다 ${k} 큰 수는?`,n+k,[n+1,n+(k==10?100:10),n-k],`${n}에 ${k}${eul(k)} 더해요.<br>${n} + ${k} = <b>${n+k}</b>`)}],
+ ['1-1 세 자리 수',1,()=>{const a=ri(1,9),b=ri(1,9),c=ri(1,9),n=a*100+b*10+c,i=ri(0,2),v=[a*100,b*10,c][i],d=[a,b,c][i];return num(`${n}에서 ${['백','십','일'][i]}의 자리 숫자가<br>나타내는 값은?`,v,[d,d*10,d*100,d*1000],`${n}에서 ${['백','십','일'][i]}의 자리 숫자는 ${d}.<br>${['백','십','일'][i]}의 자리에 있는 ${d}${eun(d)} <b>${v}</b>${eul(v)} 나타내요.`)}],
+ ['1-1 세 자리 수',2,()=>{const a=ri(1,9),b=ri(0,9),c=ri(0,9),n=a*100+b*10+c;return num(`백의 자리 숫자 ${a}, 십의 자리 숫자 ${b},<br>일의 자리 숫자 ${c}인 수보다<br>1 작은 수는?`,n-1,[n+1,n,n-10],`숫자를 차례로 쓰면 ${n}.<br>1 작은 수는 ${n} − 1 = <b>${n-1}</b>`)}],
+ ['1-1 세 자리 수',2,()=>{const s=ri(120,700),k=pick([10,100]);return num(`${s}에서 ${k}씩 3번<br>뛰어 센 수는?`,s+3*k,[s+3*(k==10?100:10),s+2*k,s+4*k],`${k}씩 3번 뛰어 세요.<br>${s} → ${s+k} → ${s+2*k} → <b>${s+3*k}</b>`)}],
  /* 1-2 여러 가지 도형 */
- ['1-2 여러 가지 도형',0,()=>{const [n,k,v]=pick([['삼각형','변',3],['삼각형','꼭짓점',3],['사각형','변',4],['사각형','꼭짓점',4]]);return num(`${n}의 ${k}은 몇 개?`,v,[v==3?4:3,v+2,v-1])}],
- ['1-2 여러 가지 도형',0,()=>({q:'뾰족한 곳(꼭짓점)이<br>없는 도형은?',o:opts('원',['삼각형','사각형','오각형'])})],
- ['1-2 여러 가지 도형',1,()=>{const a=ri(2,5),[n,v]=pick([['삼각형',3],['사각형',4]]);return num(`${n} ${a}개의 꼭짓점은<br>모두 몇 개?`,a*v,[a*v+a,a+v,a*(v==3?4:3)])}],
- ['1-2 여러 가지 도형',2,()=>{const a=ri(2,4),b=ri(2,4),v=a*3+b*4;return num(`삼각형 ${a}개와 사각형 ${b}개의<br>변은 모두 몇 개?`,v,[a*4+b*3,a+b,v+1])}],
+ ['1-2 여러 가지 도형',0,()=>{const [n,k,v]=pick([['삼각형','변',3],['삼각형','꼭짓점',3],['사각형','변',4],['사각형','꼭짓점',4]]);return num(`${n}의 ${k}은 몇 개?`,v,[v==3?4:3,v+2,v-1],`${n}${n=='삼각형'?'은':'은'} 곧은 선(변)이 ${v}개, 뾰족한 점(꼭짓점)이 ${v}개예요.<br>답: <b>${v}개</b>`)}],
+ ['1-2 여러 가지 도형',0,()=>({q:'뾰족한 곳(꼭짓점)이<br>없는 도형은?',o:opts('원',['삼각형','사각형','오각형']),e:`원은 둥글게 이어져 있어서 뾰족한 곳(꼭짓점)이 없어요.<br>답: <b>원</b>`})],
+ ['1-2 여러 가지 도형',1,()=>{const a=ri(2,5),[n,v]=pick([['삼각형',3],['사각형',4]]);return num(`${n} ${a}개의 꼭짓점은<br>모두 몇 개?`,a*v,[a*v+a,a+v,a*(v==3?4:3)],`${n} 하나에 꼭짓점이 ${v}개.<br>${v}씩 ${a}번 → ${v} × ${a} = <b>${a*v}개</b>`)}],
+ ['1-2 여러 가지 도형',2,()=>{const a=ri(2,4),b=ri(2,4),v=a*3+b*4;return num(`삼각형 ${a}개와 사각형 ${b}개의<br>변은 모두 몇 개?`,v,[a*4+b*3,a+b,v+1],`삼각형은 변 3개, 사각형은 변 4개.<br>삼각형: 3 × ${a} = ${a*3}<br>사각형: 4 × ${b} = ${b*4}<br>${a*3} + ${b*4} = <b>${v}개</b>`)}],
  /* 1-3 덧셈과 뺄셈 */
- ['1-3 덧셈과 뺄셈',0,()=>{const a=ri(11,60),b=ri(2,9);return num(`${a} + ${b} = ?`,a+b,[a+b+10,a+b-1,a+b+1])}],
- ['1-3 덧셈과 뺄셈',0,()=>{const a=ri(30,98),b=ri(2,9);return num(`${a} − ${b} = ?`,a-b,[a-b+10,a-b-1,a+b])}],
- ['1-3 덧셈과 뺄셈',1,()=>{const a=ri(15,59),b=ri(15,39);return num(`${a} + ${b} = ?`,a+b,[a+b-10,a+b+10,a+b+1])}],
- ['1-3 덧셈과 뺄셈',1,()=>{const a=ri(41,95),b=ri(12,a-11);return num(`${a} − ${b} = ?`,a-b,[a-b+10,a-b-10,a-b+1])}],
- ['1-3 덧셈과 뺄셈',2,()=>{const x=ri(15,49),b=ri(15,49);return num(`□ + ${b} = ${x+b}<br>□는?`,x,[x+b,x+10,x-1])}],
- ['1-3 덧셈과 뺄셈',2,()=>{const a=ri(30,60),b=ri(10,25),c=ri(5,20);return num(`${a} + ${b} − ${c} = ?`,a+b-c,[a+b+c,a-b+c,a+b-c+10])}],
+ ['1-3 덧셈과 뺄셈',0,()=>{const a=ri(11,60),b=ri(2,9);return num(`${a} + ${b} = ?`,a+b,[a+b+10,a+b-1,a+b+1],`일의 자리끼리 먼저 더해요. 10이 넘으면 십의 자리로 1을 올려요(받아올림).<br>${a} + ${b} = <b>${a+b}</b>`)}],
+ ['1-3 덧셈과 뺄셈',0,()=>{const a=ri(30,98),b=ri(2,9);return num(`${a} − ${b} = ?`,a-b,[a-b+10,a-b-1,a+b],`일의 자리에서 뺄 수 없으면 십의 자리에서 10을 빌려 와요(받아내림).<br>${a} − ${b} = <b>${a-b}</b>`)}],
+ ['1-3 덧셈과 뺄셈',1,()=>{const a=ri(15,59),b=ri(15,39);return num(`${a} + ${b} = ?`,a+b,[a+b-10,a+b+10,a+b+1],`일의 자리끼리, 십의 자리끼리 더해요. 일의 자리가 10이 넘으면 받아올림!<br>${a} + ${b} = <b>${a+b}</b>`)}],
+ ['1-3 덧셈과 뺄셈',1,()=>{const a=ri(41,95),b=ri(12,a-11);return num(`${a} − ${b} = ?`,a-b,[a-b+10,a-b-10,a-b+1],`일의 자리끼리, 십의 자리끼리 빼요. 모자라면 받아내림!<br>${a} − ${b} = <b>${a-b}</b>`)}],
+ ['1-3 덧셈과 뺄셈',2,()=>{const x=ri(15,49),b=ri(15,49);return num(`□ + ${b} = ${x+b}<br>□는?`,x,[x+b,x+10,x-1],`□에 ${b}${eul(b)} 더해서 ${x+b}${hasB(x+b)?'이':'가'} 됐어요.<br>거꾸로 빼면 돼요: ${x+b} − ${b} = <b>${x}</b>`)}],
+ ['1-3 덧셈과 뺄셈',2,()=>{const a=ri(30,60),b=ri(10,25),c=ri(5,20);return num(`${a} + ${b} − ${c} = ?`,a+b-c,[a+b+c,a-b+c,a+b-c+10],`앞에서부터 차례로 계산해요.<br>① ${a} + ${b} = ${a+b}<br>② ${a+b} − ${c} = <b>${a+b-c}</b>`)}],
  /* 1-4 길이 재기 (cm) */
- ['1-4 길이 재기',0,()=>{const a=ri(3,15);return num(`1cm가 ${a}번이면<br>몇 cm?`,a,[a+1,a*10,a-1])}],
- ['1-4 길이 재기',1,()=>{const a=ri(5,30),b=ri(5,30);return num(`${a}cm 끈과 ${b}cm 끈을<br>이으면 모두 몇 cm?`,a+b,[a+b+10,Math.abs(a-b),a+b-1])}],
- ['1-4 길이 재기',2,()=>{const a=ri(40,90),b=ri(12,35);return num(`${a}cm 막대에서 ${b}cm를<br>잘라 내면 몇 cm 남을까?`,a-b,[a+b,a-b+10,a-b-1])}],
+ ['1-4 길이 재기',0,()=>{const a=ri(3,15);return num(`1cm가 ${a}번이면<br>몇 cm?`,a,[a+1,a*10,a-1],`1cm가 ${a}번이면 ${a}cm예요.<br>답: <b>${a}</b>`)}],
+ ['1-4 길이 재기',1,()=>{const a=ri(5,30),b=ri(5,30);return num(`${a}cm 끈과 ${b}cm 끈을<br>이으면 모두 몇 cm?`,a+b,[a+b+10,Math.abs(a-b),a+b-1],`두 끈을 이으면 길이를 더해요.<br>${a} + ${b} = <b>${a+b}cm</b>`)}],
+ ['1-4 길이 재기',2,()=>{const a=ri(40,90),b=ri(12,35);return num(`${a}cm 막대에서 ${b}cm를<br>잘라 내면 몇 cm 남을까?`,a-b,[a+b,a-b+10,a-b-1],`잘라 내면 그만큼 빼요.<br>${a} − ${b} = <b>${a-b}cm</b>`)}],
  /* 1-5 분류하기 */
- ['1-5 분류하기',0,()=>({q:'빨간색, 파란색, 노란색 공으로<br>나누었어요. 나눈 기준은?',o:opts('색깔',['크기','무게','모양'])})],
- ['1-5 분류하기',1,()=>{const t=ri(9,16),a=ri(3,t-3);return num(`공 ${t}개 중 빨간 공이 ${a}개이면<br>빨간 공이 아닌 것은?`,t-a,[t+a,a,t-a+1])}],
- ['1-5 분류하기',2,()=>{const a=ri(3,6),b=ri(3,6),c=ri(2,5),t=a+b+c;return num(`과일 ${t}개 중 사과 ${a}개,<br>배 ${b}개이고 나머지는 감이에요.<br>감은 몇 개?`,c,[a+b,c+1,t-a])}],
+ ['1-5 분류하기',0,()=>({q:'빨간색, 파란색, 노란색 공으로<br>나누었어요. 나눈 기준은?',o:opts('색깔',['크기','무게','모양']),e:`빨강, 파랑, 노랑은 모두 <b>색깔</b>이에요.<br>그래서 색깔로 나눈 거예요.`})],
+ ['1-5 분류하기',1,()=>{const t=ri(9,16),a=ri(3,t-3);return num(`공 ${t}개 중 빨간 공이 ${a}개이면<br>빨간 공이 아닌 것은?`,t-a,[t+a,a,t-a+1],`전체에서 빨간 공을 빼요.<br>${t} − ${a} = <b>${t-a}개</b>`)}],
+ ['1-5 분류하기',2,()=>{const a=ri(3,6),b=ri(3,6),c=ri(2,5),t=a+b+c;return num(`과일 ${t}개 중 사과 ${a}개,<br>배 ${b}개이고 나머지는 감이에요.<br>감은 몇 개?`,c,[a+b,c+1,t-a],`사과와 배를 먼저 더해요: ${a} + ${b} = ${a+b}<br>전체에서 빼요: ${t} − ${a+b} = <b>${c}개</b>`)}],
  /* 1-6 곱셈 */
- ['1-6 곱셈',0,()=>{const a=ri(2,5),b=ri(2,5);return num(`${a}씩 ${b}묶음은 모두 몇 개?`,a*b,[a+b,a*b+a,a*b-1])}],
- ['1-6 곱셈',1,()=>{const a=ri(2,9),b=ri(2,5);return num(`${a}의 ${b}배는?`,a*b,[a+b,a*b+a,a*(b+1)])}],
- ['1-6 곱셈',2,()=>{const a=ri(3,6),b=ri(3,6),c=ri(2,6);return num(`${a}씩 ${b}묶음보다<br>${c}만큼 더 큰 수는?`,a*b+c,[a*b,a*b-c,(a+c)*b])}],
+ ['1-6 곱셈',0,()=>{const a=ri(2,5),b=ri(2,5);return num(`${a}씩 ${b}묶음은 모두 몇 개?`,a*b,[a+b,a*b+a,a*b-1],`${a}씩 ${b}묶음은 ${a}${eul(a)} ${b}번 더한 수.<br>${a} × ${b} = <b>${a*b}</b>`)}],
+ ['1-6 곱셈',1,()=>{const a=ri(2,9),b=ri(2,5);return num(`${a}의 ${b}배는?`,a*b,[a+b,a*b+a,a*(b+1)],`${a}의 ${b}배는 ${a}${eul(a)} ${b}번 더한 수.<br>${a} × ${b} = <b>${a*b}</b>`)}],
+ ['1-6 곱셈',2,()=>{const a=ri(3,6),b=ri(3,6),c=ri(2,6);return num(`${a}씩 ${b}묶음보다<br>${c}만큼 더 큰 수는?`,a*b+c,[a*b,a*b-c,(a+c)*b],`① ${a}씩 ${b}묶음: ${a} × ${b} = ${a*b}<br>② ${c}만큼 더 큰 수: ${a*b} + ${c} = <b>${a*b+c}</b>`)}],
  /* 2-1 네 자리 수 */
- ['2-1 네 자리 수',0,()=>{const a=ri(1,9),b=ri(0,9);return num(`1000이 ${a}개, 100이 ${b}개인 수는?`,a*1000+b*100,[a*100+b*10,b*1000+a*100,a*1000+b*10])}],
- ['2-1 네 자리 수',1,()=>{const d=[ri(1,9),ri(1,9),ri(1,9),ri(1,9)],n=+d.join(''),i=ri(0,3),v=d[i]*10**(3-i);return num(`${n}에서 ${['천','백','십','일'][i]}의 자리 숫자가<br>나타내는 값은?`,v,[d[i],d[i]*10,d[i]*100,d[i]*1000,d[i]*10000])}],
- ['2-1 네 자리 수',2,()=>{const n=ri(1100,8800),k=pick([10,100,1000]),s=n-n%10;return num(`${s}에서 ${k}씩 3번<br>뛰어 센 수는?`,s+3*k,[s+2*k,s+4*k,s+3*(k==1000?100:k*10)])}],
- ['2-1 네 자리 수',2,()=>{const n=ri(2000,8999);return num(`${n}보다 1 큰 수는?`,n+1,[n-1,n+10,n+1000])}],
+ ['2-1 네 자리 수',0,()=>{const a=ri(1,9),b=ri(0,9);return num(`1000이 ${a}개, 100이 ${b}개인 수는?`,a*1000+b*100,[a*100+b*10,b*1000+a*100,a*1000+b*10],`1000이 ${a}개 → ${a*1000}<br>100이 ${b}개 → ${b*100}<br>합치면 <b>${a*1000+b*100}</b>`)}],
+ ['2-1 네 자리 수',1,()=>{const d=[ri(1,9),ri(1,9),ri(1,9),ri(1,9)],n=+d.join(''),i=ri(0,3),v=d[i]*10**(3-i);return num(`${n}에서 ${['천','백','십','일'][i]}의 자리 숫자가<br>나타내는 값은?`,v,[d[i],d[i]*10,d[i]*100,d[i]*1000,d[i]*10000],`${n}에서 ${['천','백','십','일'][i]}의 자리 숫자는 ${d[i]}.<br>${['천','백','십','일'][i]}의 자리에 있는 ${d[i]}${eun(d[i])} <b>${v}</b>${eul(v)} 나타내요.`)}],
+ ['2-1 네 자리 수',2,()=>{const n=ri(1100,8800),k=pick([10,100,1000]),s=n-n%10;return num(`${s}에서 ${k}씩 3번<br>뛰어 센 수는?`,s+3*k,[s+2*k,s+4*k,s+3*(k==1000?100:k*10)],`${k}씩 3번 뛰어 세요.<br>${s} → ${s+k} → ${s+2*k} → <b>${s+3*k}</b>`)}],
+ ['2-1 네 자리 수',2,()=>{const n=ri(2000,8999);return num(`${n}보다 1 큰 수는?`,n+1,[n-1,n+10,n+1000],`1 큰 수는 1을 더한 수예요.<br>${n} + 1 = <b>${n+1}</b>`)}],
  /* 2-2 곱셈구구 */
- ['2-2 곱셈구구',0,()=>{const a=pick([2,5]),b=ri(2,9);return num(`${a} × ${b} = ?`,a*b,[a*b+a,a*b-a,a+b])}],
- ['2-2 곱셈구구',1,()=>{const a=ri(3,9),b=ri(3,9);return num(`${a} × ${b} = ?`,a*b,[a*b+a,a*b-b,a*(b+1)+1])}],
- ['2-2 곱셈구구',1,()=>{const a=ri(3,9),b=ri(3,9);return num(`한 접시에 ${a}개씩 ${b}접시,<br>모두 몇 개?`,a*b,[a+b,a*b+a,a*b-b])}],
- ['2-2 곱셈구구',2,()=>{const a=ri(2,9),b=ri(2,9);return num(`□ × ${a} = ${a*b}<br>□는?`,b,[b+1,b-1,a*b-a])}],
- ['2-2 곱셈구구',2,()=>{const a=ri(3,7),b=ri(3,7),c=ri(2,5),d=ri(2,5);return num(`${a} × ${b} + ${c} × ${d} = ?`,a*b+c*d,[a*b+c+d,(a*b+c)*d,a*b+c*d+1])}],
+ ['2-2 곱셈구구',0,()=>{const a=pick([2,5]),b=ri(2,9);return num(`${a} × ${b} = ?`,a*b,[a*b+a,a*b-a,a+b],`${a}단을 떠올려요. ${a}${eul(a)} ${b}번 더한 수!<br>${a} × ${b} = <b>${a*b}</b>`)}],
+ ['2-2 곱셈구구',1,()=>{const a=ri(3,9),b=ri(3,9);return num(`${a} × ${b} = ?`,a*b,[a*b+a,a*b-b,a*(b+1)+1],`${a}단을 떠올려요.<br>${a} × ${b} = <b>${a*b}</b>`)}],
+ ['2-2 곱셈구구',1,()=>{const a=ri(3,9),b=ri(3,9);return num(`한 접시에 ${a}개씩 ${b}접시,<br>모두 몇 개?`,a*b,[a+b,a*b+a,a*b-b],`${a}개씩 ${b}접시 → ${a} × ${b}<br>= <b>${a*b}개</b>`)}],
+ ['2-2 곱셈구구',2,()=>{const a=ri(2,9),b=ri(2,9);return num(`□ × ${a} = ${a*b}<br>□는?`,b,[b+1,b-1,a*b-a],`${a}단에서 ${a*b}${eul(a*b)} 찾아요.<br>${b} × ${a} = ${a*b} 이니까 □는 <b>${b}</b>`)}],
+ ['2-2 곱셈구구',2,()=>{const a=ri(3,7),b=ri(3,7),c=ri(2,5),d=ri(2,5);return num(`${a} × ${b} + ${c} × ${d} = ?`,a*b+c*d,[a*b+c+d,(a*b+c)*d,a*b+c*d+1],`곱셈을 먼저 해요.<br>${a} × ${b} = ${a*b}<br>${c} × ${d} = ${c*d}<br>${a*b} + ${c*d} = <b>${a*b+c*d}</b>`)}],
  /* 2-3 길이 재기 (m, cm) */
- ['2-3 길이 재기',0,()=>({q:'1m는 몇 cm?',o:opts('100',['10','1000','50'])})],
- ['2-3 길이 재기',0,()=>{const a=ri(1,5),b=ri(10,90);return num(`${a}m ${b}cm는 몇 cm?`,a*100+b,[a*10+b,a*1000+b,a+b])}],
- ['2-3 길이 재기',1,()=>{const a=ri(4,9),b=ri(40,90),c=ri(1,a-1),d=ri(10,b-5);return{q:`${a}m ${b}cm − ${c}m ${d}cm = ?`,o:opts(`${a-c}m ${b-d}cm`,[`${a-c}m ${b+d}cm`,`${a+c}m ${b-d}cm`,`${a-c-1}m ${b-d}cm`])}}],
- ['2-3 길이 재기',2,()=>{const a=ri(1,4),b=ri(40,90),c=ri(1,4),d=ri(110-b,95);const s=b+d;return{q:`${a}m ${b}cm + ${c}m ${d}cm = ?`,o:opts(`${a+c+1}m ${s-100}cm`,[`${a+c}m ${s}cm`,`${a+c}m ${s-100}cm`,`${a+c+1}m ${s}cm`])}}],
+ ['2-3 길이 재기',0,()=>({q:'1m는 몇 cm?',o:opts('100',['10','1000','50']),e:`1m는 <b>100cm</b>예요.<br>1cm가 100번 모이면 1m!`})],
+ ['2-3 길이 재기',0,()=>{const a=ri(1,5),b=ri(10,90);return num(`${a}m ${b}cm는 몇 cm?`,a*100+b,[a*10+b,a*1000+b,a+b],`1m = 100cm 이니까 ${a}m = ${a*100}cm.<br>${a*100} + ${b} = <b>${a*100+b}cm</b>`)}],
+ ['2-3 길이 재기',1,()=>{const a=ri(4,9),b=ri(40,90),c=ri(1,a-1),d=ri(10,b-5);return{q:`${a}m ${b}cm − ${c}m ${d}cm = ?`,o:opts(`${a-c}m ${b-d}cm`,[`${a-c}m ${b+d}cm`,`${a+c}m ${b-d}cm`,`${a-c-1}m ${b-d}cm`]),e:`m는 m끼리, cm는 cm끼리 빼요.<br>${a} − ${c} = ${a-c}m<br>${b} − ${d} = ${b-d}cm<br>답: <b>${a-c}m ${b-d}cm</b>`}}],
+ ['2-3 길이 재기',2,()=>{const a=ri(1,4),b=ri(40,90),c=ri(1,4),d=ri(110-b,95);const s=b+d;return{q:`${a}m ${b}cm + ${c}m ${d}cm = ?`,o:opts(`${a+c+1}m ${s-100}cm`,[`${a+c}m ${s}cm`,`${a+c}m ${s-100}cm`,`${a+c+1}m ${s}cm`]),e:`m끼리, cm끼리 더하면 ${a+c}m ${s}cm.<br>cm가 100이 넘으면 100cm를 1m로 바꿔요.<br>답: <b>${a+c+1}m ${s-100}cm</b>`}}],
  /* 2-4 시각과 시간 */
- ['2-4 시각과 시간',0,()=>pick([{q:'1시간은 몇 분?',o:opts('60',['100','30','24'])},{q:'하루는 몇 시간?',o:opts('24',['12','60','100'])},{q:'1주일은 며칠?',o:opts('7',['5','10','30'])}])],
- ['2-4 시각과 시간',1,()=>{const h=ri(1,10),m=pick([10,20,30,40]),k=pick([20,30,40,50]);const T=h*60+m+k;const f=t=>`${Math.floor(t/60)}시 ${t%60?t%60+'분':''}`.trim();return{q:`${h}시 ${m}분에서 ${k}분 뒤의<br>시각은?`,o:opts(f(T),[f(T+60),f(T-10),f(h*60+m+k%60),f(T+10)])}}],
- ['2-4 시각과 시간',2,()=>{const h=ri(9,11),m=pick([10,20,30,40,50]),dh=ri(1,3),dm=pick([20,30,40,50]);const T=h*60+m+dh*60+dm;const f=t=>{const H=Math.floor(t/60),M=t%60;return`${H<12?'오전':'오후'} ${H>12?H-12:H}시${M?' '+M+'분':''}`};return{q:`오전 ${h}시 ${m}분에서<br>${dh}시간 ${dm}분 뒤의 시각은?`,o:opts(f(T),[f(T-60),f(T+60),f(T+10),f(T-10)])}}],
+ ['2-4 시각과 시간',0,()=>pick([{q:'1시간은 몇 분?',o:opts('60',['100','30','24']),e:`1시간은 <b>60분</b>이에요.<br>긴바늘이 시계를 한 바퀴 도는 시간!`},{q:'하루는 몇 시간?',o:opts('24',['12','60','100']),e:`하루는 <b>24시간</b>이에요.<br>짧은바늘이 시계를 두 바퀴 돌아요.`},{q:'1주일은 며칠?',o:opts('7',['5','10','30']),e:`1주일은 월·화·수·목·금·토·일 <b>7일</b>이에요.`}])],
+ ['2-4 시각과 시간',1,()=>{const h=ri(1,10),m=pick([10,20,30,40]),k=pick([20,30,40,50]);const T=h*60+m+k;const f=t=>`${Math.floor(t/60)}시 ${t%60?t%60+'분':''}`.trim();return{q:`${h}시 ${m}분에서 ${k}분 뒤의<br>시각은?`,o:opts(f(T),[f(T+60),f(T-10),f(h*60+m+k%60),f(T+10)]),e:`${m+k>=60?`${m}분 + ${k}분 = ${m+k}분<br>60분은 1시간이라 1시간 ${m+k-60}분이 돼요.`:`${m}분 + ${k}분 = ${m+k}분`}<br>답: <b>${f(T)}</b>`}}],
+ ['2-4 시각과 시간',2,()=>{const h=ri(9,11),m=pick([10,20,30,40,50]),dh=ri(1,3),dm=pick([20,30,40,50]);const T=h*60+m+dh*60+dm;const f=t=>{const H=Math.floor(t/60),M=t%60;return`${H<12?'오전':'오후'} ${H>12?H-12:H}시${M?' '+M+'분':''}`};return{q:`오전 ${h}시 ${m}분에서<br>${dh}시간 ${dm}분 뒤의 시각은?`,o:opts(f(T),[f(T-60),f(T+60),f(T+10),f(T-10)]),e:`① ${dh}시간 뒤 → ${f(h*60+m+dh*60)}<br>② 거기서 ${dm}분 뒤 → <b>${f(T)}</b><br>(분이 60이 넘으면 1시간으로 바꿔요. 낮 12시가 넘으면 오후!)`}}],
  /* 2-5 표와 그래프 */
- ['2-5 표와 그래프',0,()=>{const a=ri(2,8),b=ri(2,8),c=ri(2,8);return num(`좋아하는 과일: 사과 ${a}명,<br>배 ${b}명, 감 ${c}명.<br>모두 몇 명?`,a+b+c,[a+b,a+b+c+1,a+b+c-2])}],
- ['2-5 표와 그래프',1,()=>{const v=shuf([ri(2,4),ri(5,6),ri(7,9)]),n=['봄','여름','겨울'],i=v.indexOf(Math.max(...v));return{q:`좋아하는 계절: ${n[0]} ${v[0]}명,<br>${n[1]} ${v[1]}명, ${n[2]} ${v[2]}명.<br>가장 많은 계절은?`,o:opts(n[i],[...n.filter((x,j)=>j!=i),'가을'])}}],
- ['2-5 표와 그래프',2,()=>{const a=ri(3,7),b=ri(3,7),c=ri(3,6),t=a+b+c+ri(2,6);return num(`반 학생 ${t}명 중 ${a}명은 축구,<br>${b}명은 줄넘기, ${c}명은 피구,<br>나머지는 달리기. 달리기는 몇 명?`,t-a-b-c,[a+b+c,t-a-b,t-a-b-c+1])}],
+ ['2-5 표와 그래프',0,()=>{const a=ri(2,8),b=ri(2,8),c=ri(2,8);return num(`좋아하는 과일: 사과 ${a}명,<br>배 ${b}명, 감 ${c}명.<br>모두 몇 명?`,a+b+c,[a+b,a+b+c+1,a+b+c-2],`세 과일을 좋아하는 사람을 모두 더해요.<br>${a} + ${b} + ${c} = <b>${a+b+c}명</b>`)}],
+ ['2-5 표와 그래프',1,()=>{const v=shuf([ri(2,4),ri(5,6),ri(7,9)]),n=['봄','여름','겨울'],i=v.indexOf(Math.max(...v));return{q:`좋아하는 계절: ${n[0]} ${v[0]}명,<br>${n[1]} ${v[1]}명, ${n[2]} ${v[2]}명.<br>가장 많은 계절은?`,o:opts(n[i],[...n.filter((x,j)=>j!=i),'가을']),e:`수가 가장 큰 것을 찾아요.<br>${n[i]} ${v[i]}명이 가장 많아요 → <b>${n[i]}</b>`}}],
+ ['2-5 표와 그래프',2,()=>{const a=ri(3,7),b=ri(3,7),c=ri(3,6),t=a+b+c+ri(2,6);return num(`반 학생 ${t}명 중 ${a}명은 축구,<br>${b}명은 줄넘기, ${c}명은 피구,<br>나머지는 달리기. 달리기는 몇 명?`,t-a-b-c,[a+b+c,t-a-b,t-a-b-c+1],`축구·줄넘기·피구를 먼저 더해요: ${a} + ${b} + ${c} = ${a+b+c}<br>전체에서 빼요: ${t} − ${a+b+c} = <b>${t-a-b-c}명</b>`)}],
 /* 2-6 규칙 찾기 */
- ['2-6 규칙 찾기',0,()=>{const k=pick([2,5,10]),s=k*ri(1,4);return num(`${s}, ${s+k}, ${s+2*k}, ${s+3*k}, □<br>□는?`,s+4*k,[s+3*k,s+5*k,s+4*k+1])}],
- ['2-6 규칙 찾기',1,()=>{const k=ri(3,9),s=ri(1,9);return num(`${s}, ${s+k}, ${s+2*k}, □, ${s+4*k}<br>□는?`,s+3*k,[s+2*k+1,s+4*k,s+3*k+k])}],
- ['2-6 규칙 찾기',1,()=>{const a=pick(['○','△','□']),b=pick(['★','♥','◇']);return{q:`${a} ${b} ${b} ${a} ${b} ${b} ${a} ${b} □<br>□에 알맞은 것은?`,o:opts(b,[a,'●','▲'])}}],
- ['2-6 규칙 찾기',2,()=>{const k=ri(3,9);return num(`곱셈표에서 ${k}단의 수는<br>몇씩 커질까?`,k,[k+1,k*2,10])}],
- ['2-6 규칙 찾기',2,()=>{const s=ri(10,40),k=ri(3,7);return num(`${s+4*k}, ${s+3*k}, ${s+2*k}, ${s+k}, □<br>□는? (작아지는 규칙)`,s,[s+k,s-1,s-k>0?s-k:s+2])}]
+ ['2-6 규칙 찾기',0,()=>{const k=pick([2,5,10]),s=k*ri(1,4);return num(`${s}, ${s+k}, ${s+2*k}, ${s+3*k}, □<br>□는?`,s+4*k,[s+3*k,s+5*k,s+4*k+1],`${k}씩 커지는 규칙이에요.<br>${s+3*k} + ${k} = <b>${s+4*k}</b>`)}],
+ ['2-6 규칙 찾기',1,()=>{const k=ri(3,9),s=ri(1,9);return num(`${s}, ${s+k}, ${s+2*k}, □, ${s+4*k}<br>□는?`,s+3*k,[s+2*k+1,s+4*k,s+3*k+k],`${k}씩 커지는 규칙이에요.<br>${s+2*k} + ${k} = <b>${s+3*k}</b>`)}],
+ ['2-6 규칙 찾기',1,()=>{const a=pick(['○','△','□']),b=pick(['★','♥','◇']);return{q:`${a} ${b} ${b} ${a} ${b} ${b} ${a} ${b} □<br>□에 알맞은 것은?`,o:opts(b,[a,'●','▲']),e:`「${a} ${b} ${b}」가 계속 되풀이돼요.<br>${a} ${b} 다음은 <b>${b}</b>`}}],
+ ['2-6 규칙 찾기',2,()=>{const k=ri(3,9);return num(`곱셈표에서 ${k}단의 수는<br>몇씩 커질까?`,k,[k+1,k*2,10],`${k}단은 ${k}, ${2*k}, ${3*k}…처럼<br><b>${k}씩</b> 커져요.`)}],
+ ['2-6 규칙 찾기',2,()=>{const s=ri(10,40),k=ri(3,7);return num(`${s+4*k}, ${s+3*k}, ${s+2*k}, ${s+k}, □<br>□는? (작아지는 규칙)`,s,[s+k,s-1,s-k>0?s-k:s+2],`${k}씩 작아지는 규칙이에요.<br>${s+k} − ${k} = <b>${s}</b>`)}]
 ],
 T:[
  /* 국어 1학기 */
@@ -378,6 +378,42 @@ T:[
 ['국어','2-8 나도 작가',1,'이야기를 꾸밀 때<br>먼저 정하면 좋은 것은?','인물, 배경, 사건','책 표지 색','글자 크기','쪽수'],
  ['국어','2-8 나도 작가',2,'겪은 일을 시로 쓸 때<br>알맞은 방법은?','느낌을 살려 짧게 줄여 쓴다','있었던 일을 모두 길게 쓴다','날짜만 쓴다','남의 시를 그대로 쓴다']
 ]};
+QB.X={
+"흉내 내는 말은?": "모양이나 소리를 흉내 낸 말이에요.<br>토끼가 뛰는 모양 → <b>깡충깡충</b>",
+"소리를 흉내 내는 말은?": "강아지 짖는 소리를 흉내 낸 말 → <b>멍멍</b><br>‘강아지’는 이름이에요.",
+"겪은 일을 쓸 때<br>꼭 들어가면 좋은 것은?": "겪은 일은 <b>언제, 어디서, 무엇을</b> 했는지 쓰면 읽는 사람이 잘 알 수 있어요.",
+"“와, 정말 멋지다!”는<br>어떤 마음으로 읽을까?": "‘와!’, ‘멋지다!’는 놀라고 신날 때 하는 말이에요.<br>→ <b>신나고 놀란 마음</b>",
+"선물을 받고 웃는 친구의<br>마음은?": "웃는 얼굴은 마음이 좋을 때 나와요.<br>→ <b>기쁘다</b>",
+"친구가 도와줬을 때<br>할 알맞은 말은?": "도움을 받으면 고마운 마음을 말해요.<br>→ <b>고마워</b>",
+"친구 발을 밟았을 때<br>할 알맞은 말은?": "내가 잘못했을 땐 사과하고 친구를 걱정해 줘요.<br>→ <b>미안해, 괜찮니?</b>",
+"이야기에서 일이 일어난 곳을<br>무엇이라고 할까?": "이야기에서 일이 일어난 때와 곳을 <b>배경</b>이라고 해요.",
+"이야기를 읽고 장면을 상상할 때<br>살펴볼 것은?": "<b>인물이 한 말과 행동</b>을 살피면 장면이 머릿속에 그려져요.",
+"할머니께 알맞은 말은?": "어른께는 높임말을 써요. ‘밥’ → ‘진지’, ‘먹어’ → ‘드세요’<br>→ <b>할머니, 진지 드세요.</b>",
+"높임말을 바르게 쓴 것은?": "선생님을 높일 때는 ‘이’ 대신 ‘께서’, ‘왔다’ 대신 ‘오셨다’를 써요.<br>→ <b>선생님께서 오셨다.</b>",
+"글의 내용을 간추릴 때<br>가장 먼저 찾을 것은?": "간추리기는 짧게 줄이는 거예요. 먼저 <b>중요한 내용</b>을 찾아요.",
+"바르게 쓴 낱말은?": "‘깨끗하다’ → <b>깨끗이</b> 라고 써요.<br>‘깨끗히’는 틀린 말이에요.",
+"바르게 쓴 문장은?": "‘읽다’는 받침 ㄺ을 써요. 읽었다 → <b>책을 읽었다.</b>",
+"(  )에 알맞은 낱말은?<br>“동생이 넘어져서 (  ).”": "몸에 상처가 난 것은 ‘다치다’예요.<br>→ <b>다쳤다</b> (‘닫다’는 문을 닫는 것)",
+"영상을 볼 때 지킬 일은?": "영상은 눈과 몸 건강을 위해 <b>정해진 시간만</b> 봐요.",
+"생각을 말할 때 함께 말하면<br>좋은 것은?": "‘왜냐하면 ~이기 때문이에요’처럼 <b>그렇게 생각한 까닭</b>을 말하면 친구가 잘 이해해요.",
+"문장 끝에 쓰는 문장 부호는?": "문장이 끝나면 <b>마침표(.)</b>를 찍어요.<br>쉼표(,)는 문장 중간에 잠깐 쉴 때 써요.",
+"우리나라 국기의 이름은?": "우리나라 국기는 <b>태극기</b>예요.<br>무궁화는 나라꽃, 애국가는 나라 노래!",
+"우리나라 꽃은?": "우리나라 꽃(나라꽃)은 <b>무궁화</b>예요.",
+"우리나라 전통 옷은?": "우리나라 전통 옷은 <b>한복</b>이에요.<br>기모노는 일본 옷이에요.",
+"설날에 먹는 음식은?": "설날에는 <b>떡국</b>을 먹으며 한 살을 더 먹어요.<br>송편은 추석 음식!",
+"추석에 빚어 먹는 떡은?": "추석에는 반달 모양 <b>송편</b>을 빚어요.",
+"우리나라 노래(국가)의 이름은?": "나라를 대표하는 노래는 <b>애국가</b>예요.",
+"눈이 내리는 계절은?": "추운 <b>겨울</b>에 눈이 내려요.",
+"낙엽이 지는 계절은?": "나뭇잎이 물들고 떨어지는 계절은 <b>가을</b>이에요.",
+"겨울에 동물이 잠을 자며<br>지내는 것을 무엇이라 할까?": "개구리, 곰처럼 겨울 동안 자며 지내는 것을 <b>겨울잠</b>이라고 해요.",
+"겨울에 몸을 따뜻하게 하려면?": "<b>목도리와 장갑</b>으로 몸을 따뜻하게 감싸요.",
+"횡단보도에서 건너도 되는<br>신호등 색은?": "<b>초록불</b>일 때 건너요. 빨간불은 멈춰요!",
+"횡단보도를 건널 때 할 일은?": "초록불이어도 차가 오는지 <b>좌우를 살피고</b> 건너요.",
+"얼음판(빙판)에서 지킬 일은?": "빙판은 미끄러워요. 넘어지지 않게 <b>천천히 걸어요</b>.",
+"이웃을 만났을 때 할 일은?": "이웃을 만나면 <b>반갑게 인사</b>해요.",
+"이야기를 꾸밀 때<br>먼저 정하면 좋은 것은?": "누가(인물), 언제·어디서(배경), 무슨 일(사건)을 먼저 정해요.<br>→ <b>인물, 배경, 사건</b>",
+"겪은 일을 시로 쓸 때<br>알맞은 방법은?": "시는 느낌을 살려 <b>짧게 줄여 쓰는</b> 글이에요."
+};
 /* ---------- 문제 공통 (학년별 문제은행 QB를 씀) ---------- */
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), pick=a=>a[Math.random()*a.length|0];
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -387,7 +423,7 @@ const wa=n=>hasB(n)?'과':'와', eun=n=>hasB(n)?'은':'는', eul=n=>hasB(n)?'을
 const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;if(d==1)return''+n;if(n>d)return`${n/d|0}${wa(n/d|0)} ${n%d}/${d}`;return`${n}/${d}`};
 const dec=v=>''+Math.round(v*1000)/1000;
 function opts(ans,cands){const s=[String(ans)];for(const c of cands){const v=String(c);if(v&&v!='NaN'&&!v.startsWith('-')&&!s.includes(v))s.push(v);if(s.length==4)break}let k=1;const A=String(ans),fm=A.match(/(\d+)\/(\d+)$/);while(s.length<4&&k<40){const n=Number(ans);const v=!isNaN(n)?dec(n+k):fm?A.slice(0,fm.index)+`${+fm[1]+k}/${fm[2]}`:A+' ('+k+')';if(!s.includes(v))s.push(v);k++}return s}
-const num=(q,a,ds)=>({q,o:opts(dec(a),shuf(ds.filter(v=>v>0&&v!==a).map(dec)).concat([dec(a+1),dec(a+2),dec(a+10)]))});
+const num=(q,a,ds,e)=>({q,e,o:opts(dec(a),shuf(ds.filter(v=>v>0&&v!==a).map(dec)).concat([dec(a+1),dec(a+2),dec(a+10)]))});
 const recent=[];
 /* 단원을 고르게 돌리려고 단원부터 고르고 그 안에서 문제를 고름 */
 function fromPool(pool,level){let L=pool.filter(x=>x.lv==level);if(!L.length)L=pool.filter(x=>Math.abs(x.lv-level)<=1);if(!L.length)L=pool;
@@ -396,9 +432,10 @@ const QP={m:QB.M.map(([u,lv,g])=>({u,lv,g})),e:(QB.E||[]).map(([u,lv,...r])=>({u
 function makeQ(level){
  const R=QB.ratio,lv=DAY1?0:level;
  for(let tries=0;;tries++){const r=Math.random();let Q;
-  if(r<R.m){const x=fromPool(QP.m,lv),m=x.g();Q={sub:'수학',u:x.u,lv:x.lv,q:m.q,o:m.o}}
+  if(r<R.m){const x=fromPool(QP.m,lv),m=x.g();Q={sub:'수학',u:x.u,lv:x.lv,q:m.q,o:m.o,e:m.e}}
   else if(r<R.m+R.e&&QP.e.length){const x=fromPool(QP.e,lv);Q={sub:'영어',u:x.u,lv:x.lv,q:x.r[0],o:x.r.slice(1)}}
   else{const W=QB.tw||{},ss=[...new Set(QP.t.map(x=>x.s))],tot=ss.reduce((p,k)=>p+(W[k]||1),0);let z=Math.random()*tot,sj=ss[0];for(const k of ss){z-=(W[k]||1);if(z<0){sj=k;break}}const x=fromPool(QP.t.filter(y=>y.s==sj),lv);Q={sub:x.s,u:x.u,lv:x.lv,q:x.r[0],o:x.r.slice(1)}}
+  if(Q.e==null&&QB.X)Q.e=QB.X[Q.q];
   if(recent.includes(Q.q)&&tries<20)continue;recent.push(Q.q);if(recent.length>14)recent.shift();
   const a=Q.o[0];Q.o=shuf(Q.o.slice());Q.a=Q.o.indexOf(a);return Q}
 }
@@ -535,7 +572,7 @@ function answer(k,Q,idx,sec,limit,pad){
  const good=idx==Q.a;{const w=[1,1.25,1.5][S.level]||1;S.nq=(S.nq||0)+1;S.wq=(S.wq||0)+w;if(good){S.wok=(S.wok||0)+w;if(!pad&&sec<=limit*.4)S.fastN=(S.fastN||0)+1}}S.score+=good?20:0;S.hist.push(good?1:0);if(S.hist.length>6)S.hist.shift();S.due=false;S.qT=k=='money'?QGAP:Math.max(S.qT,8);if(k!='money'&&k!='weak'&&k!='tq'&&!DAY1)S.skLock=S.final?30:45;
  let wait;
  if(good){const angry=S.rage>1;S.cheer=1.4;S.ok++;S.streak++;S.wstreak=0;S.guess=0;S.rage=1;reward(k,!pad&&sec<=limit*.4);if(angry)say('정답! 좀비가 진정했어요.');wait=1}
- else{S.no++;S.streak=0;if(k=='money'&&TU.cons)S.money+=TU.cons;S.wstreak++;S.guess=sec<2.5?S.guess+1:0;S.rage=RAGE[Math.min(S.wstreak,3)];if(S.wrongList.length<30)S.wrongList.push([Q.sub,Q.q,Q.o[Q.a]]);
+ else{S.no++;S.streak=0;if(k=='money'&&TU.cons)S.money+=TU.cons;S.wstreak++;S.guess=sec<2.5?S.guess+1:0;S.rage=RAGE[Math.min(S.wstreak,3)];if(S.wrongList.length<30)S.wrongList.push([Q.sub,Q.q,Q.o[Q.a]]);if(typeof RVW!='undefined'&&RVW.length<40)RVW.push({s:Q.sub,q:Q.q,o:Q.o.slice(),a:Q.a,e:Q.e||''});
   if(DAY1){}
   else if(S.wstreak==3){for(let n=0;n<TU.pen;n++)spawn('run',n*14);say('3번 연속 오답! 좀비가 더 와요',4)}
   else if(S.wstreak>=2)say('좀비가 화났어요! 한 문제만 맞히면 돼요',4);
@@ -606,14 +643,14 @@ function finish(){if(S.state=='end'||S.state=='dawn')return;S.state='dawn';close
 function dawnTick(dt){S.dawnT+=dt;S.dawn=Math.min(1,S.dawnT/2.5);
  if(S.dawnT>.7)for(const z of S.z){z.d-=(z.T.boss?330:430)*(z.v||1)*dt;z.anim=(z.anim||z.i)+dt*(z.T.boss?8:15);const p=along(z.path,Math.max(0,Math.min(z.d,z.L-.01)));if(p){z.x=p[0]+Math.min(0,z.d);z.y=p[1]+z.off*.6}z.fade=Math.max(0,1-Math.max(0,S.dawnT-3)/1.6)}
  if(S.dawnT>=DAWN){S.z=[];result()}}
-function result(){S.state='end';const R=S.res;const prev=(SV.st[CUR]||{}).best||0,nw=!DAY1&&!MK&&S.score>prev&&prev>0;const extra=record();
+function result(){S.state='end';const R=S.res;const RL=rvPick();const prev=(SV.st[CUR]||{}).best||0,nw=!DAY1&&!MK&&S.score>prev&&prev>0;const extra=record();
  const fail=!R.won&&!DAY1,title=R.won?`${R.name}를 물리쳤어요!`:DAY1?(S.hp>0?'새벽까지 마을을 지켰어요!':'새벽이 왔어요!'):R.fell?'실패! 초소가 무너졌어요':'아깝다! 실패';
  const note=R.won?'':fail?(R.fell?'초소 힘이 0이 되면 20초 안에 「초소 켜기」 문제를 맞혀 다시 켜야 해요.':`${R.name}가 아직 남았어요${R.left!=null?` (남은 힘 ${R.left}%)`:''}. 왕좀비를 물리쳐야 클리어!`):(R.left!=null?`${R.name}는 햇빛을 피해 도망갔어요.`:'좀비들이 햇빛을 피해 도망갔어요.')+(S.hp<=0?' 다음엔 초소의 불을 끝까지 지켜 봐요.':R.left==null?'':R.left<=40?` 조금만 더! 힘이 ${R.left}%밖에 안 남았었어요.`:` 다음엔 꼭! 남은 힘 ${R.left}%`);
  const tot=S.ok+S.no;
  show(`${DAY1?'<p class="note">첫날 연습 끝! 이제 진짜 수비대!</p>':''}<h2${fail?(R.fell?' class="fail"':' class="fail warn"'):''}>${title}</h2><div class="stars">${fail?'<span class="failmark">실패 · 내일 다시 도전</span>':'⭐'.repeat(stars())}${R.won?'<span title="보스 트로피">🏆</span>':''}</div>${note?`<p class="note">${note}</p>`:''}
  <div class="stats"><div><b>${DAY1?'연습':LS.t}</b>${DAY1?'첫날은 연습이에요':'오늘 점수'}</div><div><b>${S.kills}</b>물리친 좀비</div><div><b>${S.ok}/${tot}</b>맞힌 문제</div></div>
- ${S.wrongList.length?`<div class="wl"><strong>다시 볼 문제</strong>${S.wrongList.slice(-4).map(w=>`<div>${FX(w[1].replace(/<br>/g,' '))} → <b>${FX(w[2])}</b></div>`).join('')}</div>`:''}
- ${extra}<button class="go" id="again">날짜 고르기</button>`);$('again').onclick=showTitle}
+ ${RL.length?`<div class="wl"><strong>📖 틀린 문제 ${RL.length}개를 복습해야 다음 날로 갈 수 있어요.</strong><br>풀이를 보고 다시 맞히면 한 문제에 다음 판 시작 돈 +${RVB}원!</div>`:''}
+ ${extra}<button class="go" id="again">${RL.length?'📖 복습하러 가기':'날짜 고르기'}</button>`);$('again').onclick=RL.length?()=>rvRun(showTitle):showTitle}
 function show(h){const o=$('over');o.innerHTML='<div class="panel">'+h+'</div>';o.style.display='flex';$('wrap').classList.add('cover')}
 function begin(){$('over').style.display='none';S.state='play';if(!DAY1)say('동그라미 자리를 눌러 타워를 세워요!',5)}
 /* 문제창 */
@@ -1253,6 +1290,55 @@ let last=performance.now();
 var SP=1;
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(!document.hidden){for(let r=0;r<SP;r++){t+=dt;if(S.state=='dawn')dawnTick(dt);const hold=tutor();if(S.state=='play'&&!hold&&DAY1)S.real+=dt;qtick(dt);if(S.q&&sel!=null)closeMenu();if(choosing()){for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0)}else if(!S.q&&!hold){update(dt);if(S.due&&usable('money'))openQ('money')}}if(S.state!='play'&&sel!=null)closeMenu();draw();hud()}requestAnimationFrame(loop)}
 Promise.all([IMG_READY,document.fonts.load("20px Jua",'가A1')]).then(()=>{titleArt();hud();last=performance.now();requestAnimationFrame(loop)});
+
+/* ---------- 틀린 문제 복습: 풀이 보기(잠깐 못 넘김) → 다시 풀기 → 맞히면 다음 판 돈 보너스 ----------
+   복습이 남아 있으면 새로 고침해도 처음 화면 대신 복습이 먼저 나와요 */
+var RVW=[];const RVB=30,RVN=3,RVSEC=5;
+const RVK=()=>(typeof SVK!='undefined'?SVK:PC.key)+'_review';
+function rvGet(){try{return JSON.parse(localStorage.getItem(RVK()))||null}catch(e){return null}}
+function rvSet(v){try{if(v)localStorage.setItem(RVK(),JSON.stringify(v));else localStorage.removeItem(RVK())}catch(e){}}
+function rvPending(){const v=rvGet();return!!(v&&v.L&&v.i<v.L.length)}
+function rvBonusGet(){try{return+localStorage.getItem(RVK()+'_bonus')||0}catch(e){return 0}}
+function rvBonusSet(n){try{localStorage.setItem(RVK()+'_bonus',String(n))}catch(e){}}
+/* 이번 판에 틀린 문제 중 서로 다른 것, 가장 최근 것부터 최대 3개 */
+function rvPick(){const seen=new Set(),L=[];for(let k=RVW.length-1;k>=0&&L.length<RVN;k--){const w=RVW[k];if(seen.has(w.q))continue;seen.add(w.q);L.unshift(w)}RVW=[];
+ if(L.length){const v=rvGet();if(v&&v.L&&v.i<v.L.length){v.L=v.L.slice(v.i).concat(L).slice(-RVN);v.i=0;rvSet(v)}else rvSet({L,i:0,b:0})}return L}
+/* 다음 판 시작할 때 쌓인 보너스를 넣어 줌 */
+function rvGive(){const b=rvBonusGet();if(b>0){S.money+=b;rvBonusSet(0);setTimeout(()=>say(`📖 복습 보너스 +${b}원!`,4),1200)}}
+function rvSpeak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const rvPlain=h=>String(h).replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/(\d+)\/(\d+)/g,'$2분의 $1').replace(/×/g,' 곱하기 ').replace(/÷/g,' 나누기 ').replace(/−/g,' 빼기 ').replace(/\+/g,' 더하기 ').replace(/=/g,' 는 ').replace(/\?/g,' 몇 ');
+(function(){const st=document.createElement('style');st.textContent=`.rv{background:var(--paper);color:var(--ink);text-shadow:none;border-radius:20px;padding:14px 22px;margin:10px auto 14px;max-width:620px;text-align:left;box-shadow:0 0 0 4px var(--lamp)}
+.rv .rq{font:700 24px/1.45 var(--sans);text-align:center;word-break:keep-all;padding:4px 0 8px}
+.rv .ra{font:700 22px var(--sans);text-align:center;color:#1f7a3d;background:#dff5e3;border-radius:12px;padding:6px;margin:4px 0 10px}
+.rv .re{font:19px/1.65 var(--sans);word-break:keep-all;border-top:2px dashed #d8cba4;padding-top:10px}
+.rv .re b{color:#b4500a}.rv .sp{background:#efe4c4;color:var(--ink);border-radius:10px;padding:5px 14px;font-size:16px;margin-top:8px}
+.rv .ro{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.rv .ro button{font:700 22px var(--sans);background:#fff;color:var(--ink);min-height:58px;padding:8px 14px;border-radius:16px;box-shadow:0 0 0 2px #d8cba4,0 5px 0 2px #d8cba4}
+.rv .ro .right{background:#bff0c8;box-shadow:0 0 0 3px #2e9e4f}.rv .ro .wrong{background:#ffd2cc;box-shadow:0 0 0 3px #d4463a}
+.rvbar{height:10px;background:rgba(255,255,255,.18);border-radius:5px;max-width:620px;margin:0 auto 4px;overflow:hidden}.rvbar i{display:block;height:100%;background:var(--lamp)}`;document.head.appendChild(st)})();
+function rvRun(after){const v=rvGet();if(!v||!v.L||v.i>=v.L.length){rvSet(null);return after()}
+ const w=v.L[v.i],n=v.L.length,head=`<h2>📖 틀린 문제 복습 ${v.i+1}/${n}</h2>`;
+ const exp=w.e||`정답은 <b>${w.o[w.a]}</b>예요. 문제를 한 번 더 천천히 읽어 봐요.`;
+ const card=(more)=>`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s}</div><div class="rq">${FX(w.q)}</div><div class="ra">정답: ${FX(w.o[w.a])}</div><div class="re">💡 ${FX(exp)}</div><button class="sp" id="rvsp">🔊 읽어 주기</button>${more||''}</div>`;
+ const talk=()=>rvSpeak(rvPlain(w.q)+'. 정답은 '+rvPlain(w.o[w.a])+'. '+rvPlain(exp));
+ /* 1) 풀이 보기: 몇 초 동안은 넘길 수 없어요 */
+ show(head+card()+`<div class="rvbar"><i id="rvbi" style="width:0%"></i></div><button class="go" id="rvgo" disabled>풀이를 읽어요… ${RVSEC}</button>`);
+ $('rvsp').onclick=talk;const go=$('rvgo'),bi=$('rvbi'),t0=performance.now();
+ const tk=setInterval(()=>{const s=(performance.now()-t0)/1000,l=Math.ceil(RVSEC-s);if(!document.body.contains(go))return clearInterval(tk);bi.style.width=Math.min(100,s/RVSEC*100)+'%';
+  if(l>0)go.textContent=`풀이를 읽어요… ${l}`;else{clearInterval(tk);go.disabled=false;go.textContent='✏️ 다시 풀어 보기'}},150);
+ go.onclick=()=>{if(go.disabled)return;
+  /* 2) 다시 풀기: 보기 순서를 섞어서 */
+  const ans=w.o[w.a],o=shuf(w.o.slice()),a=o.indexOf(ans);
+  show(head+`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s} · 다시 풀기</div><div class="rq">${FX(w.q)}</div><div class="ro" id="rvo">${o.map((x,i)=>`<button data-i="${i}">${FX(x)}</button>`).join('')}</div><p id="rvr" style="text-align:center;font:700 20px var(--sans);min-height:30px;margin-top:10px"></p></div><button class="go" id="rvnx" style="visibility:hidden">다음</button>`);
+  const bs=[...$('rvo').children];
+  bs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,good=i==a;bs.forEach((x,j)=>{x.disabled=true;if(j==a)x.classList.add('right');else if(j==i)x.classList.add('wrong')});
+   const cur=rvGet()||v;cur.i=v.i+1;if(good){cur.b=(cur.b||0)+RVB;rvBonusSet(rvBonusGet()+RVB)}rvSet(cur.i>=cur.L.length?Object.assign(cur,{done:1}):cur);
+   $('rvr').innerHTML=good?`<span style="color:#1f7a3d">정답! 📖 복습 보너스 +${RVB}원 (다음 판에 받아요)</span>`:`<span style="color:#c0392b">아쉬워요. 정답은 ${FX(ans)}</span><div class="re" style="text-align:left;margin-top:8px">💡 ${FX(exp)}</div>`;
+   const nx=$('rvnx');nx.textContent=cur.i>=cur.L.length?'복습 끝!':'다음 문제';const fin=()=>{nx.style.visibility='visible';nx.onclick=()=>cur.i>=cur.L.length?rvEnd(cur,after):rvRun(after)};
+   if(good)fin();else setTimeout(fin,3000)})};
+ if(v.i==0&&!v.seen){v.seen=1;rvSet(v)}}
+function rvEnd(v,after){rvSet(null);const b=v.b||0;
+ show(`<h2>📖 복습 끝!</h2><p class="note" style="font-size:22px">${b>0?`다음 판을 시작하면 <b style="color:#ffc94a">+${b}원</b>을 더 받고 시작해요!`:'다음엔 꼭 맞혀 봐요! 풀이를 기억해요.'}</p><button class="go" id="rvok">계속</button>`);$('rvok').onclick=after}
 /* 날짜 스테이지 · 저장 · 도우미 */
 var DATES=[];(function(){const d=new Date(2027,0,4);while(DATES.length<16){const w=d.getDay();if(w>0&&w<6)DATES.push(new Date(d));d.setDate(d.getDate()+1)}})();
 var RELEASE=false,DEV=false,KEYD=[0,4,9,14,15],CUR=0,MK=false,SVK=PC.key+'_village_coop';
@@ -1273,7 +1359,7 @@ function primary(){const ti=todayIdx(),lim=ti<0?(OPEN()?DATES.length-1:-1):ti;
  if(ti>=0&&!E_(ti).w)return ti;
  for(let i=0;i<=lim;i++)if(!done_(i))return i;
  return -1}
-function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=i==0?1:i<=10?1.44+(i-1)*.012:1.6+(i-11)*.02;FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;setMode(i==0&&!mk,mk);reset();begin()}
+function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=i==0?1:i<=10?1.44+(i-1)*.012:1.6+(i-11)*.02;FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;setMode(i==0&&!mk,mk);RVW=[];reset();rvGive();begin()}
 var LS={t:0};function OPEN(){return DEV||!RELEASE}
 function calc(){const nq=S.nq||0,wq=S.wq||0;let a=wq?Math.max(0,((S.wok||0)/wq-.25)/.75):0;a*=Math.min(1,nq/10);
  const sp=nq?Math.min(1,(S.fastN||0)/nq/.6):0;
@@ -1290,7 +1376,7 @@ function record(){const R=S.res,i=CUR;const e=SV.st[i]||(SV.st[i]={f:0,t:0,best:
   m+=`<div class="parts">실력 ${LS.a} · 속도 ${LS.b} · 수비 ${LS.c}</div>`+(pr?`<p class="note">${dateLabel(pr.i)}보다 ${LS.t>=pr.sc?'+':''}${LS.t-pr.sc}점</p>`:'')+`<p class="note">평균 ${avgScore()}점</p>`}
  saveSV();return m}
 function pts(){return avgScore()}
-function showTitle(){document.getElementById('wrap').classList.add('cover');
+function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');
  const ti=todayIdx(),pi=primary(),busy=pi>=0&&triedToday(pi)&&!SV.free&&!OPEN();
  let h=`<h1>${PC.n} 초소</h1><canvas id="hero" width="640" height="200"></canvas>`;
  if(pi<0)h+=`<p class="note">${ti<0?'1월 4일부터 열려요!':'오늘은 할 수 있는 날이 없어요. 다음 날짜에 만나요!'}</p>`;
@@ -1421,7 +1507,7 @@ function drawLobby(){const L=document.getElementById('lob');if(!L)return;
  if(rj)rj.style.display=back?'':'none';
  const busy=CK.some(k=>k!=CO.me&&online(k)&&TEAM[k]&&TEAM[k].r==CTL.r&&['a1','w','a2'].includes(TEAM[k].st));
  if(note&&!cdT)note.textContent=back?'하던 학교 결전이 아직 진행 중이에요!':busy&&CTL.r>myR?'친구들이 지금 하고 있어요. 다음 판에 같이 해요!':ready?'선생님이 시작하길 기다려요…':'「준비!」를 눌러요. 모두 준비하면 선생님이 시작해요.'}
-function showTitle(){document.getElementById('wrap').classList.add('cover');PH=0;tm.style.display='none';
+function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');PH=0;tm.style.display='none';
  if(!CO){show(`<h1>🤝 협동 미리보기</h1><p class="note">협동판은 웹판에서 학교 코드로 들어와야 할 수 있어요.</p>`);return}
  show(`<h1>🤝 협동 미리보기</h1><p class="note" style="font-size:22px;color:#ffc94a">${PC.n} 초소</p>
  <p class="note">1막: 내 초소에서 대왕 냄비머리까지! 먼저 끝나면 친구를 응원해요.<br>2막: 모두 <b style="color:#ffc94a">${SCHN()}</b>${ROx(SCHN()).slice(SCHN().length)} 모여 왕좀비를 함께 막아요!</p>
@@ -1438,7 +1524,7 @@ const A1W=[
  {at:140,m:1.9,pack:7,rush:12,l:{mid:1,walk:26,run:10,bat:8},n:'대왕 냄비머리',tip:'대장 좀비! 대왕 냄비머리를 막아요!'}];
 function startAct1(){PH=1;if(repaintA2.done){window.A2ART=false;repaintA2.done=0;try{sd=11;sd3=7;sd4=5;sd5=23;paintArt()}catch(e){}}myR=CTL.r;a1Res=null;SPSeen={};SENT={};ultSent={};tokens=0;MYEV=[];CT2=null;
  PRM=1;UCM=1;DMM=1;RGM=1;MAXLV=4;CUR=1;MK=false;HELP=2;STG=1.1;FEW=false;setMode(false,false);WAVES.length=0;WAVES.push(...A1W.map(w=>Object.assign({},w)));LIMIT=215;
- reset();S.money=260;begin();say('🤝 협동 1막! 내 초소를 지켜요',5);coTick()}
+ RVW=[];reset();S.money=260;rvGive();begin();say('🤝 협동 1막! 내 초소를 지켜요',5);coTick()}
 /* ---------- 결과 가로채기 ---------- */
 const _res=result;
 result=function(){
@@ -1595,11 +1681,11 @@ tower=function(i){const w0=S.towers[i];if(w0&&w0.lv>4){w0.lv=4;try{_tower(i)}fin
  else if(p)lab('🔨 확인 중…',y-12,'#ffe9ad')};
 setInterval(()=>{if(PH!=4||S.state!='play')return;const b=S.z.find(z=>z.k=='boss');if(b&&b.shield)put_($('stage'),`<small>🏫 학교 결전</small> 👑 방패 균열 ${A2.cracks}/${A2.shN}`)},300);
 /* ---------- 2막 끝 ---------- */
-function endAct2(){PH=5;simOn=false;S.state='end';const won=!!S.won;A2.won=won;
+function endAct2(){PH=5;simOn=false;S.state='end';const won=!!S.won;const RL=rvPick();A2.won=won;
  show(`<h1>${won?'👑 왕좀비를 물리쳤어요!':S.hp<=0?'학교가 무너졌어요…':'아깝다! 왕좀비가 남았어요'}</h1>
  <p class="note" style="font-size:20px">${won?`모두 함께 ${EULx(SCHN())} 지켰어요!`:'다음 판에 다시 도전해요!'}</p><div id="tres"></div>
- <button class="go" id="again">다음 판 준비하러 가기</button>`);
- document.getElementById('again').onclick=()=>{try{sessionStorage.setItem('vg_auto','coop')}catch(e){}location.reload()};drawTeamResult();coTick()}
+ ${RL.length?`<div class="wl"><strong>📖 틀린 문제 ${RL.length}개를 복습해야 다음 판에 갈 수 있어요.</strong><br>풀이를 보고 다시 맞히면 한 문제에 다음 판 시작 돈 +${RVB}원!</div>`:''}<button class="go" id="again">${RL.length?'📖 복습하러 가기':'다음 판 준비하러 가기'}</button>`);
+ const nxt=()=>{try{sessionStorage.setItem('vg_auto','coop')}catch(e){}location.reload()};document.getElementById('again').onclick=RL.length?()=>rvRun(nxt):nxt;drawTeamResult();coTick()}
 function drawTeamResult(){const el=document.getElementById('tres');if(!el)return;let sum=0,cnt=0;
  const rows=CK.map(k=>{const v=k==CO.me?myState():TEAM[k];if(!v||v.r!=myR||!inRound(k))return '';cnt++;sum+=v.sc||0;
   return `<tr><td style="color:${PCOL[k]}">${nm(k)}</td><td>1막 ${v.a1==null?'…':v.a1?'성공':'실패'}</td><td>${v.sc||0}점</td><td>${v.ok}/${v.ok+v.no} 정답</td></tr>`}).join('');
