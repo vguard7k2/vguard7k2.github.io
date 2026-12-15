@@ -1371,13 +1371,11 @@ function rvPick(){const seen=new Set(),L=[];for(let k=RVW.length-1;k>=0&&L.lengt
  if(L.length){const v=rvGet();if(v&&v.L&&v.i<v.L.length){v.L=v.L.slice(v.i).concat(L).slice(-RVN);v.i=0;rvSet(v)}else rvSet({L,i:0,b:0})}return L}
 /* 다음 판 시작할 때 쌓인 보너스를 넣어 줌 */
 function rvGive(){const b=rvBonusGet();if(b>0){S.money+=b;rvBonusSet(0);setTimeout(()=>say(`📖 복습 보너스 +${b}원!`,4),1200)}}
-function rvSpeak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-const rvPlain=h=>String(h).replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/(\d+)\/(\d+)/g,'$2분의 $1').replace(/×/g,' 곱하기 ').replace(/÷/g,' 나누기 ').replace(/−/g,' 빼기 ').replace(/\+/g,' 더하기 ').replace(/=/g,' 는 ').replace(/\?/g,' 몇 ');
 (function(){const st=document.createElement('style');st.textContent=`.rv{background:var(--paper);color:var(--ink);text-shadow:none;border-radius:20px;padding:14px 22px;margin:10px auto 14px;max-width:620px;text-align:left;box-shadow:0 0 0 4px var(--lamp)}
 .rv .rq{font:700 24px/1.45 var(--sans);text-align:center;word-break:keep-all;padding:4px 0 8px}
 .rv .ra{font:700 22px var(--sans);text-align:center;color:#1f7a3d;background:#dff5e3;border-radius:12px;padding:6px;margin:4px 0 10px}
 .rv .re{font:19px/1.65 var(--sans);word-break:keep-all;border-top:2px dashed #d8cba4;padding-top:10px}
-.rv .re b{color:#b4500a}.rv .sp{background:#efe4c4;color:var(--ink);border-radius:10px;padding:5px 14px;font-size:16px;margin-top:8px}
+.rv .re b{color:#b4500a}
 .rv .ro{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .rv .ro button{font:700 22px var(--sans);background:#fff;color:var(--ink);min-height:58px;padding:8px 14px;border-radius:16px;box-shadow:0 0 0 2px #d8cba4,0 5px 0 2px #d8cba4}
 .rv .ro .right{background:#bff0c8;box-shadow:0 0 0 3px #2e9e4f}.rv .ro .wrong{background:#ffd2cc;box-shadow:0 0 0 3px #d4463a}
@@ -1385,11 +1383,10 @@ const rvPlain=h=>String(h).replace(/<br>/g,' ').replace(/<[^>]+>/g,'').replace(/
 function rvRun(after){const v=rvGet();if(!v||!v.L||v.i>=v.L.length){rvSet(null);return after()}
  const w=v.L[v.i],n=v.L.length,head=`<h2>📖 틀린 문제 복습 ${v.i+1}/${n}</h2>`;
  const exp=w.e||`정답은 <b>${w.o[w.a]}</b>예요. 문제를 한 번 더 천천히 읽어 봐요.`;
- const card=(more)=>`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s}</div><div class="rq">${FX(w.q)}</div><div class="ra">정답: ${FX(w.o[w.a])}</div><div class="re">💡 ${FX(exp)}</div><button class="sp" id="rvsp">🔊 읽어 주기</button>${more||''}</div>`;
- const talk=()=>rvSpeak(rvPlain(w.q)+'. 정답은 '+rvPlain(w.o[w.a])+'. '+rvPlain(exp));
+ const card=(more)=>`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s}</div><div class="rq">${FX(w.q)}</div><div class="ra">정답: ${FX(w.o[w.a])}</div><div class="re">💡 ${FX(exp)}</div>${more||''}</div>`;
  /* 1) 풀이 보기: 몇 초 동안은 넘길 수 없어요 */
  show(head+card()+`<div class="rvbar"><i id="rvbi" style="width:0%"></i></div><button class="go" id="rvgo" disabled>풀이를 읽어요… ${RVSEC}</button>`);
- $('rvsp').onclick=talk;const go=$('rvgo'),bi=$('rvbi'),t0=performance.now();
+ const go=$('rvgo'),bi=$('rvbi'),t0=performance.now();
  const tk=setInterval(()=>{const s=(performance.now()-t0)/1000,l=Math.ceil(RVSEC-s);if(!document.body.contains(go))return clearInterval(tk);bi.style.width=Math.min(100,s/RVSEC*100)+'%';
   if(l>0)go.textContent=`풀이를 읽어요… ${l}`;else{clearInterval(tk);go.disabled=false;go.textContent='✏️ 다시 풀어 보기'}},150);
  go.onclick=()=>{if(go.disabled)return;
