@@ -469,7 +469,7 @@ QB.X={
 "흐르는 물이 땅을 깎는 것은?": "흐르는 물이 땅을 깎는 것 → <b>침식</b><br>쌓는 것은 퇴적!",
 "빵을 부풀리는 데 쓰는 생물은?": "빵 반죽에 넣는 <b>효모</b>는 균류예요. 빵을 부풀려요.",
 "북쪽 하늘에서 거의 움직이지<br>않는 별은?": "<b>북극성</b>은 북쪽 하늘에서 거의 움직이지 않아 방향을 알려 줘요.",
-"달의 모양이 바뀌는 순서로<br>알맞은 것은?": "달은 초승달 → 상현달 → 보름달 → 하현달 순서로 바뀌어요.<br>→ <b>초승달→상현달→보름달</b>",
+"달의 모양이 바뀌는 순서로<br>알맞은 것은?": "달은 가는 눈썹 모양에서 시작해 반쪽, 둥근 달 순서로 점점 차올라요.<br>→ <b>초승달→상현달→보름달</b>",
 "생태계에서 스스로 양분을<br>만드는 생물은?": "식물은 햇빛으로 스스로 양분을 만들어요.<br>→ <b>생산자(식물)</b>",
 "우리가 숨 쉴 때 필요한 기체는?": "우리는 숨 쉴 때 <b>산소</b>를 들이마셔요.",
 "불을 끄는 소화기에 쓰이는<br>기체는?": "<b>이산화 탄소</b>는 불이 타는 것을 막아 줘서 소화기에 써요.",
@@ -1406,15 +1406,24 @@ function rvGive(){const b=rvBonusGet();if(b>0){S.money+=b;rvBonusSet(0);setTimeo
 .rv .rq{font:700 24px/1.45 var(--sans);text-align:center;word-break:keep-all;padding:4px 0 8px}
 .rv .ra{font:700 22px var(--sans);text-align:center;color:#1f7a3d;background:#dff5e3;border-radius:12px;padding:6px;margin:4px 0 10px}
 .rv .re{font:19px/1.65 var(--sans);word-break:keep-all;border-top:2px dashed #d8cba4;padding-top:10px}
-.rv .re b{color:#b4500a}
+.rv .re b{color:#b4500a}.rv .re b.hid{display:inline-block;background:#ffe9a8;border-radius:8px;padding:0 10px;color:#9a5b00}
 .rv .ro{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .rv .ro button{font:700 22px var(--sans);background:#fff;color:var(--ink);min-height:58px;padding:8px 14px;border-radius:16px;box-shadow:0 0 0 2px #d8cba4,0 5px 0 2px #d8cba4}
 .rv .ro .right{background:#bff0c8;box-shadow:0 0 0 3px #2e9e4f}.rv .ro .wrong{background:#ffd2cc;box-shadow:0 0 0 3px #d4463a}
 .rvbar{height:10px;background:rgba(255,255,255,.18);border-radius:5px;max-width:620px;margin:0 auto 4px;overflow:hidden}.rvbar i{display:block;height:100%;background:var(--lamp)}`;document.head.appendChild(st)})();
+/* 풀이 속 정답을 ❓로 가려요: 굵은 글씨 + 풀이 곳곳의 같은 답(숫자·낱말) */
+function rvHide(e,ans){const n=t=>String(t).replace(/<[^>]+>/g,'').replace(/\s/g,'');const a=n(ans),Q='<b class="hid">❓</b>';let hit=false;
+ let h=e.replace(/<b>([\s\S]*?)<\/b>/g,(m,x)=>{const b=n(x);if(b&&a&&(b.includes(a)||(b.length>=2&&a.includes(b)))){hit=true;return Q}return m});
+ if(!hit)h=h.replace(/<b>[\s\S]*?<\/b>/g,Q);
+ const raw=String(ans).trim(),esc=raw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ if(raw){const num=/^[\d.,/°]+$/.test(raw);
+  if(!num||raw.replace(/\D/g,'').length>=2)h=h.split(/(<[^>]+>)/).map(p=>p[0]=='<'?p:p.replace(new RegExp(num?`(^|[^\\d./])${esc}(?![\\d./])`:esc,'g'),(m,pre)=>(num?pre:'')+Q)).join('');
+  else h=h.replace(new RegExp(`(=\\s*)${esc}(?![\\d./])`,'g'),'$1'+Q)}
+ return h}
 function rvRun(after){const v=rvGet();if(!v||!v.L||v.i>=v.L.length){rvSet(null);return after()}
  const w=v.L[v.i],n=v.L.length,head=`<h2>📖 틀린 문제 복습 ${v.i+1}/${n}</h2>`;
- const exp=w.e||`정답은 <b>${w.o[w.a]}</b>예요. 문제를 한 번 더 천천히 읽어 봐요.`;
- const card=(more)=>`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s}</div><div class="rq">${FX(w.q)}</div><div class="ra">정답: ${FX(w.o[w.a])}</div><div class="re">💡 ${FX(exp)}</div>${more||''}</div>`;
+ const exp=w.e||`정답은 <b>${w.o[w.a]}</b>예요. 문제를 한 번 더 천천히 읽어 봐요.`,hint=rvHide(w.e||'문제를 한 번 더 천천히 읽어 봐요.',w.o[w.a]);
+ const card=(more)=>`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s}</div><div class="rq">${FX(w.q)}</div><div class="re">💡 ${FX(hint)}</div><p style="font:16px var(--sans);color:#9a5b00;text-align:center;margin:8px 0 0">❓ 자리의 답은 다음 화면에서 직접 골라요!</p>${more||''}</div>`;
  /* 1) 풀이 보기: 몇 초 동안은 넘길 수 없어요 */
  show(head+card()+`<div class="rvbar"><i id="rvbi" style="width:0%"></i></div><button class="go" id="rvgo" disabled>풀이를 읽어요… ${RVSEC}</button>`);
  const go=$('rvgo'),bi=$('rvbi'),t0=performance.now();
@@ -1423,7 +1432,7 @@ function rvRun(after){const v=rvGet();if(!v||!v.L||v.i>=v.L.length){rvSet(null);
  go.onclick=()=>{if(go.disabled)return;
   /* 2) 다시 풀기: 보기 순서를 섞어서 */
   const ans=w.o[w.a],o=shuf(w.o.slice()),a=o.indexOf(ans);
-  show(head+`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s} · 다시 풀기</div><div class="rq">${FX(w.q)}</div><div class="ro" id="rvo">${o.map((x,i)=>`<button data-i="${i}">${FX(x)}</button>`).join('')}</div><p id="rvr" style="text-align:center;font:700 20px var(--sans);min-height:30px;margin-top:10px"></p></div><button class="go" id="rvnx" style="visibility:hidden">다음</button>`);
+  show(head+`<div class="rv"><div style="font:15px var(--sans);color:#9a5b00">${w.s} · 다시 풀기</div><div class="rq">${FX(w.q)}</div><div class="re" style="font-size:16px;margin-bottom:8px">💡 ${FX(hint)}</div><div class="ro" id="rvo">${o.map((x,i)=>`<button data-i="${i}">${FX(x)}</button>`).join('')}</div><p id="rvr" style="text-align:center;font:700 20px var(--sans);min-height:30px;margin-top:10px"></p></div><button class="go" id="rvnx" style="visibility:hidden">다음</button>`);
   const bs=[...$('rvo').children];
   bs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,good=i==a;bs.forEach((x,j)=>{x.disabled=true;if(j==a)x.classList.add('right');else if(j==i)x.classList.add('wrong')});
    const cur=rvGet()||v;cur.i=v.i+1;if(good){cur.b=(cur.b||0)+RVB;rvBonusSet(rvBonusGet()+RVB)}rvSet(cur.i>=cur.L.length?Object.assign(cur,{done:1}):cur);
