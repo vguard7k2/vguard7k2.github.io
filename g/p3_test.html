@@ -469,7 +469,9 @@ const DAY1W=[
  {at:350,m:1.1,pack:7,rush:24,l:{walk:48,run:14,pot:5,bat:8},n:'냄비머리',tip:'튼튼한 냄비머리!'},
  {at:450,m:1.2,pack:7,rush:0,l:{mid:1,walk:34,run:10},n:'대왕 냄비머리',tip:'대장 좀비가 와요!'}];
 const NORMALW=WAVES.slice();let DAY1=false;
-let HELP=0,STG=1;const dyn=()=>{if(DAY1||S.ok+S.no<4)return 1;const a=S.ok/(S.ok+S.no);return Math.max(TU.df,Math.min(1,1-Math.max(0,Math.min(a,.58)<.58?.28:.86-a)*TU.dl-Math.max(0,.58-a)*TU.d2))};var TU={hit:2.2,cnt:.42,d2:1.3,dl:.25,df:.85,ot:60,cons:80,rb:1,rbHp:60,fb:1,pen:6,gold:220};
+let HELP=0,STG=1;
+/* 속도감: GS=좀비·보스 이동과 타워 공격 속도 배수, CNTK=좀비 수 배수(처치 돈·점수는 그만큼 나눠서 한 판 총액 유지) */
+var GS=1.5,CNTK=1.5,BHPK=.45,STUNR=270,STUNT=3;const dyn=()=>{if(DAY1||S.ok+S.no<4)return 1;const a=S.ok/(S.ok+S.no);return Math.max(TU.df,Math.min(1,1-Math.max(0,Math.min(a,.58)<.58?.28:.86-a)*TU.dl-Math.max(0,.58-a)*TU.d2))};var TU={hit:2.2,cnt:.42,d2:1.3,dl:.25,df:.85,ot:60,cons:80,rb:1,rbHp:60,fb:1,pen:6,gold:220};
 function setMode(d,mk){DAY1=d;WAVES.length=0;if(mk)WAVES.push(...NORMALW.map(w=>Object.assign({},w,{at:Math.round(w.at*.5)})));else WAVES.push(...(d?DAY1W:NORMALW));LIMIT=mk?390:d?720:780;QGAP=d?40:52}
 let FEW=false;
 const MOB=()=>DAY1?2:1.3;
@@ -491,18 +493,18 @@ function say(s,d){S.msg=s;S.msgT=d||3.5}
 function startWave(){
  if(S.wave>=0){S.score+=Math.round(S.hp);const heal=Object.values(S.towers).reduce((a,w)=>a+(w.k=='fix'?(w.s||0)*8:0),0);if(heal&&S.hp>0)S.hp=Math.min(100,S.hp+heal)}
  let bonus='';if(S.wave>=0&&!DAY1&&!S.dmgW){S.money+=20;bonus='🛡 완벽 방어! +20원 · ';S.fx.push({k:'perfect',x:POST[0],y:POST[1]-120,t:1.6,dur:1.6})}S.dmgW=false;
- S.wave++;const w=WAVES[S.wave],f=(FEW?.6:1)*MOB()*(HELP>=2?.9:1)*(S.hp<TU.rbHp?TU.rb:1)*(DAY1?1:TU.cnt),q=[],bosses=[];for(const k in w.l){if(ZT[k].boss)bosses.push(k);else for(let i=0;i<Math.ceil(w.l[k]*f);i++)q.push(k)}shuf(q);
+ S.wave++;const w=WAVES[S.wave],f=(FEW?.6:1)*MOB()*(HELP>=2?.9:1)*(S.hp<TU.rbHp?TU.rb:1)*(DAY1?1:TU.cnt),q=[],bosses=[];for(const k in w.l){if(ZT[k].boss)bosses.push(k);else for(let i=0;i<Math.ceil(w.l[k]*f*CNTK);i++)q.push(k)}shuf(q);
  const bats=q.filter(k=>k=='bat');for(let i=q.length-1;i>=0;i--)if(q[i]=='bat')q.splice(i,1);
  const packs=[],rush=Math.round(w.rush*f),n=Math.ceil(w.pack*f),big=rush?q.splice(0,rush):null;while(q.length)packs.push({l:q.splice(0,n)});if(big)packs.splice(Math.ceil(packs.length*.55),0,{l:big,rush:true});
  {const fl=[];let rest=bats.length;while(rest>0){const m=rest<=10?rest:Math.min(rest-4,6+Math.floor(Math.random()*5));fl.push(bats.splice(0,m));rest=bats.length}
   fl.forEach((b,j)=>{const at=Math.min(packs.length,Math.round((j+1)*packs.length/(fl.length+1)));packs.splice(at,0,{l:b,flock:true})})}if(bosses.length)packs[Math.min(1,packs.length-1)].l.push(...bosses);
  const end=w.dur?S.real+w.dur:WAVES[S.wave+1]?WAVES[S.wave+1].at-25:LIMIT-60;S.queue=packs;S.step=Math.max(3,(end-S.real)/packs.length);S.nextPack=S.real+1;S.gapT=0;say(bonus+(DAY1?w.tip:w.l.mid?'⚔ 중간 보스 등장!':w.l.boss?'👑 왕좀비 등장!':w.tip),bonus?4:3)}
-function spawn(k,back){const T=ZT[k],m=(S.wave<0?1:WAVES[S.wave].m)*(FEW?1.5:1);const hp=T.hp*(PC.hk||1)*(T.boss?(PC.bk||1):1)*dyn()*(T.boss?(DAY1?.3:STG)*(HELP>=2?.75:1)*(S.hp<40?TU.fb:1):m*STG/MOB());const side=Math.random()<.5?-1:1,field=!T.boss&&Math.random()<.24;
+function spawn(k,back){const T=ZT[k],m=(S.wave<0?1:WAVES[S.wave].m)*(FEW?1.5:1);const hp=T.hp*(PC.hk||1)*(T.boss?(PC.bk||1)*BHPK:1)*dyn()*(T.boss?(DAY1?.3:STG)*(HELP>=2?.75:1)*(S.hp<40?TU.fb:1):m*STG/MOB());const side=Math.random()<.5?-1:1,field=!T.boss&&Math.random()<.24;
  const z={k,T,d:-(back||0),hp,max:hp,slow:0,path:T.air?AIR:ROAD,i:Math.random()*9,off:T.boss?0:T.air?(Math.random()-.5)*90:field?side*(32+Math.random()*62):(Math.random()-.5)*50,v:(.88+Math.random()*.24)*(T.air?AIRK:PATHK),at:false};z.x=z.path[0][0];z.y=z.path[0][1];if(T.boss){z.shield=true;z.shieldT=0;z.hitT=0;z.v=PATHK;z.callT=9}z.L=len(z.path);S.z.push(z)}
 function spawnPack(p){for(const k of p.l)spawn(k,p.flock?Math.random()*60:Math.random()*(p.rush?230:110));if(p.flock&&p.l.length>=4)say(`🦇 박쥐 ${p.l.length}마리가 떼로 몰려와요! 번개탑!`,3);if(p.rush){S.rushT=2.4;say('⚠ 대규모 습격!',2.5)}}
-function hurtPost(n){if(S.hp<=0){return}S.dmgW=true;if(DAY1)n*=.5;if(HELP>=1)n/=1.15;S.hp=Math.max(DAY1?15:0,S.hp-n);if(!S.fx.some(f=>f.k=='hit'&&f.t>.08))S.fx.push({k:'hit',x:POST[0],y:POST[1],t:.4,dur:.4});if(S.hp<=0){S.breaks++;say('불이 꺼졌어요! 💡 불 켜기!',6)}}
+function hurtPost(n){if(S.hp<=0){return}S.dmgW=true;if(DAY1)n*=.5;if(HELP>=1)n/=1.15;{const was=S.hp;S.hp=Math.max(DAY1?15:0,S.hp-n);S.dmgBy=S.dmgBy||{};const src=S._src||'좀비';S.dmgBy[src]=(S.dmgBy[src]||0)+(was-S.hp)}if(!S.fx.some(f=>f.k=='hit'&&f.t>.08))S.fx.push({k:'hit',x:POST[0],y:POST[1],t:.4,dur:.4});if(S.hp<=0){S.breaks++;say('불이 꺼졌어요! 💡 불 켜기!',6)}}
 /* ---- 보스 공격: 멈춤(뒤로 젖힘) → 내려찍기(체력 깎임) → 뒤로 튕겨 나감, 밀릴 때마다 화가 나서 빨라짐 ---- */
-var BSTOP=60,BATK=1.25,BHIT=.55,BDMG=25,BRAGE=.1,BRAGE_N=2,BHELP=[[25,2],[21,2],[17,1]],BKB=.55,BPUSH=[180,400],BTOW=3;
+var BSTOP=60,BATK=1.25,BHIT=.55,BDMG=20,BRAGE=.1,BRAGE_N=2,BHELP=[[20,2],[17,2],[14,1]],BKB=.55,BPUSH=[180,400],BTOW=3;
 const josa=(s,a,b)=>s+((s.slice(-1).charCodeAt(0)-44032)%28?a:b);
 function pushDist(z){/* 뒤로 밀면서, 지은 타워 3개의 사거리를 다시 지날 만큼만 */
  const seen=new Set(),lim=Math.min(BPUSH[1],z.L/3);let d=0,got=0;
@@ -512,7 +514,8 @@ function pushDist(z){/* 뒤로 밀면서, 지은 타워 3개의 사거리를 다
  return Math.max(BPUSH[0],Math.min(lim,got||lim))}
 function bossTick(z,dt){
  if(z.atk>0){if(S.freeze>0)return true;const b=z.atk;z.atk-=dt;
-  if(b>BATK-BHIT&&z.atk<=BATK-BHIT){hurtPost(BDMG);z.slam=.3;S.shakeT=.35;S.fx.push({k:'hit',x:POST[0],y:POST[1],t:.6,dur:.6})}
+  if(b>BATK-BHIT&&z.atk<=BATK-BHIT){S._src='보스';hurtPost(BDMG);S._src=null;{let n=0;for(const i in S.towers){const w=S.towers[i],[x,y]=SPOTS[i];if(w&&w.k!='fix'&&Math.hypot(x-POST[0],y-POST[1])<STUNR){w.stun=STUNT;n++}}/* 몰빵 막기: 가장 높은 단계 타워(3단계 이상)를 노려 더 오래 멈춤 */let top=null;for(const i in S.towers){const w=S.towers[i];if(w&&w.k!='fix'&&w.lv>=3&&(!top||w.lv>S.towers[top].lv))top=i}if(top){S.towers[top].stun=Math.max(S.towers[top].stun||0,STUNT+2)}
+ if(n||top)setTimeout(()=>say(top?`⚡ 쿵! ${z.T.n}가 가장 센 타워를 노렸어요! 근처 타워도 잠깐 멈춰요!`:`⚡ 쿵! 초소 근처 타워 ${n}개가 ${STUNT}초 동안 멈췄어요!`,3),700)}z.slam=.3;S.shakeT=.35;S.fx.push({k:'hit',x:POST[0],y:POST[1],t:.6,dur:.6})}
   if(z.atk<=0){z.atk=0;if(S.cd.weak>0){S.cd.weak=0;S.weakCh=1}const back=pushDist(z);z.kbFrom=z.d;z.kbTo=Math.max(0,z.d-back);z.kbT=BKB;z.pushN=(z.pushN||0)+1;
    const up=(z.rage||0)<BRAGE_N;if(up)z.rage=(z.rage||0)+1;
    say(`💡 ${josa(z.T.n,'을','를')} 밀어냈어요!${S.weakCh?' 👑 약점 공격 기회!':''}${up?` 💢 ${josa(z.T.n,'이','가')} 화가 나서 더 빨라져요!`:' 다시 막아요!'}`,4);S.weakCh=0}
@@ -538,7 +541,7 @@ function update(dt){
  for(const z of S.z){
   if(z.slow>0){z.slow-=dt;if(z.slow<=0)z.sf=0}
   const busy=z.T.boss&&bossTick(z,dt);
-  if(!busy&&S.freeze<=0&&!z.at){z.d+=z.T.v*z.v*(z.T.boss?1+BRAGE*(z.rage||0):1)*(z.slow>0?(z.T.boss?Math.max(.8,z.sf||.5):z.sf||.5):1)*S.rage*dt;if(z.T.boss&&z.d>=z.L-BSTOP){z.d=z.L-BSTOP;if(!(z.atk>0))z.atk=BATK}else if(!z.T.boss&&z.d>=z.L){z.d=z.L;{z.gone=true;S.leaks++;hurtPost(z.T.hit*(S.wave>=0&&WAVES[S.wave].hk||1)/MOB())}}}
+  if(!busy&&S.freeze<=0&&!z.at){z.d+=GS*z.T.v*z.v*(z.T.boss?1+BRAGE*(z.rage||0):1)*(z.slow>0?(z.T.boss?Math.max(.8,z.sf||.5):z.sf||.5):1)*S.rage*dt;if(z.T.boss&&z.d>=z.L-BSTOP){z.d=z.L-BSTOP;if(!(z.atk>0))z.atk=BATK}else if(!z.T.boss&&z.d>=z.L){z.d=z.L;{z.gone=true;S.leaks++;hurtPost(z.T.hit*(S.wave>=0&&WAVES[S.wave].hk||1)/MOB())}}}
   const p=along(z.path,Math.min(z.d,z.L-.01));if(p){const near=Math.max(0,z.d/z.L-.7)/.3;z.x=p[0];z.y=p[1]+z.off*(1-.75*near)}
   if(z.T.boss){if(!z.shield){z.shieldT-=dt;if(z.shieldT<=0){z.shield=true;say('방패가 다시 생겼어요!',2.5)}}
    if(z.k=='mid'&&S.freeze<=0&&!z.at){z.callT-=dt;if(z.callT<=0){z.callT=11;const n=FEW?4:7;for(let i=0;i<n;i++){spawn('walk');const c=S.z[S.z.length-1];c.d=z.d-20-Math.random()*70}say('부하를 불렀어요!',2)}}
@@ -546,18 +549,19 @@ function update(dt){
  }
  if(S.hp>0)for(const key in S.towers){const w=S.towers[key],T=TW[w.k],[x,y]=SPOTS[key],p=w.p||0,sp=w.s||0,ar=w.a||0;
   if(w.k=='fix'){S.hp=Math.min(100,S.hp+.35*(1+.9*p+.15*(w.lv-1))*dt);continue}
+  if(w.stun>0){w.stun-=dt;continue}
   w.t-=dt;if(w.t>0)continue;
   const R=rng(w),near=S.z.filter(z=>!z.gone&&z.hp>0&&(w.k!='cannon'||!z.T.air)&&Math.hypot(z.x-x,z.y-y)<R).sort((a,b)=>(b.d/b.L)-(a.d/a.L));
-  if(!near.length)continue;w.t=T.cd/(1+.95*sp)/(1+.15*cheerOf(SPOTS[key]));w.ang=Math.atan2(near[0].y-14-(y-18),near[0].x-x);
+  if(!near.length)continue;w.t=T.cd/GS/(1+.95*sp)/(1+.15*cheerOf(SPOTS[key]));w.ang=Math.atan2(near[0].y-14-(y-18),near[0].x-x);
   const dmg=T.dmg*(1+(w.k=='ice'?.6:.95)*p+(w.k=='bolt'?.2*ar:0));
   const chill=z=>{z.slow=2.4+.2*(w.lv-1);z.sf=Math.min(z.sf||1,.5-.1*p)};
   const blast=w.k=='cannon'?(ar>0?30+ar*19:0):w.k=='ice'?44+ar*20:0;
   const cm=o=>w.k=='cannon'&&(o.k=='pot'||o.k=='mid')?.45:1;
   for(const z of near.slice(0,w.k=='bolt'?2+ar*2:1)){damage(z,dmg*cm(z),p);if(w.k=='ice')chill(z);
    if(blast)for(const o of S.z)if(o!==z&&!o.gone&&o.hp>0&&(w.k!='cannon'||!o.T.air)&&Math.hypot(o.x-z.x,o.y-z.y)<blast){damage(o,dmg*((w.k=='cannon'?.55:.65)+.1*ar)*cm(o),p);if(w.k=='ice')chill(o)}
-   const d=w.k=='cannon'?.32:w.k=='ice'&&blast?.3:.18;const[fx0,fy0]=org(w.k,w.lv,x,y,Math.cos(w.ang)>0?1:-1);S.fx.push({k:w.k,x:fx0,y:fy0,tx:z.x,ty:z.y-(z.T.air?40:16),t:d,dur:d,pw:p,blast})}
+   const d=(w.k=='cannon'?.32:w.k=='ice'&&blast?.3:.18)/GS;const[fx0,fy0]=org(w.k,w.lv,x,y,Math.cos(w.ang)>0?1:-1);S.fx.push({k:w.k,x:fx0,y:fy0,tx:z.x,ty:z.y-(z.T.air?40:16),t:d,dur:d,pw:p,blast})}
  }
- for(const z of S.z)if(z.hp<=0&&!z.gone){z.gone=true;S.kills++;if(z.k==(DAY1?'mid':'boss')||z.k=='queen'){S.bossKO=(S.bossKO||0)+1;if(S.bossKO>=(S.bossNeed||1))S.won=true;if(S.bossNeed>1&&!S.won)say(`👑 ${z.T.n}를 물리쳤어요! 남은 대장도 힘내요!`,4)}const gv=z.T.boss?z.T.gold:z.T.gold/MOB();S.pouch+=gv;const g=Math.floor(S.pouch);S.pouch-=g;S.money+=g;S.score+=z.T.pt;
+ for(const z of S.z)if(z.hp<=0&&!z.gone){z.gone=true;S.kills++;if(z.k==(DAY1?'mid':'boss')||z.k=='queen'){S.bossKO=(S.bossKO||0)+1;if(S.bossKO>=(S.bossNeed||1))S.won=true;if(S.bossNeed>1&&!S.won)say(`👑 ${z.T.n}를 물리쳤어요! 남은 대장도 힘내요!`,4)}const gv=z.T.boss?z.T.gold:z.T.gold/MOB()/CNTK;S.pouch+=gv;const g=Math.floor(S.pouch);S.pouch-=g;S.money+=g;S.score+=z.T.boss?z.T.pt:Math.round(z.T.pt/CNTK);
   if(S.comboT<=0){S.combo=0;S.cx=0;S.cy=0}S.combo++;S.comboT=.3;S.cx+=z.x;S.cy+=z.y;
   if(z.k=='mid'){S.hp=S.hp>0?Math.min(100,S.hp+20):S.hp;say('중간 보스를 물리쳤어요! +80원, 체력 +20%',5)}
   if(z.T.boss||z.k=='pot')S.fx.push({k:'die',x:z.x,y:z.y-30,gold:Math.max(1,Math.round(gv)),s:z.T.boss?2.4:.9,t:.75,dur:.75});
@@ -607,9 +611,9 @@ function answer(k,Q,idx,sec,limit,pad){if(k=='weak')S.cd.weak=ACT.weak.cd;
  return{good,wait}
 }
 /* 타워가 5개를 넘으면 새 타워 값이 조금씩 오름 */
-const priceOf=k=>Math.round(TW[k].cost*(1+.15*Math.max(0,Object.keys(S.towers).length-4))/5)*5;
+const priceOf=k=>Math.round(TW[k].cost*(1+PRK*Math.max(0,Object.keys(S.towers).length-4))/5)*5;
 function build(i,k){const c=priceOf(k);if(S.towers[i]||S.money<c)return false;S.money-=c;S.towers[i]={k,lv:1,t:0,p:0,s:0,a:0};return true}
-const upCost=w=>Math.round(TW[w.k].cost*[1.5,2,2.5][w.lv-1]);
+const upCost=w=>Math.round(TW[w.k].cost*UPK[w.lv-1]);var UPK=[1.5,2.2,3.2],PRK=.08;
 function upgrade(i,kind='p'){const w=S.towers[i];if(!w||w.lv>=MAXLV||S.money<upCost(w))return false;S.money-=upCost(w);w[kind]++;w.lv++;S.fx.push({k:'up',x:SPOTS[i][0],y:SPOTS[i][1]-30,col:UPC[kind],t:.8,dur:.8});return true}
 /* ---------- 첫날 안내: 한 번에 하나씩, 누를 곳을 가리켜요 ---------- */
 const FIRST=PC.first;
@@ -1254,7 +1258,7 @@ const SK=k=>k=='mid'?'pot':k;
 function zimg(k,f,tn){if(k=='mid'&&!tn)tn='md';return spr('Z'+k+f+(tn||''),()=>{const m=SPR.meta[SK(k)],q=ZK[k]*1.6,c=document.createElement('canvas');c.width=Math.ceil(m.w*q);c.height=Math.ceil(m.h*q);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(IM[SK(k)][f],0,0,c.width,c.height);
  if(tn){g.globalCompositeOperation='source-atop';const[col,a]={fl:['#ffffff',.75],fz:['#9fdcff',.6],sl:['#4fa8ff',.32],md:['#c4141c',.3]}[tn];g.globalAlpha=a;g.fillStyle=col;g.fillRect(0,0,c.width,c.height)}return c})}
 function drawZ(z){const k=z.k,air=z.T.air,boss=!!z.T.boss,lift=air?30+Math.sin(t*6+z.i)*6:0,moving=S.freeze<=0&&!z.at&&!S.q&&!choosing()&&S.state=='play';
- if(moving)z.anim=(z.anim||z.i)+(1/60)*(z.slow>0?.5:1)*S.rage*({walk:7,run:12,pot:5,bat:12,boss:4,mid:3.5,queen:4.5}[k])*z.v;
+ if(moving)z.anim=(z.anim||z.i)+(1/60)*(z.slow>0?.5:1)*S.rage*({walk:7,run:12,pot:5,bat:12,boss:4,mid:3.5,queen:4.5}[k])*z.v*GS;
  const a=z.anim||z.i,f=k=='queen'&&(z.castT>0||z.atk>0)?4:Math.floor(a)%4,ph=a*Math.PI/2,m=SPR.meta[SK(k)],q=ZK[k];
  const bob=air?0:Math.abs(Math.sin(ph))*({walk:4,run:5,pot:3,boss:5,mid:5,queen:5}[k]),rot=air?Math.sin(ph)*.06:Math.sin(ph)*({walk:.1,run:.06,pot:.07,boss:.03,mid:.045,queen:.04}[k])+(k=='run'?.09:0);
  x2.fillStyle='rgba(8,12,28,.34)';x2.beginPath();x2.ellipse(z.x,z.y+(boss?18:9),boss?52:air?11:14,boss?12:4.5,0,0,7);x2.fill();
@@ -1315,6 +1319,12 @@ function postBar(){if(S.state=='ready')return;const h=Math.ceil(S.hp),hit=!S.q&&
 function sunrise(){const a=S.dawn||0;if(!a)return;const sx=Math.min(AX+AW,cam.cx+900)-120,sy=cam.cy-125-a*210;x2.save();x2.globalCompositeOperation='lighter';
  let g=x2.createRadialGradient(sx,sy,0,sx,sy,1500);g.addColorStop(0,`rgba(255,190,90,${.55*a})`);g.addColorStop(.35,`rgba(255,140,80,${.22*a})`);g.addColorStop(1,'rgba(255,120,90,0)');x2.fillStyle=g;x2.fillRect(AX,AY,AW,AH);
  g=x2.createRadialGradient(sx,sy,0,sx,sy,110);g.addColorStop(0,`rgba(255,255,225,${a})`);g.addColorStop(.4,`rgba(255,220,130,${.8*a})`);g.addColorStop(1,'rgba(255,190,90,0)');x2.fillStyle=g;x2.fillRect(sx-110,sy-110,220,220);x2.restore()}
+
+/* 보스 내려찍기에 감전된 타워: 번개 표시와 어둡게 */
+{const _tw=tower;tower=function(i){_tw(i);const w=S.towers[i];if(!w||!(w.stun>0))return;const[x,y]=SPOTS[i];
+ x2.save();x2.globalAlpha=.35;x2.fillStyle='#1a1a3a';x2.beginPath();x2.ellipse(x,y-20,40,46,0,0,7);x2.fill();x2.restore();
+ for(let j=0;j<3;j++){const g=t*7+j*2.1;pstar(x+Math.cos(g)*26,y-40+Math.sin(g*1.3)*18,j%2?'#fff27a':'#7ad8ff',5)}
+ txt('⚡'+Math.ceil(w.stun),x,y-78,18,'#fff27a')}}
 
 let last=performance.now();
 var SP=1;
