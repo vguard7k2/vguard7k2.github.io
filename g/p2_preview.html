@@ -1684,27 +1684,32 @@ function stageLabel(){return DAY1?'규칙 배우기':'미리보기'}
 function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');
  let h=`<h1>${PC.n} 초소</h1><p class="note" style="font-size:22px;color:#ffc94a">미리보기</p><canvas id="hero" width="640" height="200"></canvas>`;
  h+=`<p class="note">진짜 수비대는 1월 4일부터예요. 미리보기는 몇 번이든 다시 할 수 있어요!</p>`;
- h+=`<button class="go" id="pv1">미리보기 한 판 (약 10분)</button>`;
+ h+=`<button class="go" id="pv1">미리보기 한 판 (약 15~20분)</button>`;
  h+=`<div class="days"><button class="day now" disabled>미리<small>보기</small></button>`+DATES.map((d,i)=>`<button class="day lock" disabled>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}<small></small></button>`).join('')+`</div>`;
  h+=`<p class="note">미리보기 점수는 저장되지 않아요. 1월 4일부터 진짜 점수가 쌓여요.</p>`;
  h+=`<label class="opt"><input type="checkbox" id="few"> 노트북이 느리면 좀비 수 줄이기</label><button class="sub" id="tch">선생님</button>`;
  show(h);
  document.getElementById('pv1').onclick=playPreview;
  document.getElementById('tch').onclick=teacher}
-/* 미리보기 한 판: 보통 날 규칙(13분 판)을 약 55% 길이로 줄인 판 */
-function playPreview(){PVK=true;CUR=1;MK=false;HELP=0;STG=1.15;{const h=BHELP[0];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}const f=document.getElementById('few');FEW=!!(f&&f.checked);
- setMode(false,false);for(let k=0;k<WAVES.length;k++)WAVES[k]=Object.assign({},WAVES[k],{at:k?Math.round(WAVES[k].at*.55):WAVES[k].at});LIMIT=430;
- RVW=[];reset();rvGive();begin()}
+/* 미리보기 한 판: 본게임 첫 평일 판(1월 5일)과 똑같이 — 7단계, 게임 시계 13분, 세기 1.44, 도움·도전 단계도 본게임처럼 (기록은 미리보기 칸에 따로) */
+function playPreview(){PVK=true;CUR=1;MK=false;HELP=SV.help||0;STG=1.44;{const h=BHELP[Math.min(2,HELP)];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}
+ if(HELP==0&&SV.hard){STG*=1+.06*SV.hard;BDMG+=2*SV.hard}const f=document.getElementById('few');FEW=!!(f&&f.checked);
+ setMode(false,false);RVW=[];reset();rvGive();begin()}
 /* 기록: 출시판 저장소에는 아무것도 쓰지 않음 */
 function record(){LS=calc();
  if(DAY1)return '<p class="note">규칙 익히기 끝! 이제 미리보기 한 판도 해 봐요.</p>';
- return `<div class="parts">실력 ${LS.a} · 속도 ${LS.b} · 수비 ${LS.c}</div><p class="note">미리보기 점수예요. 1월 4일부터 진짜 점수가 쌓여요.</p>`}
+ /* 본게임처럼: 이기고 지는 것에 따라 다음 판 도움·도전 단계가 바뀜 (미리보기 칸에만 저장) */
+ const won=S.res&&S.res.won;let m='';adapt(!!won);
+ if(won){SV.pf=0;m='<p class="note">클리어! 본게임 첫 평일 판과 같은 세기였어요.</p>'}
+ else{SV.pf=(SV.pf||0)+1;if(SV.pf>=2&&(SV.help||0)<2){SV.help=(SV.help||0)+1;SV.pf=0;m='<p class="note">다음 판엔 응원 도우미가 함께해요.</p>'}else m='<p class="note">아쉬워요. 다시 도전해 봐요!</p>'}
+ saveSV();
+ return m+ `<div class="parts">실력 ${LS.a} · 속도 ${LS.b} · 수비 ${LS.c}</div><p class="note">미리보기 점수예요. 1월 4일부터 진짜 점수가 쌓여요.</p>`}
 function fbBox(){return `<div id="fb" style="margin-top:10px"><p class="note">재미있었나요?</p><div><button class="sub fb1" data-v="재밌어요" style="display:inline-block;margin:6px">😀 재밌어요</button><button class="sub fb1" data-v="보통" style="display:inline-block;margin:6px">🙂 보통</button><button class="sub fb1" data-v="별로" style="display:inline-block;margin:6px">😐 별로</button></div>
  <p class="note">문제는 어땠나요?</p><div><button class="sub fb2" data-v="쉬워요" style="display:inline-block;margin:6px">쉬워요</button><button class="sub fb2" data-v="딱 좋아요" style="display:inline-block;margin:6px">딱 좋아요</button><button class="sub fb2" data-v="어려워요" style="display:inline-block;margin:6px">어려워요</button></div></div>`}
 var _result=result;
 result=function(){_result();const ag=document.getElementById('again');if(ag&&!rvPending()){ag.textContent='미리보기 한 판 더';ag.onclick=playPreview}};
-function teacher(){show(`<h2>선생님 (미리보기)</h2><p class="note">이 파일의 기록은 1월 4일 출시판과 섞이지 않아요.</p><button class="sub" id="t3">미리보기 기록 지우기</button><button class="sub" id="t0">뒤로</button>`);
+function teacher(){show(`<h2>선생님 (미리보기)</h2><p class="note">이 파일의 기록은 1월 4일 출시판과 섞이지 않아요.</p><p class="note">지금 도움 ${SV.help||0}단계 · 도전 ${SV.hard||0}단계</p><button class="sub" id="t3">미리보기 기록 지우기</button><button class="sub" id="t5">도움·도전 단계 처음으로</button><button class="sub" id="t0">뒤로</button>`);
  const g=id=>document.getElementById(id);
- g('t3').onclick=()=>{if(confirm('미리보기 기록을 지울까요?'))saveFB([]);teacher()};g('t0').onclick=showTitle}
+ g('t3').onclick=()=>{if(confirm('미리보기 기록을 지울까요?'))saveFB([]);teacher()};g('t0').onclick=showTitle;g('t5').onclick=()=>{SV.help=0;SV.hard=0;SV.easyN=0;SV.tough=0;SV.pf=0;saveSV();teacher()}}
 showTitle();
 </script></body></html>
