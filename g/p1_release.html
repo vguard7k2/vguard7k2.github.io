@@ -104,17 +104,17 @@ button:disabled{cursor:default}
 <script>
 const KID_KEY='p1';/* ---------- 초소별 설정 (빌드할 때 KID_KEY 하나만 고름) ---------- */
 const PCS={
- p1:{key:'p1',gk:0.82,ak:1.00,n:'@@K1@@',hk:.93,bk:0.88,g:5,c:'#6a7cff',sprite:'p1',post:[665,420],home:[665,590],homeName:'@@H1@@ 집',bridge:true,first:11,cam:[300,455],view:[1660,690],
+ p1:{key:'p1',gk:0.82,ak:1.00,n:'@@K1@@',hk:1.03,bk:1.0,g:5,c:'#6a7cff',sprite:'p1',post:[665,420],home:[665,590],homeName:'@@H1@@ 집',bridge:true,first:11,cam:[300,455],view:[1660,690],
   road:[[-545,642],[-505,632],[-302,595],[-120,562],[0,548],[200,512],[430,462],[640,424],[665,421]],
   air:[[-540,190],[-240,255],[80,300],[380,350],[480,350],[665,405]],
   spots:[[-420,558],[-399,672],[-349,545],[-329,659],[-278,532],[-258,646],[-208,519],[-116,620],[-8,491],[325,437],[349,379],[412,420],[505,404],[582,335],[147,603],[151,425],[25,639],[239,422],[45,444],[451,363]]},
  p2:{key:'p2',gk:0.85,ak:1.1,first:9,cam:[567,1100],view:[1500,860],spots:[[229,1400],[300,1399],[372,1398],[444,1398],[589,1395],[663,1393],[736,1389],[900,1377],[990,1368],[1025,1473],[1210,1376],[1161,1330],[1025,1198],[1154,1107],[819,1529],[929,1505],[1035,1319]],n:'@@K2@@',hk:.97,bk:0.9,g:4,c:'#e8c21a',sprite:'p2',post:[1042,1060],home:[1232,810],homeName:'@@H2@@ 집',
   road:[[90,1456],[150,1452],[400,1448],[620,1446],[860,1432],[1030,1414],[1115,1404],[1100,1320],[1075,1200],[1045,1070],[1042,1061]],
   air:[[-176,1288],[84,1336],[168,1332],[248,1330],[328,1329],[409,1328],[489,1327],[569,1326],[645,1324],[724,1320],[804,1315],[880,1309],[959,1301],[1038,1292],[1024,1377],[1010,1301],[994,1223],[977,1146],[1042,1045]]},
- p3:{key:'p3',gk:1.1,ak:0.65,first:9,cam:[873,978],view:[1500,860],spots:[[1164,1349],[1150,1277],[1034,1255],[991,1160],[1178,1216],[1123,1137],[1238,1171],[1161,1083],[1303,1155],[1190,1024],[1306,1042],[1224,946],[1329,977],[1214,1487],[1003,1315]],n:'@@K3@@',hk:.98,bk:1.3,g:2,c:'#ff86bd',sprite:'p3',post:[1348,848],home:[1232,810],homeName:'@@H2@@ 집',
+ p3:{key:'p3',gk:1.1,ak:0.65,first:9,cam:[873,978],view:[1500,860],spots:[[1164,1349],[1150,1277],[1034,1255],[991,1160],[1178,1216],[1123,1137],[1238,1171],[1161,1083],[1303,1155],[1190,1024],[1306,1042],[1224,946],[1329,977],[1214,1487],[1003,1315]],n:'@@K3@@',hk:.92,bk:1.1,g:2,c:'#ff86bd',sprite:'p3',post:[1348,848],home:[1232,810],homeName:'@@H2@@ 집',
   road:[[1128,1640],[1126,1600],[1115,1404],[1100,1320],[1075,1200],[1130,1195],[1180,1150],[1230,1090],[1262,990],[1300,890],[1340,852],[1348,849]],
   air:[[1051,1814],[1038,1614],[1034,1535],[1029,1455],[1026,1386],[1012,1307],[996,1232],[1102,1077],[1115,1058],[1158,1006],[1167,961],[1196,881],[1348,833]]},
- p4:{key:'p4',gk:0.9,ak:0.75,first:8,cam:[1070,1095],view:[1500,860],spots:[[1708,1484],[1592,1477],[1587,1413],[1703,1404],[1627,1264],[1504,1401],[1557,1286],[1430,1368],[1387,1324],[1527,1221],[1404,1137],[1519,1161],[1441,1084],[1545,1098],[1604,1065]],n:'@@K4@@',hk:1.0,bk:1.25,g:4,c:'#35c46a',sprite:'p4',post:[1545,965],home:[1232,810],homeName:'@@H2@@ 집',
+ p4:{key:'p4',gk:0.9,ak:0.75,first:8,cam:[1070,1095],view:[1500,860],spots:[[1708,1484],[1592,1477],[1587,1413],[1703,1404],[1627,1264],[1504,1401],[1557,1286],[1430,1368],[1387,1324],[1527,1221],[1404,1137],[1519,1161],[1441,1084],[1545,1098],[1604,1065]],n:'@@K4@@',hk:1.0,bk:1.35,g:4,c:'#35c46a',sprite:'p4',post:[1545,965],home:[1232,810],homeName:'@@H2@@ 집',
   road:[[1643,1600],[1650,1480],[1640,1345],[1550,1330],[1475,1280],[1445,1230],[1450,1180],[1480,1100],[1530,990],[1545,966]],
   air:[[1537,1764],[1553,1565],[1558,1485],[1557,1417],[1551,1337],[1562,1393],[1456,1345],[1376,1259],[1371,1105],[1402,1025],[1545,950]]},
  p5:{key:'p5',gk:0.8,ak:0.88,first:7,cam:[1575,885],view:[1500,860],spots:[[2156,1256],[2085,1218],[2024,1208],[1908,1271],[1846,1183],[1867,1116],[1969,1082],[1869,1044],[1980,968],[1870,954],[1831,899],[1875,833],[1939,831],[2053,926],[2084,1525],[2239,1443],[2255,1313]],n:'@@K5@@',hk:1.07,bk:1.3,g:3,c:'#5fc8f0',sprite:'p5',post:[2050,755],home:[2165,708],homeName:'@@H3@@ 집',
@@ -1407,7 +1407,7 @@ function primary(){const ti=todayIdx(),lim=ti<0?(OPEN()?DATES.length-1:-1):ti;
  if(ti>=0&&!E_(ti).w)return ti;
  for(let i=0;i<=lim;i++)if(!done_(i))return i;
  return -1}
-function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=i==0?1:i<=10?1.44+(i-1)*.012:1.6+(i-11)*.02;FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;{const h=BHELP[Math.min(2,HELP||0)];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}setMode(i==0&&!mk,mk);RVW=[];reset();rvGive();begin()}
+function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=i==0?1:1.44+(i-1)*.016;FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;{const h=BHELP[Math.min(2,HELP||0)];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}if(HELP==0&&i>0&&!mk&&SV.hard){STG*=1+.06*SV.hard;BDMG+=2*SV.hard}setMode(i==0&&!mk,mk);RVW=[];reset();rvGive();begin()}
 var LS={t:0};function OPEN(){return DEV||!RELEASE}
 function calc(){const nq=S.nq||0,wq=S.wq||0;let a=wq?Math.max(0,((S.wok||0)/wq-.25)/.75):0;a*=Math.min(1,nq/10);
  const sp=nq?Math.min(1,(S.fastN||0)/nq/.6):0;
@@ -1415,11 +1415,21 @@ function calc(){const nq=S.nq||0,wq=S.wq||0;let a=wq?Math.max(0,((S.wok||0)/wq-.
  const A=Math.round(a*7500),B=Math.round(sp*1000),C=Math.round(d*1500);return{t:A+B+C,a:A,b:B,c:C}}
 function lastScore(i){for(let k=i-1;k>=1;k--){const e=SV.st[k];if(e&&e.sc!=null&&!e.mkOnly)return{i:k,sc:e.sc}}return null}
 function avgScore(){let s=0,n=0;for(const k in SV.st){const e=SV.st[k];if(+k>0&&e.sc!=null){s+=e.sc;n++}}return n?Math.round(s/n):0}
+/* 양쪽 자동 난이도 (선생님이 안 계셔도 아이마다 맞춰짐)
+   - 불 안 꺼지고 체력 70% 이상으로 2판 연속 이기면 → 도전 단계 +1 (최대 2: 좀비·보스 6%씩 세짐, 보스 한 방 +2)
+   - 불이 3번 이상 꺼지며 겨우 이긴 판이 2번 쌓이면 → 도전 단계 -1, 이미 0이면 도우미 +1
+   - 지면 → 도전 단계 -1 (도우미는 기존처럼 2번 지면 +1)
+   - 무난히 이기면(불 1번 이하) 도우미 -1 */
+function adapt(won){SV.hard=SV.hard||0;SV.easyN=SV.easyN||0;SV.tough=SV.tough||0;const br=S.breaks||0;
+ if(!won){SV.hard=Math.max(0,SV.hard-1);SV.easyN=0;return}
+ if(br==0&&S.hp>=70){SV.tough=0;if(SV.help>0){SV.help--;SV.easyN=0}else if(++SV.easyN>=2){SV.hard=Math.min(2,SV.hard+1);SV.easyN=0}}
+ else if(br>=3){SV.easyN=0;if(++SV.tough>=2){SV.tough=0;if(SV.hard>0)SV.hard--;else if(SV.help<2)SV.help++}}
+ else{SV.easyN=0;if(br<=1&&SV.help>0)SV.help--}}
 function record(){const R=S.res,i=CUR;const e=SV.st[i]||(SV.st[i]={f:0,t:0,best:0});e.t++;e.last=ymd();e.left=Math.round(S.hp);LS=calc();let m='';const nx=DATES[i+1]?dateLabel(i+1):null;
  if(MK){if(R.won){e.mk=1;m='<p class="note">빠진 날을 채웠어요!</p>'}else m='<p class="note">아쉬워요. 다시 해도 좋아요.</p>'}
  else if(i==0){e.w=1;e.best=Math.max(e.best,S.score);m=''}
- else if(R.won){e.w=1;e.best=Math.max(e.best,S.score);if(SV.help>0)SV.help--;m=`<p class="note">클리어! ${nx?'다음은 '+nx+'.':'모든 날을 지켰어요!'}</p>`}
- else{e.f=(e.f||0)+1;if(e.f>=2&&SV.help<2){SV.help++;m='<p class="note">내일 다시! 응원 도우미가 함께해요.</p>'}else m='<p class="note">내일 같은 날로 다시 도전해요. 오늘 점수는 남아요.</p>'}
+ else if(R.won){e.w=1;e.best=Math.max(e.best,S.score);adapt(true);m=`<p class="note">클리어! ${nx?'다음은 '+nx+'.':'모든 날을 지켰어요!'}</p>`}
+ else{e.f=(e.f||0)+1;adapt(false);if(e.f>=2&&SV.help<2){SV.help++;m='<p class="note">내일 다시! 응원 도우미가 함께해요.</p>'}else m='<p class="note">내일 같은 날로 다시 도전해요. 오늘 점수는 남아요.</p>'}
  if(i>0){const pr=lastScore(i);if(!MK||e.sc==null){if(e.sc==null||LS.t>e.sc){e.sc=LS.t;e.parts=[LS.a,LS.b,LS.c]}}
   m+=`<div class="parts">실력 ${LS.a} · 속도 ${LS.b} · 수비 ${LS.c}</div>`+(pr?`<p class="note">${dateLabel(pr.i)}보다 ${LS.t>=pr.sc?'+':''}${LS.t-pr.sc}점</p>`:'')+`<p class="note">평균 ${avgScore()}점</p>`}
  saveSV();return m}
@@ -1442,7 +1452,7 @@ function pickDay(i){const e=E_(i),ti=todayIdx(),missed=ti>=0&&i<ti&&!e.t&&!e.w;
  else{h+=`<button class="go" id="p1">${e.f?'다시 도전':'출동!'}</button>`;if(missed&&!KEYD.includes(i)&&i>0)h+=`<button class="sub" id="p2">빠진 날 만회 (약 10분)</button>`}
  h+=`<button class="sub" id="p0">뒤로</button>`;
  show(h);const g=id=>document.getElementById(id);if(g('p1'))g('p1').onclick=()=>playStage(i,false);if(g('p2'))g('p2').onclick=()=>playStage(i,true);g('p0').onclick=showTitle}
-function teacher(){show(`<h2>선생님</h2><p class="note">도우미 단계 ${SV.help} · 하루 여러 번 ${SV.free?'허용':'불가'}</p><button class="sub" id="t4">점수 기록 보기</button><button class="sub" id="t1">도우미 단계 바꾸기 (0→1→2)</button><button class="sub" id="t2">하루 여러 번 허용 켜기/끄기</button><button class="sub" id="t3">모든 기록 지우기</button><button class="sub" id="t0">뒤로</button>`);
+function teacher(){show(`<h2>선생님</h2><p class="note">도우미 단계 ${SV.help} · 도전 단계 ${SV.hard||0} · 하루 여러 번 ${SV.free?'허용':'불가'}</p><button class="sub" id="t4">점수 기록 보기</button><button class="sub" id="t1">도우미 단계 바꾸기 (0→1→2)</button><button class="sub" id="t2">하루 여러 번 허용 켜기/끄기</button><button class="sub" id="t3">모든 기록 지우기</button><button class="sub" id="t0">뒤로</button>`);
  const g=id=>document.getElementById(id);g('t4').onclick=records;g('t1').onclick=()=>{SV.help=(SV.help+1)%3;saveSV();teacher()};g('t2').onclick=()=>{SV.free=!SV.free;saveSV();teacher()};g('t3').onclick=()=>{if(confirm('모든 기록을 지울까요?')){SV={st:{},help:0,free:false};saveSV()}teacher()};g('t0').onclick=showTitle}
 function records(){let t='날짜\t점수\t실력\t속도\t수비\t시도\n';DATES.forEach((d,i)=>{const e=E_(i);if(e.sc!=null)t+=`${d.getMonth()+1}/${d.getDate()}\t${e.sc}\t${(e.parts||[]).join('\t')}\t${e.t}\n`});t+=`평균\t${avgScore()}`;
  show(`<h2>점수 기록</h2><textarea id="rc" rows="12" style="width:100%;font:16px monospace" readonly>${t}</textarea><button class="sub" id="r0">뒤로</button>`);document.getElementById('r0').onclick=teacher}
