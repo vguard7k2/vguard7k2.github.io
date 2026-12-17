@@ -699,7 +699,7 @@ function say(s,d){S.msg=s;S.msgT=d||3.5}
 function startWave(){
  if(S.wave>=0){S.score+=Math.round(S.hp);const heal=Object.values(S.towers).reduce((a,w)=>a+(w.k=='fix'?(w.s||0)*8:0),0);if(heal&&S.hp>0)S.hp=Math.min(100,S.hp+heal)}
  let bonus='';if(S.wave>=0&&!DAY1&&!S.dmgW){S.money+=20;bonus='🛡 완벽 방어! +20원 · ';S.fx.push({k:'perfect',x:POST[0],y:POST[1]-120,t:1.6,dur:1.6})}S.dmgW=false;
- S.wave++;const w=WAVES[S.wave],f=(FEW?.6:1)*MOB()*(HELP>=2?.9:1)*(S.hp<TU.rbHp?TU.rb:1)*(DAY1?1:TU.cnt),q=[],bosses=[];for(const k in w.l){if(ZT[k].boss)bosses.push(k);else for(let i=0;i<Math.ceil(w.l[k]*f*CNTK);i++)q.push(k)}shuf(q);
+ S.wave++;const w=WAVES[S.wave],f=(FEW?.6:1)*MOB()*(HELP>=2?.9:1)*(S.hp<TU.rbHp?TU.rb:1)*(DAY1?1:TU.cnt),q=[],bosses=[];for(const k in w.l){if(ZT[k].boss){for(let i=0;i<(w.l[k]||1);i++)bosses.push(k)}else for(let i=0;i<Math.ceil(w.l[k]*f*CNTK);i++)q.push(k)}shuf(q);
  const bats=q.filter(k=>k=='bat');for(let i=q.length-1;i>=0;i--)if(q[i]=='bat')q.splice(i,1);
  const packs=[],rush=Math.round(w.rush*f),n=Math.ceil(w.pack*f),big=rush?q.splice(0,rush):null;while(q.length)packs.push({l:q.splice(0,n)});if(big)packs.splice(Math.ceil(packs.length*.55),0,{l:big,rush:true});
  {const fl=[];let rest=bats.length;while(rest>0){const m=rest<=10?rest:Math.min(rest-4,6+Math.floor(Math.random()*5));fl.push(bats.splice(0,m));rest=bats.length}
@@ -1605,16 +1605,21 @@ var SV=loadSV();
 function saveSV(){try{localStorage.setItem(SVK,JSON.stringify(SV))}catch(e){}}
 function todayIdx(){const t=new Date();t.setHours(0,0,0,0);if(t<DATES[0])return -1;let r=DATES.length;for(let i=0;i<DATES.length;i++)if(DATES[i]>t){r=i;break}return r-1}
 const E_=i=>SV.st[i]||{};
-const done_=i=>E_(i).w||E_(i).mk&&!KEYD.includes(i);
+/* 수요일은 다 같이 하는 협동판 날 (각자 판 없음). 협동이 안 될 때 선생님이 그날만 각자 판으로 바꿀 수 있음 */
+const COOPD=DATES.map((d,i)=>d.getDay()==3?i:-1).filter(i=>i>=0),isCoop=i=>COOPD.includes(i)&&!(SV.coopSolo||{})[i];
+/* 각자 판 날만 세어 세기를 올림: 둘째 각자 판 1.44 → 마지막 각자 판 약 1.66 */
+const SOLON=DATES.length-COOPD.length,soloIdx=i=>{let n=0;for(let j=0;j<i;j++)if(!COOPD.includes(j))n++;return n};
+const stgOf=i=>{const s=soloIdx(i);return i==0?1:1.44+(s-1)*(.224/Math.max(1,SOLON-2))};
+const done_=i=>isCoop(i)||E_(i).w||E_(i).mk&&!KEYD.includes(i);
 function triedToday(i){return E_(i).last==ymd()&&!E_(i).w&&!OPEN()}
 /* 오늘 해야 할 날: 다시 도전 > 꼭 해야 하는 빠진 날 > 오늘 > 가장 앞의 못 한 날 */
 function primary(){const ti=todayIdx(),lim=ti<0?(OPEN()?DATES.length-1:-1):ti;
  for(let i=0;i<=lim;i++)if(!E_(i).w&&(E_(i).f||0)>0)return i;
  for(let i=0;i<=lim;i++)if(!done_(i)&&KEYD.includes(i)&&i<ti)return i;
- if(ti>=0&&!E_(ti).w)return ti;
+ if(ti>=0&&!E_(ti).w&&!isCoop(ti))return ti;
  for(let i=0;i<=lim;i++)if(!done_(i))return i;
  return -1}
-function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=i==0?1:1.44+(i-1)*.016;FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;{const h=BHELP[Math.min(2,HELP||0)];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}if(HELP==0&&i>0&&!mk&&SV.hard){STG*=1+.06*SV.hard;BDMG+=2*SV.hard}setMode(i==0&&!mk,mk);RVW=[];reset();rvGive();begin()}
+function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=stgOf(i);FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;{const h=BHELP[Math.min(2,HELP||0)];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}if(HELP==0&&i>0&&!mk&&SV.hard){STG*=1+.06*SV.hard;BDMG+=2*SV.hard}setMode(i==0&&!mk,mk);RVW=[];reset();rvGive();begin()}
 var LS={t:0};function OPEN(){return DEV||!RELEASE}
 function calc(){const nq=S.nq||0,wq=S.wq||0;let a=wq?Math.max(0,((S.wok||0)/wq-.25)/.75):0;a*=Math.min(1,nq/10);
  const sp=nq?Math.min(1,(S.fastN||0)/nq/.6):0;
@@ -1632,7 +1637,7 @@ function adapt(won){SV.hard=SV.hard||0;SV.easyN=SV.easyN||0;SV.tough=SV.tough||0
  if(br==0&&S.hp>=70){SV.tough=0;if(SV.help>0){SV.help--;SV.easyN=0}else if(++SV.easyN>=2){SV.hard=Math.min(2,SV.hard+1);SV.easyN=0}}
  else if(br>=3){SV.easyN=0;if(++SV.tough>=2){SV.tough=0;if(SV.hard>0)SV.hard--;else if(SV.help<2)SV.help++}}
  else{SV.easyN=0;if(br<=1&&SV.help>0)SV.help--}}
-function record(){const R=S.res,i=CUR;const e=SV.st[i]||(SV.st[i]={f:0,t:0,best:0});e.t++;e.last=ymd();e.left=Math.round(S.hp);LS=calc();let m='';const nx=DATES[i+1]?dateLabel(i+1):null;
+function record(){const R=S.res,i=CUR;const e=SV.st[i]||(SV.st[i]={f:0,t:0,best:0});e.t++;e.last=ymd();e.left=Math.round(S.hp);LS=calc();let m='';const nx=DATES[i+1]?dateLabel(i+1)+(isCoop(i+1)?' 🤝 협동판':''):null;
  if(MK){if(R.won){e.mk=1;m='<p class="note">빠진 날을 채웠어요!</p>'}else m='<p class="note">아쉬워요. 다시 해도 좋아요.</p>'}
  else if(i==0){e.w=1;e.best=Math.max(e.best,S.score);m=''}
  else if(R.won){e.w=1;e.best=Math.max(e.best,S.score);adapt(true);m=`<p class="note">클리어! ${nx?'다음은 '+nx+'.':'모든 날을 지켰어요!'}</p>`}
@@ -1644,22 +1649,25 @@ function pts(){return avgScore()}
 function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');
  const ti=todayIdx(),pi=primary(),busy=pi>=0&&triedToday(pi)&&!SV.free&&!OPEN();
  let h=`<h1>${PC.n} 초소</h1><canvas id="hero" width="640" height="200"></canvas>`;
- if(pi<0)h+=`<p class="note">${ti<0?'1월 4일부터 열려요!':'오늘은 할 수 있는 날이 없어요. 다음 날짜에 만나요!'}</p>`;
+ if(ti>=0&&isCoop(ti)&&!OPEN())h+=`<p class="note" style="font-size:24px;color:#ffc94a">🤝 오늘은 다 같이 협동하는 날!</p><p class="note">선생님과 함께 협동판으로 들어가요. 오늘은 각자 판이 없어요.</p>`;
+ else if(pi<0)h+=`<p class="note">${ti<0?'1월 4일부터 열려요!':'오늘은 할 수 있는 날이 없어요. 다음 날짜에 만나요!'}</p>`;
  else h+=`<button class="go" id="start"${busy?' disabled':''}>${busy?'오늘은 끝! 내일 또 만나요':(E_(pi).f?'다시 도전! ':'출동! ')+dateLabel(pi)}</button>`;
- h+=`<div class="days">`+DATES.map((d,i)=>{const e=E_(i),st=e.w?'✔':e.mk?'△':(e.f?'↻':(ti>=0&&i<ti&&!e.t)?'빠짐':'');const lock=!OPEN()&&(ti<0||i>ti)&&!SV.free;return `<button class="day${i==pi?' now':''}${e.w?' ok':''}${lock?' lock':''}" data-i="${i}"${lock?' disabled':''}>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}<small>${st}</small></button>`}).join('')+`</div><p class="note">✔ 클리어 · ↻ 다시 도전 · △ 만회 · ★ 중요한 날 · 내 평균 ${pts()}점</p>`;
+ h+=`<div class="days">`+DATES.map((d,i)=>{const e=E_(i),cp=isCoop(i),st=cp?'협동':e.w?'✔':e.mk?'△':(e.f?'↻':(ti>=0&&i<ti&&!e.t)?'빠짐':'');const lock=!OPEN()&&(ti<0||i>ti)&&!SV.free;return `<button class="day${i==pi?' now':''}${e.w?' ok':''}${lock?' lock':''}" data-i="${i}"${lock?' disabled':''}>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}${cp?'🤝':''}<small>${st}</small></button>`}).join('')+`</div><p class="note">✔ 클리어 · ↻ 다시 도전 · △ 만회 · ★ 중요한 날 · 🤝 협동 날 · 내 평균 ${pts()}점</p>`;
  h+=(DEV?`<p class="note">🛠 개발자 모드 (F9로 끄기)</p>`:'')+`<label class="opt"><input type="checkbox" id="few"> 노트북이 느리면 좀비 수 줄이기</label><button class="sub" id="tch">선생님</button>`;
  show(h);
  const s=document.getElementById('start');if(s&&!busy)s.onclick=()=>playStage(pi,false);
  document.querySelectorAll('.day').forEach(b=>b.onclick=()=>pickDay(+b.dataset.i));
  document.getElementById('tch').onclick=teacher}
-function pickDay(i){const e=E_(i),ti=todayIdx(),missed=ti>=0&&i<ti&&!e.t&&!e.w;
+function pickDay(i){if(isCoop(i)&&!OPEN()){show(`<h2>${dateLabel(i)} 🤝</h2><p class="note">이날은 다 같이 하는 협동판 날이에요. 각자 판은 없어요.</p><button class="sub" id="p0">뒤로</button>`);document.getElementById('p0').onclick=showTitle;return}
+ const e=E_(i),ti=todayIdx(),missed=ti>=0&&i<ti&&!e.t&&!e.w;
  const w=document.createElement('div');let h=`<h2>${dateLabel(i)}</h2>`;
  if(e.w)h+=`<p class="note">이미 클리어! 최고 ${e.best||0}점</p><button class="go" id="p1">다시 해 보기</button>`;
  else if(triedToday(i)&&!SV.free&&!OPEN())h+=`<p class="note">오늘은 이미 도전했어요. 내일 다시!</p>`;
  else{h+=`<button class="go" id="p1">${e.f?'다시 도전':'출동!'}</button>`;if(missed&&!KEYD.includes(i)&&i>0)h+=`<button class="sub" id="p2">빠진 날 만회 (약 10분)</button>`}
  h+=`<button class="sub" id="p0">뒤로</button>`;
  show(h);const g=id=>document.getElementById(id);if(g('p1'))g('p1').onclick=()=>playStage(i,false);if(g('p2'))g('p2').onclick=()=>playStage(i,true);g('p0').onclick=showTitle}
-function teacher(){show(`<h2>선생님</h2><p class="note">도우미 단계 ${SV.help} · 도전 단계 ${SV.hard||0} · 하루 여러 번 ${SV.free?'허용':'불가'}</p><button class="sub" id="t4">점수 기록 보기</button><button class="sub" id="t1">도우미 단계 바꾸기 (0→1→2)</button><button class="sub" id="t2">하루 여러 번 허용 켜기/끄기</button><button class="sub" id="t3">모든 기록 지우기</button><button class="sub" id="t0">뒤로</button>`);
+function teacher(){show(`<h2>선생님</h2><p class="note">도우미 단계 ${SV.help} · 도전 단계 ${SV.hard||0} · 하루 여러 번 ${SV.free?'허용':'불가'}</p><button class="sub" id="t4">점수 기록 보기</button><button class="sub" id="t1">도우미 단계 바꾸기 (0→1→2)</button><button class="sub" id="t2">하루 여러 번 허용 켜기/끄기</button><button class="sub" id="t3">모든 기록 지우기</button>${(()=>{const ti=todayIdx();return ti>=0&&COOPD.includes(ti)?`<button class="sub" id="t6">${isCoop(ti)?'오늘은 각자 판으로 (협동이 안 될 때)':'오늘을 다시 협동 날로'}</button>`:''})()}<button class="sub" id="t0">뒤로</button>`);
+ const t6=document.getElementById('t6');if(t6)t6.onclick=()=>{const ti=todayIdx();SV.coopSolo=SV.coopSolo||{};if(SV.coopSolo[ti])delete SV.coopSolo[ti];else SV.coopSolo[ti]=1;saveSV();teacher()};
  const g=id=>document.getElementById(id);g('t4').onclick=records;g('t1').onclick=()=>{SV.help=(SV.help+1)%3;saveSV();teacher()};g('t2').onclick=()=>{SV.free=!SV.free;saveSV();teacher()};g('t3').onclick=()=>{if(confirm('모든 기록을 지울까요?')){SV={st:{},help:0,free:false};saveSV()}teacher()};g('t0').onclick=showTitle}
 function records(){let t='날짜\t점수\t실력\t속도\t수비\t시도\n';DATES.forEach((d,i)=>{const e=E_(i);if(e.sc!=null)t+=`${d.getMonth()+1}/${d.getDate()}\t${e.sc}\t${(e.parts||[]).join('\t')}\t${e.t}\n`});t+=`평균\t${avgScore()}`;
  show(`<h2>점수 기록</h2><textarea id="rc" rows="12" style="width:100%;font:16px monospace" readonly>${t}</textarea><button class="sub" id="r0">뒤로</button>`);document.getElementById('r0').onclick=teacher}
@@ -1761,7 +1769,7 @@ function chip(k){const me=k==CO.me,v=me?myState():TEAM[k],on=online(k)&&v&&v.r==
 function drawTeam(){if(!CO)return;const play=S.state=='play'&&PH==1;tm.style.display=play?'flex':'none';if(play)tm.innerHTML=CK.map(chip).join('')}
 setInterval(()=>{if(S.state=='play'&&PH==1)drawTeam()},1000);
 /* ---------- 대기실 ---------- */
-function stageLabel(){return PH==4?'🏫 학교 결전':'🤝 협동 1막'}
+function stageLabel(){return PH==4?`🏫 학교 결전 · ${A2?A2.rd:1}/3라운드`:'🤝 협동 1막'}
 function drawLobby(){const L=document.getElementById('lob');if(!L)return;
  L.innerHTML=CK.map(k=>{const v=k==CO.me?{st:ready?'ready':'in'}:TEAM[k]||{},on=online(k),ab=ABS.includes(k);
   const t=ab?'오늘 쉬어요':!on?'아직 안 들어옴':v.st=='ready'?'준비 완료':v.st=='in'?'들어왔어요':'게임 중';
@@ -1773,27 +1781,27 @@ function drawLobby(){const L=document.getElementById('lob');if(!L)return;
  const busy=CK.some(k=>k!=CO.me&&online(k)&&TEAM[k]&&TEAM[k].r==CTL.r&&['a1','w','a2'].includes(TEAM[k].st));
  if(note&&!cdT)note.textContent=back?'하던 학교 결전이 아직 진행 중이에요!':busy&&CTL.r>myR?'친구들이 지금 하고 있어요. 다음 판에 같이 해요!':ready?'선생님이 시작하길 기다려요…':'「준비!」를 눌러요. 모두 준비하면 선생님이 시작해요.'}
 function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');PH=0;tm.style.display='none';
- if(!CO){show(`<h1>🤝 협동 미리보기</h1><p class="note">협동판은 웹판에서 학교 코드로 들어와야 할 수 있어요.</p>`);return}
- show(`<h1>🤝 협동 미리보기</h1><p class="note" style="font-size:22px;color:#ffc94a">${PC.n} 초소</p>
- <p class="note">1막: 내 초소에서 대왕 냄비머리까지! 먼저 끝나면 친구를 응원해요.<br>2막: 모두 <b style="color:#ffc94a">${SCHN()}</b>${ROx(SCHN()).slice(SCHN().length)} 모여 왕좀비를 함께 막아요!</p>
+ if(!CO){show(`<h1>🤝 협동판</h1><p class="note">협동판은 웹판에서 학교 코드로 들어와야 할 수 있어요.</p>`);return}
+ show(`<h1>🤝 협동판</h1><p class="note" style="font-size:22px;color:#ffc94a">${PC.n} 초소</p>
+ <p class="note">1막 (12분): 내 초소에서 7단계, 마지막 대왕 냄비머리까지! 먼저 끝나면 친구를 응원해요.<br>2막 (약 18분): 모두 <b style="color:#ffc94a">${SCHN()}</b>${ROx(SCHN()).slice(SCHN().length)} 모여 3라운드! 라운드 사이엔 30초 정비 시간, 마지막엔 왕좀비와 여왕좀비!</p>
  <div class="lob" id="lob"></div><button class="go rdy" id="crdy">준비!</button><button class="sub" id="crej" style="display:none">🏫 학교 결전으로 돌아가기</button><p class="note" id="cnote"></p>`);
  document.getElementById('crdy').onclick=()=>{ready=!ready;drawLobby();coSet({[CO.me]:JSON.stringify(myState())})};
  document.getElementById('crej').onclick=()=>{myR=CTL.r;a1Res={ok:false,t:0,at:1};enterAct2()};
  drawLobby();coTick()}
 function countdown(){let n=5;const note=document.getElementById('cnote');cdT=setInterval(()=>{if(note)note.textContent=`${n}초 뒤에 시작해요!`;if(n--<=0){clearInterval(cdT);cdT=null;startAct1()}},1000);drawLobby()}
 /* ---------- 1막: 각자 초소 ---------- */
-const A1W=[
- {at:8,m:3.4,hk:2,dur:18,pack:7,rush:12,l:{walk:40,run:8},n:'비틀 좀비 떼',tip:'좀비 떼가 와요!'},
- {at:46,m:3.6,hk:2,dur:22,pack:9,rush:16,l:{walk:46,run:20,pot:4},n:'질주 좀비와 냄비머리',tip:'냄비머리 등장! 대포가 잘 안 통해요!'},
- {at:92,m:1.75,pack:9,rush:20,l:{walk:38,run:14,pot:5,bat:16},n:'박쥐',tip:'박쥐는 번개탑으로!'},
- {at:140,m:1.9,pack:7,rush:12,l:{mid:1,walk:26,run:10,bat:8},n:'대왕 냄비머리',tip:'대장 좀비! 대왕 냄비머리를 막아요!'}];
+/* 1막: 본게임 평일 7단계를 0.55배 시간으로 당기고 좀비 수 0.9배, 마지막은 왕좀비 대신 대왕 냄비머리. 실제 시간 12분이 되면 다 같이 끝 */
+const A1K=.55,A1C=.9,A1MIN=12;let A1END=0;
+function mkA1(){return NORMALW.map((w,i,a)=>{const last=i==a.length-1,l={};for(const k in w.l)l[k]=ZT[k].boss?w.l[k]:Math.max(1,Math.round(w.l[k]*A1C));if(last){delete l.boss;l.mid=1}
+ return Object.assign({},w,{at:i?Math.round(w.at*A1K):w.at,dur:last?50:w.dur?Math.round(w.dur*A1K):w.dur,rush:Math.round(w.rush*A1C),l},last?{n:'대왕 냄비머리와 마지막 떼',tip:'마지막 대왕 냄비머리! 1막 끝까지 버텨요!'}:{})})}
 function startAct1(){PH=1;if(repaintA2.done){window.A2ART=false;repaintA2.done=0;try{sd=11;sd3=7;sd4=5;sd5=23;paintArt()}catch(e){}}myR=CTL.r;a1Res=null;SPSeen={};SENT={};ultSent={};tokens=0;MYEV=[];CT2=null;
- BDMG=20;BTOW=3;BPUSH=[180,400];BRAGE_N=2;CNTK=1.5;STUNT=3;PRM=1;UCM=1;DMM=1;RGM=1;MAXLV=4;CUR=1;MK=false;HELP=2;STG=1.1;FEW=false;setMode(false,false);WAVES.length=0;WAVES.push(...A1W.map(w=>Object.assign({},w)));LIMIT=215;
- RVW=[];reset();S.money=260;rvGive();begin();say('🤝 협동 1막! 내 초소를 지켜요',5);coTick()}
+ BDMG=20;BTOW=3;BPUSH=[180,400];BRAGE_N=2;CNTK=1.5;STUNT=3;PRM=1;UCM=1;DMM=1;RGM=1;MAXLV=4;CUR=1;MK=false;HELP=1;STG=1.35;FEW=false;setMode(false,false);WAVES.length=0;WAVES.push(...mkA1());LIMIT=A1MIN*60;
+ {const c=CTL.at?CTL.at+6000:0;A1END=(c&&Math.abs(c-sNow())<90000?c:sNow())+A1MIN*60000}
+ RVW=[];reset();S.money=260;rvGive();begin();say(`🤝 협동 1막! ${A1MIN}분 동안 내 초소를 지켜요`,5);coTick()}
 /* ---------- 결과 가로채기 ---------- */
 const _res=result;
 result=function(){
- if(PH==1){const ok=S.hp>0&&!S.z.some(z=>z.k=='mid'&&z.hp>0);LS=calc();a1Res={ok,t:LS.t,at:sNow()};S.state='end';enterWait();return}
+ if(PH==1){const ok=S.hp>0&&S.wave>=WAVES.length-1&&!S.queue.length&&!S.z.some(z=>z.k=='mid'&&z.hp>0);LS=calc();a1Res={ok,t:LS.t,at:sNow()};S.state='end';enterWait();return}
  if(PH==4){endAct2();return}
  _res()};
 /* ---------- 기다리기 + 응원 ---------- */
@@ -1821,14 +1829,14 @@ function drawWait(){const el=document.getElementById('wq');if(!el)return;
   ${fight?`<button data-f="${k}" data-t="m" ${tokens<1?'disabled':''} title="돈 +100">💰</button>${v.u?'<button disabled title="이미 있어요">💥<small style="font-size:12px;display:inline"> 이미 있어요</small></button>':`<button data-f="${k}" data-t="u" ${tokens<1||ultSent[k]?'disabled':''} title="필살기">💥</button>`}<button data-f="${k}" data-t="h" ${tokens<1?'disabled':''} title="체력 +30%">🔧</button>`:''}</div>`}).join('')||'<p class="note">함께하는 친구가 없어요. 곧 학교로 가요!</p>';
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>sendCheer(b.dataset.f,b.dataset.t));
  const wt=document.getElementById('wtime');if(wt){const ds=CK.filter(k=>inRound(k)).map(k=>{const v=k==CO.me?myState():TEAM[k];return v&&v.dn||Infinity}),first=Math.min(...ds);
-  const go=CT2&&CT2.r==myR,left=go?Math.max(0,Math.ceil((CT2.t0-sNow())/1000)):Math.max(0,Math.ceil((first+120000-sNow())/1000));
-  wt.textContent=go?`${left}초 뒤 ${ROx(SCHN())} 출발!`:`모두 끝나면 ${ROx(SCHN())} 가요 (늦어도 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} 뒤)`}}
+  const go=CT2&&CT2.r==myR,left=go?Math.max(0,Math.ceil((CT2.t0-sNow())/1000)):Math.max(0,Math.ceil(((A1END||first+120000)-sNow())/1000));
+  wt.textContent=go?`${left}초 뒤 ${ROx(SCHN())} 출발!`:`친구들이 모두 끝나면 ${ROx(SCHN())} 가요 (1막 마감까지 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')})`}}
 setInterval(()=>{if(PH==3)drawWait()},1000);
 /* 방장: 함께 시작한 아이 중 앞 번호로 접속해 있는 노트북 — 2막 시작 시각을 정함 */
 const liveIds=()=>(CTL.ids||[]).filter(k=>online(k)&&(k==CO.me||TEAM[k]&&TEAM[k].r==myR));
 function hostCheck(){if(CT2&&CT2.r==myR)return;const ids=liveIds();if(ids[0]!=CO.me)return;
  const vs=ids.map(k=>k==CO.me?myState():TEAM[k]),allDone=vs.every(v=>v&&v.dn),first=Math.min(...vs.map(v=>v&&v.dn||Infinity));
- if(allDone||sNow()>first+120000){CT2={r:myR,t0:sNow()+11500,seed:(Math.random()*1e9)|0,n:Math.max(1,ids.length),ids};coSet({ct2:JSON.stringify(CT2)})}}
+ if(allDone||sNow()>(A1END||first+120000)+3000){CT2={r:myR,t0:sNow()+11500,seed:(Math.random()*1e9)|0,n:Math.max(1,ids.length),ids};coSet({ct2:JSON.stringify(CT2)})}}
 /* ---------- 2막: 학교 결전 ---------- */
 const SCX={tgt:[2655,505],cam:[2620,470],view:[1640,922],
  roads:{W:[[1790,535],[2000,563],[2200,600],[2400,650],[2560,695],[2610,680],[2640,600],[2655,505]],
@@ -1838,11 +1846,22 @@ const SCX={tgt:[2655,505],cam:[2620,470],view:[1640,922],
   [2785,810],[2830,670],[2870,850],[2985,700],[3035,870],[3160,902],[3250,780]]};
 /* 박쥐도 따로 길 없이 좀비와 같은 두 큰길로 와요 */
 SCX.air={W:SCX.roads.W,E:SCX.roads.E};
+/* 2막: 3라운드(rd). 라운드가 끝나면(좀비를 다 잡거나 마지막 떼 뒤 60초) 30초 정비 시간 — 좀비가 멈추고 짓기·강화만 */
 const A2W=[
- {at:15,m:2.4,pack:10,rush:18,l:{walk:60,run:14},n:'첫 습격',tip:'서쪽·동쪽 큰길에서 좀비가 와요! 학교 주변에 타워를 세워요'},
- {at:71,m:2.6,pack:10,rush:26,l:{walk:70,run:26,pot:8,bat:16},n:'박쥐와 냄비머리',tip:'박쥐도 큰길로 날아와요! 번개탑!'},
- {at:137,m:2.8,pack:12,rush:34,l:{walk:84,run:34,pot:12,bat:22},n:'좀비 대군',tip:'좀비 대군이에요!'},
- {at:204,m:2.8,pack:11,rush:28,l:{boss:1,queen:1,walk:70,run:26,pot:10,bat:18},n:'왕좀비와 여왕좀비',tip:'👑 양쪽 큰길에서 왕좀비와 👸 여왕좀비가 와요! 방패는 문제를 맞혀 깨요!'}];
+ {rd:1,at:15,m:2.4,pack:10,rush:18,l:{walk:60,run:14},n:'첫 습격',tip:'서쪽·동쪽 큰길에서 좀비가 와요! 학교 주변에 타워를 세워요'},
+ {rd:1,at:80,m:2.6,pack:10,rush:26,l:{walk:66,run:24,pot:8,bat:16},n:'박쥐와 냄비머리',tip:'박쥐도 큰길로 날아와요! 번개탑!'},
+ {rd:1,at:150,m:2.6,pack:10,rush:24,l:{walk:72,run:26,pot:10},n:'좀비 떼',tip:'좀비 떼가 몰려와요!'},
+ {rd:1,at:220,m:2.8,pack:12,rush:30,l:{walk:80,run:30,pot:12,bat:20},n:'좀비 대군',tip:'좀비 대군이에요!'},
+ {rd:1,at:290,dur:50,m:2.9,pack:12,rush:34,l:{walk:88,run:34,pot:14,bat:22},n:'1라운드 마지막 대군',tip:'1라운드 마지막 대군이에요!'},
+ {rd:2,at:3,m:2.6,pack:10,rush:24,l:{walk:64,run:22,pot:16,bat:10},n:'냄비머리 부대',tip:'2라운드! 냄비머리가 많아요. 번개·얼음탑도 섞어요'},
+ {rd:2,at:70,m:2.6,pack:10,rush:20,l:{mid:2,walk:60,run:24,bat:16},n:'중간 보스 둘',tip:'⚔ 양쪽 큰길에서 대왕 냄비머리가 와요!'},
+ {rd:2,at:160,m:2.8,pack:11,rush:28,l:{walk:72,run:30,pot:10,bat:30},n:'박쥐 대군',tip:'🦇 박쥐 대군! 번개탑을 강화해요'},
+ {rd:2,at:235,m:2.9,pack:12,rush:32,l:{walk:84,run:32,pot:16,bat:20},n:'냄비머리 대군',tip:'냄비머리 대군! 번개탑이 잘 통해요'},
+ {rd:2,at:305,dur:50,m:3,pack:12,rush:36,l:{walk:92,run:36,pot:14,bat:24},n:'큰 대군',tip:'2라운드 마지막 대군이에요!'},
+ {rd:3,at:3,m:2.8,pack:11,rush:28,l:{walk:80,run:30,pot:12,bat:18},n:'마지막 대군',tip:'3라운드! 마지막 싸움이 시작돼요'},
+ {rd:3,at:80,m:2.8,pack:11,rush:28,l:{walk:76,run:30,pot:14,bat:24},n:'박쥐와 냄비머리 대군',tip:'왕좀비가 오기 전 마지막 떼예요!'},
+ {rd:3,at:165,m:2.8,pack:11,rush:28,l:{boss:1,queen:1,walk:70,run:26,pot:10,bat:18},n:'왕좀비와 여왕좀비',tip:'👑 양쪽 큰길에서 왕좀비와 👸 여왕좀비가 와요! 방패는 문제를 맞혀 깨요!'}];
+const A2RL={1:400,2:420,3:330},A2BRK=30;
 var CSTEP=0,PEND={};let A2=null,MYEV=[],EVQ=[],EVK={},APPLY=false,simOn=false,SR=Math.random;
 const DT=1/30,BUILD=75,NSC=[.4,.5,.5,1.02,1.15],HPX=[1,1.22,1.1,1.18,1.32];
 function rngSeed(s){return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
@@ -1851,11 +1870,11 @@ function enterAct2(){if(PH==4)return;PH=4;closeQ();closeMenu();tm.style.display=
  const n=Math.min(5,Math.max(1,CT2.n||1));A2={t0:CT2.t0,seed:CT2.seed,n,shN:Math.max(1,Math.ceil(n/2)),cracks:0,tg:0,tgn:TGPER*n};MQ={};TPEND=false;
  setArr(SPOTS,SCX.spots);setArr(ROAD,SCX.roads.W);setArr(AIR,SCX.air.W);POST[0]=SCX.tgt[0];POST[1]=SCX.tgt[1];
  CAMC[0]=SCX.cam[0];CAMC[1]=SCX.cam[1];PC.view=SCX.view.slice();window.A2ART=true;repaintA2();
- const carry=Math.round(Math.max(260,(S.money||0)*.8+tokens*40))+[200,150,100,50,0][n-1];
+ const carry=Math.round(Math.max(260,(S.money||0)*.8+tokens*40))+[200,150,100,50,0][n-1]+(a1Res&&a1Res.ok?100:0);
  const keep={ok:S.ok,no:S.no,nq:S.nq,wq:S.wq,wok:S.wok,fastN:S.fastN,kills0:(S.kills||0)};
  reset();Object.assign(S,keep);
- PRM=2;UCM=1.5;DMM=1.8;RGM=1.15;MAXLV=5;DAY1=false;HELP=0;STG=.85;FEW=false;WAVES.length=0;WAVES.push(...A2W.map(w=>Object.assign({},w,{l:Object.assign({},w.l)})));LIMIT=309+(n<=3?45:0);QGAP=1e6;
- S.bossNeed=2;S.bossKO=0;BDMG=A2B.dmg;BTOW=A2B.tow;CNTK=A2B.cnt;STUNT=A2B.stun;BPUSH=A2B.push.slice();BRAGE_N=A2B.rn;if(n<=3){const fw=WAVES[WAVES.length-1];delete fw.l.queen;fw.tip='👑 왕좀비가 와요! 👸 여왕좀비도 곧 반대쪽에서 와요!';A2.qAt=fw.at+45}else A2.qAt=0;A2.qDone=0;
+ PRM=2;UCM=1.5;DMM=1.8;RGM=1.15;MAXLV=5;DAY1=false;HELP=0;STG=.85;FEW=false;WAVES.length=0;WAVES.push(...A2W.map(w=>Object.assign({},w,{l:Object.assign({},w.l)})));A2.rd=1;A2.brk=0;A2.qe=null;A2.extra=n<=3?45:0;for(const w of WAVES)if(w.rd>1){w.rel=w.at;w.at=1e9}LIMIT=A2RL[1]+A2RL[2]+A2RL[3]+A2.extra;QGAP=1e6;
+ S.bossNeed=2;S.bossKO=0;BDMG=A2B.dmg;BTOW=A2B.tow;CNTK=A2B.cnt;STUNT=A2B.stun;BPUSH=A2B.push.slice();BRAGE_N=A2B.rn;if(n<=3){const fw=WAVES[WAVES.length-1];delete fw.l.queen;fw.tip='👑 왕좀비가 와요! 👸 여왕좀비도 곧 반대쪽에서 와요!';A2.qAt=1e9}else A2.qAt=0;A2.qDone=0;
  S.money=carry;S.state='play';S.qT=1e9;S.due=false;CSTEP=0;EVQ=[];EVK={};MYEV=[];PEND={};
  document.getElementById('over').style.display='none';document.getElementById('wrap').classList.remove('cover');
  SR=rngSeed(A2.seed);simOn=false;
@@ -1866,24 +1885,37 @@ function enterAct2(){if(PH==4)return;PH=4;closeQ();closeMenu();tm.style.display=
  if(sNow()<A2.t0-2500)cutStart();else say(`🏫 ${SCHN()} 결전! 자리는 먼저 짓는 사람 것! 공사 2초`,6)}
 const TU2={hit:2.2,cnt:.42,d2:1.3,dl:.25,df:.7,ot:60,cons:80,rb:1,rbHp:60,fb:1,pen:6,gold:220};
 const _update=update;
-update=function(dt){if(PH==4&&!APPLY)return;_update(dt)};
+update=function(dt){if(PH==4&&!APPLY)return;if(PH==1&&A1END)LIMIT=S.real+Math.max(0,(A1END-sNow())/1000);_update(dt)};
+/* 1막 마감: 문제를 풀고 있어도 12분이 되면 끝 */
+setInterval(()=>{if(PH==1&&A1END&&S.state=='play'&&sNow()>=A1END+1500){closeQ();closeMenu();S.state='end';result()}},500);
 const _spawn=spawn;
 spawn=function(k,back){if(PH==4&&!APPLY)return;_spawn(k,back);if(PH==1&&k=='mid'){const z=S.z[S.z.length-1];z.hp*=.6;z.max=z.hp}if(PH!=4)return;const z=S.z[S.z.length-1];z.v/=(z.T.air?AIRK:PATHK);
- const kingW=myR%2==1;if(z.T.air)z.path=Math.random()<.5?SCX.air.W:SCX.air.E;else if(k=='boss')z.path=kingW?SCX.roads.W:SCX.roads.E;else if(k=='mid'||k=='queen')z.path=kingW?SCX.roads.E:SCX.roads.W;else z.path=Math.random()<.5?SCX.roads.W:SCX.roads.E;
+ const kingW=myR%2==1;if(z.T.air)z.path=Math.random()<.5?SCX.air.W:SCX.air.E;else if(k=='boss')z.path=kingW?SCX.roads.W:SCX.roads.E;else if(k=='queen')z.path=kingW?SCX.roads.E:SCX.roads.W;else if(k=='mid'){A2.midN=(A2.midN||0)+1;z.path=(A2.midN%2==1)==kingW?SCX.roads.E:SCX.roads.W}else z.path=Math.random()<.5?SCX.roads.W:SCX.roads.E;
  z.L=len(z.path);z.x=z.path[0][0];z.y=z.path[0][1];
  const hx=HPX[A2.n-1];if(k=='boss'){z.hp=z.max=ZT.boss.hp*.85*.62*A2.n*hx*A2KB;z.callT=1e9}else if(k=='mid'){z.hp=z.max=ZT.mid.hp*.85*.35*A2.n*hx*A2KB;z.callT=1e9}else if(k=='queen'){z.hp=z.max=ZT.queen.hp*.85*A2QH*A2.n*hx*A2KB;z.callT=1e9}else{z.hp*=NSC[A2.n-1]*1.25*hx*A2KN;z.max=z.hp}};
-var A2KB=1.82,A2KN=1.25,A2QH=.36;
+var A2KB=4.3,A2KN=2.1,A2QH=.36;
 /* 협동 2막 보스 공격: 대장이 둘이라 각자판보다 약하게 (데미지, 밀어낼 때 지나는 타워 수, 밀어내는 거리, 화 최대) */
-var A2B={dmg:14,tow:4,push:[220,480],rn:2,cnt:1.25,stun:2};
+var A2B={dmg:18,tow:4,push:[220,480],rn:2,cnt:1.25,stun:2};
 const _startWave=startWave;
 startWave=function(){if(PH==4){const w=WAVES[S.wave+1];if(w&&!w._n){w._n=1;for(const k in w.l)if(!ZT[k].boss)w.l[k]=Math.max(1,Math.round(w.l[k]*NSC[A2.n-1]*1.6))}}_startWave()};
 function simStep(){APPLY=true;const mr=Math.random,tu=TU,hk=PC.hk,ok=S.ok,no=S.no,rage=S.rage,money=S.money,score=S.score;
  Math.random=SR;TU=TU2;PC.hk=1;S.ok=0;S.no=0;S.rage=1;
- try{while(EVQ.length&&EVQ[0].s<=CSTEP)applyEv(EVQ.shift());_update(DT);queenTick(DT);CSTEP++}
+ try{while(EVQ.length&&EVQ[0].s<=CSTEP)applyEv(EVQ.shift());if(A2.brk>0){if(--A2.brk==0)a2Round()}else{_update(DT);queenTick(DT);a2RoundCheck()}CSTEP++}
  finally{const dm=S.money-money;Math.random=mr;TU=tu;PC.hk=hk;S.ok=ok;S.no=no;S.rage=rage;S.money=money+dm;APPLY=false}
  S.due=false;S.qT=1e9}
+/* 라운드 끝 → 정비 시간, 정비 끝 → 다음 라운드 (모든 노트북이 같은 걸음에서 똑같이 계산) */
+function a2RoundCheck(){if(!A2||A2.rd>=3||S.state!='play')return;let li=-1;WAVES.forEach((w,i)=>{if(w.rd==A2.rd)li=i});
+ if(S.wave<li||S.queue.length)return;if(A2.qe==null)A2.qe=S.real;
+ if(!S.z.some(z=>z.hp>0&&!z.gone)||S.real>=A2.qe+60){A2.brk=Math.round(A2BRK/DT);A2.rd++;A2.qe=null;S.fx=S.fx.filter(f=>f.k=='num');say('🛠 정비 시간! 타워를 짓고 강화해요',5)}}
+function a2Round(){const r=A2.rd;for(const w of WAVES)if(w.rd==r)w.at=Math.round(S.real+w.rel);
+ let rest=A2.extra;for(let k=r;k<=3;k++)rest+=A2RL[k];LIMIT=S.real+rest;
+ if(r==3&&A2.qAt){const fw=WAVES[WAVES.length-1];A2.qAt=fw.at+45}
+ say(r==3?'⚔ 3라운드! 왕좀비가 오기 전에 준비해요!':`⚔ ${r}라운드 시작!`,5)}
+const brkb=document.createElement('div');brkb.style.cssText='position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:5;display:none;background:rgba(20,30,60,.88);color:#fff;border:3px solid #ffd23d;border-radius:18px;padding:14px 26px;font:700 30px var(--sans);text-align:center;pointer-events:none';
+document.getElementById('wrap').appendChild(brkb);
+setInterval(()=>{const on=PH==4&&A2&&A2.brk>0&&S.state=='play';brkb.style.display=on?'block':'none';if(on)brkb.innerHTML=`🛠 정비 시간 ${Math.ceil(A2.brk*DT)}초<div style="font-size:18px;margin-top:6px">좀비가 멈췄어요! 친구와 의논해서 타워를 짓고 강화해요 · 다음은 ${A2.rd}라운드</div>`},200);
 /* 여왕좀비: 조금 빠르고, 10초마다 지팡이를 들어 ① 주변 좀비 빠르게 ② 부하 부르기 ③ 박쥐 부르기를 돌아가며 해요 */
-function queenTick(dt){if(!A2||S.state!='play')return;const T=CSTEP*DT;
+function queenTick(dt){if(!A2||S.state!='play')return;const T=S.real;
  if(A2.qAt&&!A2.qDone&&(T>=A2.qAt||(S.bossKO||0)>=1)){A2.qDone=1;spawn('queen');say('👸 여왕좀비가 나타났어요! 반대쪽 큰길을 막아요!',5)}
  for(const q of S.z.slice()){if(q.k!='queen'||q.hp<=0||q.gone)continue;if(q.castT>0)q.castT-=dt;
   if(S.freeze>0||q.d<0)continue;q.spellT=(q.spellT==null?7:q.spellT)-dt;if(q.spellT>0)continue;

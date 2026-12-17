@@ -697,7 +697,7 @@ function say(s,d){S.msg=s;S.msgT=d||3.5}
 function startWave(){
  if(S.wave>=0){S.score+=Math.round(S.hp);const heal=Object.values(S.towers).reduce((a,w)=>a+(w.k=='fix'?(w.s||0)*8:0),0);if(heal&&S.hp>0)S.hp=Math.min(100,S.hp+heal)}
  let bonus='';if(S.wave>=0&&!DAY1&&!S.dmgW){S.money+=20;bonus='🛡 완벽 방어! +20원 · ';S.fx.push({k:'perfect',x:POST[0],y:POST[1]-120,t:1.6,dur:1.6})}S.dmgW=false;
- S.wave++;const w=WAVES[S.wave],f=(FEW?.6:1)*MOB()*(HELP>=2?.9:1)*(S.hp<TU.rbHp?TU.rb:1)*(DAY1?1:TU.cnt),q=[],bosses=[];for(const k in w.l){if(ZT[k].boss)bosses.push(k);else for(let i=0;i<Math.ceil(w.l[k]*f*CNTK);i++)q.push(k)}shuf(q);
+ S.wave++;const w=WAVES[S.wave],f=(FEW?.6:1)*MOB()*(HELP>=2?.9:1)*(S.hp<TU.rbHp?TU.rb:1)*(DAY1?1:TU.cnt),q=[],bosses=[];for(const k in w.l){if(ZT[k].boss){for(let i=0;i<(w.l[k]||1);i++)bosses.push(k)}else for(let i=0;i<Math.ceil(w.l[k]*f*CNTK);i++)q.push(k)}shuf(q);
  const bats=q.filter(k=>k=='bat');for(let i=q.length-1;i>=0;i--)if(q[i]=='bat')q.splice(i,1);
  const packs=[],rush=Math.round(w.rush*f),n=Math.ceil(w.pack*f),big=rush?q.splice(0,rush):null;while(q.length)packs.push({l:q.splice(0,n)});if(big)packs.splice(Math.ceil(packs.length*.55),0,{l:big,rush:true});
  {const fl=[];let rest=bats.length;while(rest>0){const m=rest<=10?rest:Math.min(rest-4,6+Math.floor(Math.random()*5));fl.push(bats.splice(0,m));rest=bats.length}
@@ -1602,16 +1602,21 @@ var SV=loadSV();
 function saveSV(){try{localStorage.setItem(SVK,JSON.stringify(SV))}catch(e){}}
 function todayIdx(){const t=new Date();t.setHours(0,0,0,0);if(t<DATES[0])return -1;let r=DATES.length;for(let i=0;i<DATES.length;i++)if(DATES[i]>t){r=i;break}return r-1}
 const E_=i=>SV.st[i]||{};
-const done_=i=>E_(i).w||E_(i).mk&&!KEYD.includes(i);
+/* 수요일은 다 같이 하는 협동판 날 (각자 판 없음). 협동이 안 될 때 선생님이 그날만 각자 판으로 바꿀 수 있음 */
+const COOPD=DATES.map((d,i)=>d.getDay()==3?i:-1).filter(i=>i>=0),isCoop=i=>COOPD.includes(i)&&!(SV.coopSolo||{})[i];
+/* 각자 판 날만 세어 세기를 올림: 둘째 각자 판 1.44 → 마지막 각자 판 약 1.66 */
+const SOLON=DATES.length-COOPD.length,soloIdx=i=>{let n=0;for(let j=0;j<i;j++)if(!COOPD.includes(j))n++;return n};
+const stgOf=i=>{const s=soloIdx(i);return i==0?1:1.44+(s-1)*(.224/Math.max(1,SOLON-2))};
+const done_=i=>isCoop(i)||E_(i).w||E_(i).mk&&!KEYD.includes(i);
 function triedToday(i){return E_(i).last==ymd()&&!E_(i).w&&!OPEN()}
 /* 오늘 해야 할 날: 다시 도전 > 꼭 해야 하는 빠진 날 > 오늘 > 가장 앞의 못 한 날 */
 function primary(){const ti=todayIdx(),lim=ti<0?(OPEN()?DATES.length-1:-1):ti;
  for(let i=0;i<=lim;i++)if(!E_(i).w&&(E_(i).f||0)>0)return i;
  for(let i=0;i<=lim;i++)if(!done_(i)&&KEYD.includes(i)&&i<ti)return i;
- if(ti>=0&&!E_(ti).w)return ti;
+ if(ti>=0&&!E_(ti).w&&!isCoop(ti))return ti;
  for(let i=0;i<=lim;i++)if(!done_(i))return i;
  return -1}
-function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=i==0?1:1.44+(i-1)*.016;FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;{const h=BHELP[Math.min(2,HELP||0)];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}if(HELP==0&&i>0&&!mk&&SV.hard){STG*=1+.06*SV.hard;BDMG+=2*SV.hard}setMode(i==0&&!mk,mk);RVW=[];reset();rvGive();begin()}
+function playStage(i,mk){CUR=i;MK=!!mk;HELP=(i==0||mk)?0:SV.help;STG=stgOf(i);FEW=FEW||false;const f=document.getElementById('few');FEW=!!(f&&f.checked)||mk;{const h=BHELP[Math.min(2,HELP||0)];BDMG=h[0];BRAGE_N=h[1];BTOW=3;BPUSH=[180,400]}if(HELP==0&&i>0&&!mk&&SV.hard){STG*=1+.06*SV.hard;BDMG+=2*SV.hard}setMode(i==0&&!mk,mk);RVW=[];reset();rvGive();begin()}
 var LS={t:0};function OPEN(){return DEV||!RELEASE}
 function calc(){const nq=S.nq||0,wq=S.wq||0;let a=wq?Math.max(0,((S.wok||0)/wq-.25)/.75):0;a*=Math.min(1,nq/10);
  const sp=nq?Math.min(1,(S.fastN||0)/nq/.6):0;
@@ -1629,7 +1634,7 @@ function adapt(won){SV.hard=SV.hard||0;SV.easyN=SV.easyN||0;SV.tough=SV.tough||0
  if(br==0&&S.hp>=70){SV.tough=0;if(SV.help>0){SV.help--;SV.easyN=0}else if(++SV.easyN>=2){SV.hard=Math.min(2,SV.hard+1);SV.easyN=0}}
  else if(br>=3){SV.easyN=0;if(++SV.tough>=2){SV.tough=0;if(SV.hard>0)SV.hard--;else if(SV.help<2)SV.help++}}
  else{SV.easyN=0;if(br<=1&&SV.help>0)SV.help--}}
-function record(){const R=S.res,i=CUR;const e=SV.st[i]||(SV.st[i]={f:0,t:0,best:0});e.t++;e.last=ymd();e.left=Math.round(S.hp);LS=calc();let m='';const nx=DATES[i+1]?dateLabel(i+1):null;
+function record(){const R=S.res,i=CUR;const e=SV.st[i]||(SV.st[i]={f:0,t:0,best:0});e.t++;e.last=ymd();e.left=Math.round(S.hp);LS=calc();let m='';const nx=DATES[i+1]?dateLabel(i+1)+(isCoop(i+1)?' 🤝 협동판':''):null;
  if(MK){if(R.won){e.mk=1;m='<p class="note">빠진 날을 채웠어요!</p>'}else m='<p class="note">아쉬워요. 다시 해도 좋아요.</p>'}
  else if(i==0){e.w=1;e.best=Math.max(e.best,S.score);m=''}
  else if(R.won){e.w=1;e.best=Math.max(e.best,S.score);adapt(true);m=`<p class="note">클리어! ${nx?'다음은 '+nx+'.':'모든 날을 지켰어요!'}</p>`}
@@ -1641,22 +1646,25 @@ function pts(){return avgScore()}
 function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');
  const ti=todayIdx(),pi=primary(),busy=pi>=0&&triedToday(pi)&&!SV.free&&!OPEN();
  let h=`<h1>${PC.n} 초소</h1><canvas id="hero" width="640" height="200"></canvas>`;
- if(pi<0)h+=`<p class="note">${ti<0?'1월 4일부터 열려요!':'오늘은 할 수 있는 날이 없어요. 다음 날짜에 만나요!'}</p>`;
+ if(ti>=0&&isCoop(ti)&&!OPEN())h+=`<p class="note" style="font-size:24px;color:#ffc94a">🤝 오늘은 다 같이 협동하는 날!</p><p class="note">선생님과 함께 협동판으로 들어가요. 오늘은 각자 판이 없어요.</p>`;
+ else if(pi<0)h+=`<p class="note">${ti<0?'1월 4일부터 열려요!':'오늘은 할 수 있는 날이 없어요. 다음 날짜에 만나요!'}</p>`;
  else h+=`<button class="go" id="start"${busy?' disabled':''}>${busy?'오늘은 끝! 내일 또 만나요':(E_(pi).f?'다시 도전! ':'출동! ')+dateLabel(pi)}</button>`;
- h+=`<div class="days">`+DATES.map((d,i)=>{const e=E_(i),st=e.w?'✔':e.mk?'△':(e.f?'↻':(ti>=0&&i<ti&&!e.t)?'빠짐':'');const lock=!OPEN()&&(ti<0||i>ti)&&!SV.free;return `<button class="day${i==pi?' now':''}${e.w?' ok':''}${lock?' lock':''}" data-i="${i}"${lock?' disabled':''}>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}<small>${st}</small></button>`}).join('')+`</div><p class="note">✔ 클리어 · ↻ 다시 도전 · △ 만회 · ★ 중요한 날 · 내 평균 ${pts()}점</p>`;
+ h+=`<div class="days">`+DATES.map((d,i)=>{const e=E_(i),cp=isCoop(i),st=cp?'협동':e.w?'✔':e.mk?'△':(e.f?'↻':(ti>=0&&i<ti&&!e.t)?'빠짐':'');const lock=!OPEN()&&(ti<0||i>ti)&&!SV.free;return `<button class="day${i==pi?' now':''}${e.w?' ok':''}${lock?' lock':''}" data-i="${i}"${lock?' disabled':''}>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}${cp?'🤝':''}<small>${st}</small></button>`}).join('')+`</div><p class="note">✔ 클리어 · ↻ 다시 도전 · △ 만회 · ★ 중요한 날 · 🤝 협동 날 · 내 평균 ${pts()}점</p>`;
  h+=(DEV?`<p class="note">🛠 개발자 모드 (F9로 끄기)</p>`:'')+`<label class="opt"><input type="checkbox" id="few"> 노트북이 느리면 좀비 수 줄이기</label><button class="sub" id="tch">선생님</button>`;
  show(h);
  const s=document.getElementById('start');if(s&&!busy)s.onclick=()=>playStage(pi,false);
  document.querySelectorAll('.day').forEach(b=>b.onclick=()=>pickDay(+b.dataset.i));
  document.getElementById('tch').onclick=teacher}
-function pickDay(i){const e=E_(i),ti=todayIdx(),missed=ti>=0&&i<ti&&!e.t&&!e.w;
+function pickDay(i){if(isCoop(i)&&!OPEN()){show(`<h2>${dateLabel(i)} 🤝</h2><p class="note">이날은 다 같이 하는 협동판 날이에요. 각자 판은 없어요.</p><button class="sub" id="p0">뒤로</button>`);document.getElementById('p0').onclick=showTitle;return}
+ const e=E_(i),ti=todayIdx(),missed=ti>=0&&i<ti&&!e.t&&!e.w;
  const w=document.createElement('div');let h=`<h2>${dateLabel(i)}</h2>`;
  if(e.w)h+=`<p class="note">이미 클리어! 최고 ${e.best||0}점</p><button class="go" id="p1">다시 해 보기</button>`;
  else if(triedToday(i)&&!SV.free&&!OPEN())h+=`<p class="note">오늘은 이미 도전했어요. 내일 다시!</p>`;
  else{h+=`<button class="go" id="p1">${e.f?'다시 도전':'출동!'}</button>`;if(missed&&!KEYD.includes(i)&&i>0)h+=`<button class="sub" id="p2">빠진 날 만회 (약 10분)</button>`}
  h+=`<button class="sub" id="p0">뒤로</button>`;
  show(h);const g=id=>document.getElementById(id);if(g('p1'))g('p1').onclick=()=>playStage(i,false);if(g('p2'))g('p2').onclick=()=>playStage(i,true);g('p0').onclick=showTitle}
-function teacher(){show(`<h2>선생님</h2><p class="note">도우미 단계 ${SV.help} · 도전 단계 ${SV.hard||0} · 하루 여러 번 ${SV.free?'허용':'불가'}</p><button class="sub" id="t4">점수 기록 보기</button><button class="sub" id="t1">도우미 단계 바꾸기 (0→1→2)</button><button class="sub" id="t2">하루 여러 번 허용 켜기/끄기</button><button class="sub" id="t3">모든 기록 지우기</button><button class="sub" id="t0">뒤로</button>`);
+function teacher(){show(`<h2>선생님</h2><p class="note">도우미 단계 ${SV.help} · 도전 단계 ${SV.hard||0} · 하루 여러 번 ${SV.free?'허용':'불가'}</p><button class="sub" id="t4">점수 기록 보기</button><button class="sub" id="t1">도우미 단계 바꾸기 (0→1→2)</button><button class="sub" id="t2">하루 여러 번 허용 켜기/끄기</button><button class="sub" id="t3">모든 기록 지우기</button>${(()=>{const ti=todayIdx();return ti>=0&&COOPD.includes(ti)?`<button class="sub" id="t6">${isCoop(ti)?'오늘은 각자 판으로 (협동이 안 될 때)':'오늘을 다시 협동 날로'}</button>`:''})()}<button class="sub" id="t0">뒤로</button>`);
+ const t6=document.getElementById('t6');if(t6)t6.onclick=()=>{const ti=todayIdx();SV.coopSolo=SV.coopSolo||{};if(SV.coopSolo[ti])delete SV.coopSolo[ti];else SV.coopSolo[ti]=1;saveSV();teacher()};
  const g=id=>document.getElementById(id);g('t4').onclick=records;g('t1').onclick=()=>{SV.help=(SV.help+1)%3;saveSV();teacher()};g('t2').onclick=()=>{SV.free=!SV.free;saveSV();teacher()};g('t3').onclick=()=>{if(confirm('모든 기록을 지울까요?')){SV={st:{},help:0,free:false};saveSV()}teacher()};g('t0').onclick=showTitle}
 function records(){let t='날짜\t점수\t실력\t속도\t수비\t시도\n';DATES.forEach((d,i)=>{const e=E_(i);if(e.sc!=null)t+=`${d.getMonth()+1}/${d.getDate()}\t${e.sc}\t${(e.parts||[]).join('\t')}\t${e.t}\n`});t+=`평균\t${avgScore()}`;
  show(`<h2>점수 기록</h2><textarea id="rc" rows="12" style="width:100%;font:16px monospace" readonly>${t}</textarea><button class="sub" id="r0">뒤로</button>`);document.getElementById('r0').onclick=teacher}
