@@ -737,7 +737,7 @@ function reward(k,fast){
 }
 const limitOf=(Q,level)=>(Q.img?6:0)+(DAY1?40:Q.sub=='수학'?[25,35,40][level]:(QB.grade<=2?20:15));
 function answer(k,Q,idx,sec,limit,pad){if(k=='weak')S.cd.weak=ACT.weak.cd;
- const good=idx==Q.a;{const w=[1,1.25,1.5][S.level]||1;S.nq=(S.nq||0)+1;S.wq=(S.wq||0)+w;if(good){S.wok=(S.wok||0)+w;if(!pad&&sec<=limit*.4)S.fastN=(S.fastN||0)+1}}S.score+=good?20:0;S.hist.push(good?1:0);if(S.hist.length>6)S.hist.shift();S.due=false;S.qT=k=='money'?QGAP:Math.max(S.qT,8);if(k!='money'&&k!='weak'&&k!='tq'&&!DAY1)S.skLock=S.final?30:45;
+ const good=idx==Q.a;{const w=[1,1.25,1.5][S.level]||1;S.nq=(S.nq||0)+1;S.wq=(S.wq||0)+w;if(good){S.wok=(S.wok||0)+w;if(!pad&&sec<=limit*.4)S.fastN=(S.fastN||0)+1}}S.score+=good?20:0;S.hist.push(good?1:0);if(S.hist.length>6)S.hist.shift();S.due=false;S.qT=k=='money'?QGAP:Math.max(S.qT,8);if(k!='money'&&k!='weak'&&k!='tq'&&k!='tc'&&!DAY1)S.skLock=S.final?30:45;
  let wait;
  if(good){const angry=S.rage>1;S.cheer=1.4;S.ok++;S.streak++;S.wstreak=0;S.guess=0;S.rage=1;reward(k,!pad&&sec<=limit*.4);if(angry)say('정답! 좀비가 진정했어요.');wait=1}
  else{S.no++;S.streak=0;if(k=='money'&&TU.cons)S.money+=TU.cons;S.wstreak++;S.guess=sec<2.5?S.guess+1:0;S.rage=RAGE[Math.min(S.wstreak,3)];if(S.wrongList.length<30)S.wrongList.push([Q.sub,Q.q,Q.o[Q.a]]);if(typeof RVW!='undefined'&&RVW.length<40)RVW.push({s:Q.sub,q:Q.q,o:Q.o.slice(),a:Q.a,e:Q.e||'',img:Q.img||''});

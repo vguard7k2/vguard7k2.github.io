@@ -804,7 +804,7 @@ function reward(k,fast){
 }
 const limitOf=(Q,level)=>(Q.img?6:0)+(DAY1?40:Q.sub=='수학'?[25,35,40][level]:(QB.grade<=2?20:15));
 function answer(k,Q,idx,sec,limit,pad){if(k=='weak')S.cd.weak=ACT.weak.cd;
- const good=idx==Q.a;{const w=[1,1.25,1.5][S.level]||1;S.nq=(S.nq||0)+1;S.wq=(S.wq||0)+w;if(good){S.wok=(S.wok||0)+w;if(!pad&&sec<=limit*.4)S.fastN=(S.fastN||0)+1}}S.score+=good?20:0;S.hist.push(good?1:0);if(S.hist.length>6)S.hist.shift();S.due=false;S.qT=k=='money'?QGAP:Math.max(S.qT,8);if(k!='money'&&k!='weak'&&k!='tq'&&!DAY1)S.skLock=S.final?30:45;
+ const good=idx==Q.a;{const w=[1,1.25,1.5][S.level]||1;S.nq=(S.nq||0)+1;S.wq=(S.wq||0)+w;if(good){S.wok=(S.wok||0)+w;if(!pad&&sec<=limit*.4)S.fastN=(S.fastN||0)+1}}S.score+=good?20:0;S.hist.push(good?1:0);if(S.hist.length>6)S.hist.shift();S.due=false;S.qT=k=='money'?QGAP:Math.max(S.qT,8);if(k!='money'&&k!='weak'&&k!='tq'&&k!='tc'&&!DAY1)S.skLock=S.final?30:45;
  let wait;
  if(good){const angry=S.rage>1;S.cheer=1.4;S.ok++;S.streak++;S.wstreak=0;S.guess=0;S.rage=1;reward(k,!pad&&sec<=limit*.4);if(angry)say('정답! 좀비가 진정했어요.');wait=1}
  else{S.no++;S.streak=0;if(k=='money'&&TU.cons)S.money+=TU.cons;S.wstreak++;S.guess=sec<2.5?S.guess+1:0;S.rage=RAGE[Math.min(S.wstreak,3)];if(S.wrongList.length<30)S.wrongList.push([Q.sub,Q.q,Q.o[Q.a]]);if(typeof RVW!='undefined'&&RVW.length<40)RVW.push({s:Q.sub,q:Q.q,o:Q.o.slice(),a:Q.a,e:Q.e||'',img:Q.img||''});
@@ -1783,7 +1783,7 @@ function drawLobby(){const L=document.getElementById('lob');if(!L)return;
 function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');PH=0;tm.style.display='none';
  if(!CO){show(`<h1>🤝 협동판</h1><p class="note">협동판은 웹판에서 학교 코드로 들어와야 할 수 있어요.</p>`);return}
  show(`<h1>🤝 협동판</h1><p class="note" style="font-size:22px;color:#ffc94a">${PC.n} 초소</p>
- <p class="note">1막 (12분): 내 초소에서 7단계, 마지막 대왕 냄비머리까지! 먼저 끝나면 친구를 응원해요.<br>2막 (약 18분): 모두 <b style="color:#ffc94a">${SCHN()}</b>${ROx(SCHN()).slice(SCHN().length)} 모여 3라운드! 라운드 사이엔 30초 정비 시간, 마지막엔 왕좀비와 여왕좀비!</p>
+ <p class="note">1막 (12분): 내 초소에서 7단계, 마지막 대왕 냄비머리까지! 먼저 끝나면 친구를 응원해요.<br>2막 (약 18분): 모두 <b style="color:#ffc94a">${SCHN()}</b>${ROx(SCHN()).slice(SCHN().length)} 모여 3라운드! 라운드 사이엔 30초 정비 시간, 마지막엔 왕좀비와 여왕좀비!<br>🤝 좀비가 몰리거나 보스가 다가오면 <b style="color:#ffc94a">팀 필살기 찬스</b> — 모두 멈추고 각자 한 문제! 다 맞히면 완벽 필살기!</p>
  <div class="lob" id="lob"></div><button class="go rdy" id="crdy">준비!</button><button class="sub" id="crej" style="display:none">🏫 학교 결전으로 돌아가기</button><p class="note" id="cnote"></p>`);
  document.getElementById('crdy').onclick=()=>{ready=!ready;drawLobby();coSet({[CO.me]:JSON.stringify(myState())})};
  document.getElementById('crej').onclick=()=>{myR=CTL.r;a1Res={ok:false,t:0,at:1};enterAct2()};
@@ -1873,7 +1873,7 @@ function enterAct2(){if(PH==4)return;PH=4;closeQ();closeMenu();tm.style.display=
  const carry=Math.round(Math.max(260,(S.money||0)*.8+tokens*40))+[200,150,100,50,0][n-1]+(a1Res&&a1Res.ok?100:0);
  const keep={ok:S.ok,no:S.no,nq:S.nq,wq:S.wq,wok:S.wok,fastN:S.fastN,kills0:(S.kills||0)};
  reset();Object.assign(S,keep);
- PRM=2;UCM=1.5;DMM=1.8;RGM=1.15;MAXLV=5;DAY1=false;HELP=0;STG=.85;FEW=false;WAVES.length=0;WAVES.push(...A2W.map(w=>Object.assign({},w,{l:Object.assign({},w.l)})));A2.rd=1;A2.brk=0;A2.qe=null;A2.extra=n<=3?45:0;for(const w of WAVES)if(w.rd>1){w.rel=w.at;w.at=1e9}LIMIT=A2RL[1]+A2RL[2]+A2RL[3]+A2.extra;QGAP=1e6;
+ PRM=2;UCM=1.5;DMM=1.8;RGM=1.15;MAXLV=5;DAY1=false;HELP=0;STG=.85;FEW=false;WAVES.length=0;WAVES.push(...A2W.map(w=>Object.assign({},w,{l:Object.assign({},w.l)})));A2.rd=1;A2.brk=0;A2.qe=null;A2.tc=null;A2.tcN=0;A2.tcLast=-1e9;A2.tcThr=TCTHR[n-1];A2.extra=n<=3?45:0;for(const w of WAVES)if(w.rd>1){w.rel=w.at;w.at=1e9}LIMIT=A2RL[1]+A2RL[2]+A2RL[3]+A2.extra;QGAP=1e6;
  S.bossNeed=2;S.bossKO=0;BDMG=A2B.dmg;BTOW=A2B.tow;CNTK=A2B.cnt;STUNT=A2B.stun;BPUSH=A2B.push.slice();BRAGE_N=A2B.rn;if(n<=3){const fw=WAVES[WAVES.length-1];delete fw.l.queen;fw.tip='👑 왕좀비가 와요! 👸 여왕좀비도 곧 반대쪽에서 와요!';A2.qAt=1e9}else A2.qAt=0;A2.qDone=0;
  S.money=carry;S.state='play';S.qT=1e9;S.due=false;CSTEP=0;EVQ=[];EVK={};MYEV=[];PEND={};
  document.getElementById('over').style.display='none';document.getElementById('wrap').classList.remove('cover');
@@ -1883,7 +1883,7 @@ function enterAct2(){if(PH==4)return;PH=4;closeQ();closeMenu();tm.style.display=
    if(ev&&ev.r==myR){if(k==CO.me&&ev.l.length>MYEV.length)MYEV=ev.l.slice();takeEvents(ev.l)}}break}catch(e){await new Promise(r=>setTimeout(r,800))}}
   simOn=true;coTick()})();
  if(sNow()<A2.t0-2500)cutStart();else say(`🏫 ${SCHN()} 결전! 자리는 먼저 짓는 사람 것! 공사 2초`,6)}
-const TU2={hit:2.2,cnt:.42,d2:1.3,dl:.25,df:.7,ot:60,cons:80,rb:1,rbHp:60,fb:1,pen:6,gold:220};
+const TU2={hit:2.2,cnt:.42,d2:1.3,dl:.25,df:.7,ot:60,cons:80,rb:1,rbHp:60,fb:1,pen:6,gold:150};
 const _update=update;
 update=function(dt){if(PH==4&&!APPLY)return;if(PH==1&&A1END)LIMIT=S.real+Math.max(0,(A1END-sNow())/1000);_update(dt)};
 /* 1막 마감: 문제를 풀고 있어도 12분이 되면 끝 */
@@ -1892,17 +1892,44 @@ const _spawn=spawn;
 spawn=function(k,back){if(PH==4&&!APPLY)return;_spawn(k,back);if(PH==1&&k=='mid'){const z=S.z[S.z.length-1];z.hp*=.6;z.max=z.hp}if(PH!=4)return;const z=S.z[S.z.length-1];z.v/=(z.T.air?AIRK:PATHK);
  const kingW=myR%2==1;if(z.T.air)z.path=Math.random()<.5?SCX.air.W:SCX.air.E;else if(k=='boss')z.path=kingW?SCX.roads.W:SCX.roads.E;else if(k=='queen')z.path=kingW?SCX.roads.E:SCX.roads.W;else if(k=='mid'){A2.midN=(A2.midN||0)+1;z.path=(A2.midN%2==1)==kingW?SCX.roads.E:SCX.roads.W}else z.path=Math.random()<.5?SCX.roads.W:SCX.roads.E;
  z.L=len(z.path);z.x=z.path[0][0];z.y=z.path[0][1];
- const hx=HPX[A2.n-1];if(k=='boss'){z.hp=z.max=ZT.boss.hp*.85*.62*A2.n*hx*A2KB;z.callT=1e9}else if(k=='mid'){z.hp=z.max=ZT.mid.hp*.85*.35*A2.n*hx*A2KB;z.callT=1e9}else if(k=='queen'){z.hp=z.max=ZT.queen.hp*.85*A2QH*A2.n*hx*A2KB;z.callT=1e9}else{z.hp*=NSC[A2.n-1]*1.25*hx*A2KN;z.max=z.hp}};
-var A2KB=4.3,A2KN=2.1,A2QH=.36;
+ const hx=HPX[A2.n-1];if(k=='boss'){z.hp=z.max=ZT.boss.hp*.85*.62*A2.n*hx*A2KB;z.callT=1e9}else if(k=='mid'){z.hp=z.max=ZT.mid.hp*.85*.27*A2.n*hx*A2KB;z.callT=1e9}else if(k=='queen'){z.hp=z.max=ZT.queen.hp*.85*A2QH*A2.n*hx*A2KB;z.callT=1e9}else{z.hp*=NSC[A2.n-1]*1.25*hx*A2KN;z.max=z.hp}};
+var A2KB=4.1,A2KN=1.95,A2QH=.36;
 /* 협동 2막 보스 공격: 대장이 둘이라 각자판보다 약하게 (데미지, 밀어낼 때 지나는 타워 수, 밀어내는 거리, 화 최대) */
 var A2B={dmg:18,tow:4,push:[220,480],rn:2,cnt:1.25,stun:2};
 const _startWave=startWave;
 startWave=function(){if(PH==4){const w=WAVES[S.wave+1];if(w&&!w._n){w._n=1;for(const k in w.l)if(!ZT[k].boss)w.l[k]=Math.max(1,Math.round(w.l[k]*NSC[A2.n-1]*1.6))}}_startWave()};
 function simStep(){APPLY=true;const mr=Math.random,tu=TU,hk=PC.hk,ok=S.ok,no=S.no,rage=S.rage,money=S.money,score=S.score;
  Math.random=SR;TU=TU2;PC.hk=1;S.ok=0;S.no=0;S.rage=1;
- try{while(EVQ.length&&EVQ[0].s<=CSTEP)applyEv(EVQ.shift());if(A2.brk>0){if(--A2.brk==0)a2Round()}else{_update(DT);queenTick(DT);a2RoundCheck()}CSTEP++}
+ try{while(EVQ.length&&EVQ[0].s<=CSTEP)applyEv(EVQ.shift());if(A2.tc){if(CSTEP>=A2.tc.end||Object.keys(A2.tc.ans).length>=A2.tc.ids.length)tcFire()}else if(A2.brk>0){if(--A2.brk==0)a2Round()}else{_update(DT);queenTick(DT);a2RoundCheck();tcCheck()}CSTEP++}
  finally{const dm=S.money-money;Math.random=mr;TU=tu;PC.hk=hk;S.ok=ok;S.no=no;S.rage=rage;S.money=money+dm;APPLY=false}
  S.due=false;S.qT=1e9}
+/* 🤝 팀 필살기 찬스: 좀비가 많이 몰리거나 보스가 길 절반을 넘으면 → 모두 멈추고 각자 한 문제 (최대 20초)
+   맞힌 사람 수만큼 위력, 모두 맞히면 완벽 필살기. 한 번 뜨면 전투 시간 2분은 쉼 */
+const TCTHR=[9,11,13,15,17],TCGAP=120,TCSEC=20;
+function tcCheck(){if(S.state!='play'||S.real<40||S.real-A2.tcLast<TCGAP)return;const zs=S.z.filter(z=>z.hp>0&&!z.gone);
+ const many=zs.filter(z=>!z.T.boss).length>=A2.tcThr,bz=zs.find(z=>z.T.boss&&!z.tcDone&&z.L&&z.d>=z.L*.5);
+ if(!many&&!bz)return;if(bz)bz.tcDone=1;A2.tcN++;A2.tcLast=S.real;
+ A2.tc={n:A2.tcN,end:CSTEP+Math.round(TCSEC/DT),ans:{},ids:((CT2&&CT2.ids)||[CO.me]).slice(0,A2.n)};
+ say(bz?`🤝 ${bz.T.n}가 다가와요! 팀 필살기 찬스!`:'🤝 좀비가 몰려와요! 팀 필살기 찬스!',4)}
+function tcFire(){const t=A2.tc;A2.tc=null;const n=t.ids.length||1,c=t.ids.filter(k=>t.ans[k]).length,perf=c>=n;
+ if(!c){say('😢 이번엔 아무도 못 맞혔어요… 다음 찬스에!',4);return}
+ const k=c/n*(perf?1.3:1);S.freeze=Math.max(S.freeze,perf?3:1.5);calmBoss();
+ for(const z of S.z){damage(z,z.T.boss?z.max*TULT_B*k:TULT_N*k,2);S.fx.push({k:'star',x:z.x,y:z.y-14,t:.9,dur:.9})}
+ if(perf)S.fx.push({k:'perfect',x:POST[0],y:POST[1]-150,t:2.2,dur:2.2});
+ say(perf?`✨ 완벽 필살기! ${n>1?n+'명 모두':''} 정답!`:`💥 ${n}명 중 ${c}명 정답! 팀 필살기 발사!`,4.5)}
+/* 내 화면: 찬스가 뜨면 하던 문제를 닫고 한 단계 쉬운 문제를 받아요 */
+let tcOpen=0;ACT.tc={n:'🤝 팀 필살기 찬스',on:()=>PH==4,cd:0};{const b=document.createElement('button');b.id='a_tc';b.className='act';b.style.display='none';bar.appendChild(b)}BTN.tc=['🤝 팀 필살기 찬스','',''];
+const tcb=document.createElement('div');tcb.style.cssText='position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:60;display:none;background:#c2410c;color:#fff;border:3px solid #ffd23d;border-radius:16px;padding:8px 22px;font:700 24px var(--sans);text-align:center;pointer-events:none;box-shadow:0 6px 18px #0006';
+document.getElementById('wrap').appendChild(tcb);
+setInterval(()=>{const t=PH==4&&A2&&A2.tc&&S.state=='play'?A2.tc:null;
+ if(t){const left=Math.max(0,Math.ceil((t.end-CSTEP)*DT)),na=Object.keys(t.ans).length;tcb.style.display='block';tcb.innerHTML=`🤝 팀 필살기 찬스! ${left}초<div style="font-size:16px;font-weight:400">모두 멈췄어요 · ${na}/${t.ids.length}명 답했어요</div>`;
+  if(tcOpen!=t.n&&t.ids.includes(CO.me)&&!(CO.me in t.ans)&&left>6){tcOpen=t.n;
+   if(S.q){if(S.q.k=='money'&&!S.q.done){const w=Math.max(0,S.wave);MQ[w]=Math.max(0,(MQ[w]||0)-1)}closeQ()}closeMenu();
+   const lv=S.level;S.level=Math.max(0,lv-1);openQ('tc');S.level=lv;
+   if(S.q&&S.q.k=='tc'){S.q.left=S.q.limit=left-3;S.q.tc=t.n;document.getElementById('padbtn').style.display='none'}}}
+ else{tcb.style.display='none';if(S.q&&S.q.k=='tc'&&!S.q.done)closeQ()}},150);
+const _answer=answer;answer=function(k,Q,i,sec,lim,pad){const r=_answer(k,Q,i,sec,lim,pad);
+ if(PH==4&&k=='tc'){r.wait=1.2;if(A2&&A2.tc&&S.q&&S.q.tc==A2.tc.n)emit({t:'tca',n:A2.tc.n,ok:r.good?1:0});say(r.good?'정답! 친구들을 기다려요':'아쉬워요! 친구들을 기다려요',2.5)}return r};
 /* 라운드 끝 → 정비 시간, 정비 끝 → 다음 라운드 (모든 노트북이 같은 걸음에서 똑같이 계산) */
 function a2RoundCheck(){if(!A2||A2.rd>=3||S.state!='play')return;let li=-1;WAVES.forEach((w,i)=>{if(w.rd==A2.rd)li=i});
  if(S.wave<li||S.queue.length)return;if(A2.qe==null)A2.qe=S.real;
@@ -1941,10 +1968,11 @@ function applyEv(e){
  else if(e.t=='revive'){if(S.hp<=0){S.hp=50;S.freeze=Math.max(S.freeze,3)}}
  else if(e.t=='freeze'){S.freeze=Math.max(S.freeze,5);calmBoss()}
  else if(e.t=='tg'){A2.tg=Math.min(A2.tgn,A2.tg+1)}
+ else if(e.t=='tca'){if(A2.tc&&A2.tc.n==e.n&&!(e.by in A2.tc.ans))A2.tc.ans[e.by]=e.ok?1:0}
  else if(e.t=='tult'){if(A2.tg>=A2.tgn){A2.tg=0;S.freeze=Math.max(S.freeze,1.5);for(const z of S.z){damage(z,z.T.boss?z.max*TULT_B:TULT_N,2);S.fx.push({k:'star',x:z.x,y:z.y-14,t:.9,dur:.9})}say(`💥 ${nm(e.by)}${e.by==CO.me?'':''} 팀 필살기 발사! 모두의 정답이 모였어요!`,3.5)}if(e.by==CO.me)TPEND=false}
  else if(e.t=='ult'){for(const z of S.z){damage(z,z.T.boss?320:90,2);S.fx.push({k:'star',x:z.x,y:z.y-14,t:.8,dur:.8})}}
  else if(e.t=='boss'){const b=S.z.find(z=>z.k=='boss'&&z.hp>0),m=S.z.find(z=>(z.k=='queen'||z.k=='mid')&&z.hp>0);if(b&&b.shield){A2.cracks++;if(A2.cracks>=A2.shN){A2.cracks=0;b.shield=false;b.shieldT=18;b.hp-=90}}else if(m&&m.shield){m.shield=false;m.shieldT=18;m.hp-=90}else if(b)b.hp-=Math.min(b.hp,b.max*.04);else if(m)m.hp-=Math.min(m.hp,m.max*.04)}
- if(e.by!=CO.me&&e.t!='b'&&e.t!='u'&&e.t!='tg'&&e.t!='tult')say(`${nm(e.by)}: ${e.t=='repair'?'🔧 학교 수리!':e.t=='freeze'?'❄️ 시간 얼리기!':e.t=='ult'?'💥 필살기!':e.t=='boss'?'🛡 방패 공격!':'💡 불 켜기!'}`,2.5)}
+ if(e.by!=CO.me&&e.t!='b'&&e.t!='u'&&e.t!='tg'&&e.t!='tult'&&e.t!='tca')say(`${nm(e.by)}: ${e.t=='repair'?'🔧 학교 수리!':e.t=='freeze'?'❄️ 시간 얼리기!':e.t=='ult'?'💥 필살기!':e.t=='boss'?'🛡 방패 공격!':'💡 불 켜기!'}`,2.5)}
 const _build=build;
 build=function(i,k){if(PH!=4)return _build(i,k);
  const c=priceOf(k);if(!SPOTS[i]||S.towers[i]||PEND[i]||S.money<c)return false;S.money-=c;PEND[i]={k,by:CO.me};
@@ -1958,15 +1986,15 @@ const _menu=menu;
 menu=function(){if(PH==4){const w=S.towers[sel];if(PEND[sel]){closeMenu();say('공사 확인 중이에요',1.5);return}if(w&&w.own&&w.own!=CO.me){const n=nm(w.own);closeMenu();say(`${n} 타워예요!`,1.8);return}}_menu()};
 const _rw=reward;
 reward=function(k,fast){if(PH!=4)return _rw(k,fast);
- if(k=='money'){const g=Math.round((TU2.gold+(fast?25:0))*(S.streak>=3?1.5:1));S.money+=g;emit({t:'tg'});say(`정답! +${g}원 · 팀 필살기 +1`,2.5)}
- else if(k=='tq'){emit({t:'tg'});say('정답! 🤝 팀 필살기 +1',2)}
+ if(k=='money'){const g=Math.round((TU2.gold+(fast?25:0))*(S.streak>=3?1.5:1));S.money+=g;say(`정답! +${g}원`,2.5)}
+ else if(k=='tc'){}
  else{S.money+=10;S.cd[k]=ACT_CD[k]||20;emit({t:k})}};
 const AWK={cannon:'큰 폭발! 냄비머리도 펑',bolt:'번개가 3마리 더!',ice:'가끔 꽁꽁 얼려요',fix:'학교를 2배로 고쳐요'};
 var PRM=1,UCM=1,DMM=1,RGM=1;
 const ACT_CD={repair:25,freeze:30,revive:0,ult:0,boss:5};
 /* 2막에서는 돈 문제를 버튼으로 풀어요 (자동으로 뜨지 않음) */
 /* 협동 2막: 돈 문제는 단계마다 3번, 필살기 문제는 횟수 없이 팀 게이지만 채워요 */
-var MQ={},TPEND=false;const MQN=3,TGPER=3,TULT_N=150,TULT_B=.08;
+var MQ={},TPEND=false;var TGPER=3;const MQN=3,TULT_N=150,TULT_B=.08;
 const mqLeft=()=>MQN-(MQ[Math.max(0,S.wave)]||0);
 ACT.tq={n:'💥 필살기 문제',on:()=>PH==4,cd:0};
 {const b=document.createElement('button');b.id='a_cash';b.className='act';b.style.display='none';b.onclick=()=>{b.blur();if(mqLeft()<=0){say('돈 문제는 다음 단계에 다시 3번 생겨요',2.5);return}if(usable('money')&&!S.q){MQ[Math.max(0,S.wave)]=(MQ[Math.max(0,S.wave)]||0)+1;openQ('money')}};bar.prepend(b)}
@@ -1978,10 +2006,10 @@ setInterval(()=>{const on=PH==4&&S.state=='play'&&!CUT,q=!!S.q;
  for(const k of['repair','revive']){const x=document.getElementById('a_'+k);if(x)x.style.display=PH==4&&!ACT[k].on()?'none':''}
  if(u&&PH==4)u.style.display='none';else if(u&&u.style.display=='none'&&PH!=4)u.style.display='';
  if(c){c.style.display=on?'':'none';const l=mqLeft();c.disabled=q||l<=0;c.innerHTML=l>0?`<b>돈 문제 ${l}/${MQN}</b><small>맞히면 +돈</small>`:'<b>돈 문제 0/3</b><small>다음 단계에 다시</small>'}
- if(tq){tq.style.display=on?'':'none';tq.disabled=q;tq.innerHTML='<b>필살기 문제</b><small>맞히면 팀 게이지 +1</small>'}
+ if(tq){tq.style.display='none';tq.disabled=q;tq.innerHTML='<b>필살기 문제</b><small>맞히면 팀 게이지 +1</small>'}
  const full=A2&&A2.tg>=A2.tgn;
- if(tu){tu.style.display=on&&full?'':'none';tu.disabled=TPEND;tu.innerHTML=`<b>💥 팀 필살기!</b><small>${TPEND?'발사 준비 중':'눌러서 발사'}</small>`;tu.classList.toggle('soon',full&&!TPEND)}
- tgb.style.display=on?'block':'none';if(on&&A2){const n=A2.tgn,g=A2.tg,w=Math.min(n,15);tgb.innerHTML=`🤝 팀 필살기 ${'●'.repeat(Math.round(g/n*w))}${'○'.repeat(w-Math.round(g/n*w))} <b style="color:#ffc94a">${g}/${n}</b>${full?' — 누구든 눌러요!':''}`}},300);
+ if(tu){tu.style.display='none';tu.disabled=TPEND;tu.innerHTML=`<b>💥 팀 필살기!</b><small>${TPEND?'발사 준비 중':'눌러서 발사'}</small>`;tu.classList.toggle('soon',full&&!TPEND)}
+ tgb.style.display='none';if(0){const n=A2.tgn,g=A2.tg,w=Math.min(n,15);tgb.innerHTML=`🤝 팀 필살기 ${'●'.repeat(Math.round(g/n*w))}${'○'.repeat(w-Math.round(g/n*w))} <b style="color:#ffc94a">${g}/${n}</b>${full?' — 누구든 눌러요!':''}`}},300);
 /* 2막 그림: 타워 밑 이름·공사 표시 */
 const _tower=tower;
 tower=function(i){const w0=S.towers[i];if(w0&&w0.lv>4){w0.lv=4;try{_tower(i)}finally{w0.lv=5}const[x,y]=SPOTS[i];x2.save();x2.globalAlpha=.55+.25*Math.sin(t*4+i);ell(x2,x,y+4,34,16,null,0);x2.lineWidth=4;x2.strokeStyle='#ffe27a';x2.stroke();x2.restore();x2.save();x2.font='22px sans-serif';x2.textAlign='center';x2.fillText('👑',x,y-96);x2.restore()}else _tower(i);if(PH!=4)return;const w=S.towers[i],p=PEND[i],[x,y]=SPOTS[i];
