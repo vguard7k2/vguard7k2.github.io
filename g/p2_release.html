@@ -50,6 +50,8 @@ button:disabled{cursor:default}
 #tip{display:none;position:absolute;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:94%;background:var(--paper);color:var(--ink);border-radius:18px;padding:12px 16px 12px 24px;font-size:23px;box-shadow:0 0 0 4px var(--lamp),0 10px 0 4px rgba(0,0,0,.35);align-items:center;gap:16px}
 #tip button{background:var(--lamp);color:#3a2200;border-radius:999px;padding:6px 18px;font-size:18px}
 #tip button.skip{background:#e9ddba;font-size:14px;padding:5px 12px}
+details.cal{margin:14px auto 0;max-width:680px}details.cal summary{cursor:pointer;font-size:19px;opacity:.85;list-style:none}details.cal summary::-webkit-details-marker{display:none}details.cal[open] summary{opacity:1;color:var(--lamp)}
+.tlink{display:block;margin:14px auto 0;background:none;color:#aab6ff;font:15px var(--sans);text-decoration:underline;text-shadow:none}.note.today{font-size:19px;color:#ffe3a1;margin-top:-4px}
 .sub{display:block;margin:18px auto 0;background:#3a4a8c;font-size:22px;padding:9px 34px;border-radius:999px;box-shadow:0 5px 0 #1b2450;text-shadow:none}
 /* 타워 고르기 */
 #menu{position:absolute;display:none;flex-direction:column;gap:8px;background:var(--night);border-radius:20px;padding:10px;z-index:3;box-shadow:0 8px 0 rgba(0,0,0,.35),0 0 0 3px #7f8fd0}
@@ -1647,18 +1649,27 @@ function record(){const R=S.res,i=CUR;const e=SV.st[i]||(SV.st[i]={f:0,t:0,best:
   m+=`<div class="parts">실력 ${LS.a} · 속도 ${LS.b} · 수비 ${LS.c}</div>`+(pr?`<p class="note">${dateLabel(pr.i)}보다 ${LS.t>=pr.sc?'+':''}${LS.t-pr.sc}점</p>`:'')+`<p class="note">평균 ${avgScore()}점</p>`}
  saveSV();return m}
 function pts(){return avgScore()}
+/* 게임 안 선생님 칸 잠금: 사이트에서 열면 학교 선생님 비밀번호(해시)가 들어옴 */
+var PINH='@@PINH@@';let TOK=false;
+function tGate(go){const on=PINH&&!/^@@/.test(PINH)&&PINH.length>20;if(!on||TOK||(typeof DEV!='undefined'&&DEV))return go();
+ show(`<h2>🔒 선생님</h2><p class="note">선생님 비밀번호를 넣어 주세요.</p><input id="tpw" type="password" autocomplete="off" style="font:22px var(--sans);padding:8px 14px;border-radius:12px;border:0;width:260px;text-align:center;margin:10px 0"><p class="note" id="tpe"></p><button class="go" id="tok">열기</button><button class="sub" id="t0">뒤로</button>`);
+ const g=id=>document.getElementById(id),f=async()=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vgpin:'+g('tpw').value.trim()));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');if(x===PINH){TOK=true;go()}else g('tpe').textContent='비밀번호가 맞지 않아요.'}catch(e){TOK=true;go()}};
+ g('tok').onclick=f;g('tpw').onkeydown=e=>{e.stopPropagation();if(e.key=='Enter')f()};g('t0').onclick=showTitle;g('tpw').focus()}
+/* 수요일에 협동판으로 바로 가기 (사이트에서 열었을 때) */
+function toCoop(){try{sessionStorage.setItem('vg_auto','coop')}catch(e){}location.reload()}
+const ONSITE=/^https?:/.test(location.protocol);
 function showTitle(){if(rvPending())return rvRun(showTitle);document.getElementById('wrap').classList.add('cover');
  const ti=todayIdx(),pi=primary(),busy=pi>=0&&triedToday(pi)&&!SV.free&&!OPEN();
- let h=`<h1>${PC.n} 초소</h1><canvas id="hero" width="640" height="200"></canvas>`;
- if(ti>=0&&isCoop(ti)&&!OPEN())h+=`<p class="note" style="font-size:24px;color:#ffc94a">🤝 오늘은 다 같이 협동하는 날!</p><p class="note">선생님과 함께 협동판으로 들어가요. 오늘은 각자 판이 없어요.</p>`;
+ let h=`<h1>${PC.n} 초소</h1>${ti>=0?`<p class="note today">${dateLabel(ti)} · ${isCoop(ti)?'🤝 협동 날':'각자 판 날'}</p>`:''}<canvas id="hero" width="640" height="200"></canvas>`;
+ if(ti>=0&&isCoop(ti)&&!OPEN())h+=`<p class="note" style="font-size:24px;color:#ffc94a">🤝 오늘은 다 같이 협동하는 날!</p><p class="note">선생님과 함께 협동판으로 들어가요. 오늘은 각자 판이 없어요.</p>${ONSITE?'<button class="go" id="tocoop" style="background:#b0407a;box-shadow:0 6px 0 #6a1f48">🤝 협동판으로 가기</button>':''}`;
  else if(pi<0)h+=`<p class="note">${ti<0?'1월 4일부터 열려요!':'오늘은 할 수 있는 날이 없어요. 다음 날짜에 만나요!'}</p>`;
  else h+=`<button class="go" id="start"${busy?' disabled':''}>${busy?'오늘은 끝! 내일 또 만나요':(E_(pi).f?'다시 도전! ':'출동! ')+dateLabel(pi)}</button>`;
- h+=`<div class="days">`+DATES.map((d,i)=>{const e=E_(i),cp=isCoop(i),st=cp?'협동':e.w?'✔':e.mk?'△':(e.f?'↻':(ti>=0&&i<ti&&!e.t)?'빠짐':'');const lock=!OPEN()&&(ti<0||i>ti)&&!SV.free;return `<button class="day${i==pi?' now':''}${e.w?' ok':''}${lock?' lock':''}" data-i="${i}"${lock?' disabled':''}>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}${cp?'🤝':''}<small>${st}</small></button>`}).join('')+`</div><p class="note">✔ 클리어 · ↻ 다시 도전 · △ 만회 · ★ 중요한 날 · 🤝 협동 날 · 내 평균 ${pts()}점</p>`;
- h+=(DEV?`<p class="note">🛠 개발자 모드 (F9로 끄기)</p>`:'')+`<label class="opt"><input type="checkbox" id="few"> 노트북이 느리면 좀비 수 줄이기</label><button class="sub" id="tch">선생님</button>`;
- show(h);
+ h+=`<details class="cal"><summary>📅 내 달력 · 평균 ${pts()}점</summary><div class="days">`+DATES.map((d,i)=>{const e=E_(i),cp=isCoop(i),st=cp?'협동':e.w?'✔':e.mk?'△':(e.f?'↻':(ti>=0&&i<ti&&!e.t)?'빠짐':'');const lock=!OPEN()&&(ti<0||i>ti)&&!SV.free;return `<button class="day${i==pi?' now':''}${e.w?' ok':''}${lock?' lock':''}" data-i="${i}"${lock?' disabled':''}>${d.getMonth()+1}/${d.getDate()}${KEYD.includes(i)?'★':''}${cp?'🤝':''}<small>${st}</small></button>`}).join('')+`</div><p class="note">✔ 클리어 · ↻ 다시 도전 · △ 만회 · ★ 중요한 날 · 🤝 협동 날</p></details>`;
+ h+=(DEV?`<p class="note">🛠 개발자 모드 (F9로 끄기)</p>`:'')+`<label class="opt"><input type="checkbox" id="few"> 노트북이 느리면 좀비 수 줄이기</label><button class="tlink" id="tch">🔒 선생님</button>`;
+ show(h);if(document.getElementById('tocoop'))document.getElementById('tocoop').onclick=toCoop;
  const s=document.getElementById('start');if(s&&!busy)s.onclick=()=>playStage(pi,false);
  document.querySelectorAll('.day').forEach(b=>b.onclick=()=>pickDay(+b.dataset.i));
- document.getElementById('tch').onclick=teacher}
+ document.getElementById('tch').onclick=()=>tGate(teacher)}
 function pickDay(i){if(isCoop(i)&&!OPEN()){show(`<h2>${dateLabel(i)} 🤝</h2><p class="note">이날은 다 같이 하는 협동판 날이에요. 각자 판은 없어요.</p><button class="sub" id="p0">뒤로</button>`);document.getElementById('p0').onclick=showTitle;return}
  const e=E_(i),ti=todayIdx(),missed=ti>=0&&i<ti&&!e.t&&!e.w;
  const w=document.createElement('div');let h=`<h2>${dateLabel(i)}</h2>`;

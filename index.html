@@ -3,62 +3,83 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>우리 마을 수비대</title>
-<style>
-:root{--night:#17203f;--deep:#0d1330;--lamp:#ffc94a;--paper:#fff8e6;--ink:#1c2340;--danger:#e8503f}
+<style>:root{--night:#17203f;--deep:#0d1330;--lamp:#ffc94a;--paper:#fff8e6;--ink:#1c2340;--danger:#e8503f;--line:rgba(255,255,255,.12)}
+@font-face{font-family:Jua;src:url(font/jua-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Jua;src:url(font/jua.woff2) format('woff2');unicode-range:U+1100-11FF,U+3000-9FFF,U+AC00-D7FF,U+F900-FFEF}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%;background:radial-gradient(ellipse at 50% 0,#26336a,var(--deep) 70%);color:#fff;font-family:'Malgun Gothic','Noto Sans KR',sans-serif}
-main{max-width:760px;margin:0 auto;padding:40px 20px 60px}
-h1{font-size:46px;color:var(--lamp);text-align:center;text-shadow:0 5px 0 var(--deep);letter-spacing:-1px}
-.sub{text-align:center;opacity:.8;margin:8px 0 30px;font-size:17px}
+html{background:var(--deep)}body{min-height:100vh;background:radial-gradient(ellipse 120% 80% at 50% 0,#26336a,var(--deep) 75%) no-repeat;color:#fff;font-family:'Malgun Gothic','Noto Sans KR',sans-serif}
+.J{font-family:Jua,'Malgun Gothic',sans-serif;font-weight:400}
+main{max-width:820px;margin:0 auto;padding:0 22px 60px}
+/* 머리띠 */
+header{display:flex;align-items:center;gap:16px;padding:22px 0 18px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.badge{flex:none;width:68px;height:68px;border-radius:50%;background:var(--lamp);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,201,74,.25),0 4px 0 #b8862a}
+.badge b{font:34px/1 Jua,sans-serif}.badge small{font-size:12px;font-weight:700;margin-top:2px}
+.ttl{flex:1;min-width:0}.ttl small{display:block;font-size:15px;opacity:.75;margin-bottom:2px}.ttl h1{font:38px/1.1 Jua,sans-serif;color:var(--lamp);letter-spacing:-.5px;text-shadow:0 3px 0 var(--deep)}
+.home{flex:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:9px 20px;font-size:16px;font-weight:700}
+.home:hover{background:rgba(255,255,255,.2)}
+h2.q{font:30px Jua,sans-serif;margin:4px 0 16px}
+/* 카드 고르기 (오늘의 시사 모양) */
+.pick{display:block;width:100%;text-align:left;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);border-radius:22px;padding:22px 26px;margin-bottom:14px;color:#fff;transition:.15s}
+.pick:hover{border-color:var(--lamp);background:rgba(255,201,74,.08);transform:translateY(-2px)}
+.pick b{display:block;font:30px Jua,sans-serif;margin-bottom:6px}.pick span{font-size:16px;opacity:.8}
+.pick .ic{float:right;font-size:40px;line-height:1;margin-left:10px}
+.chip{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(47,158,87,.18);border:1px solid rgba(47,158,87,.45);color:#bff0cf;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;margin:6px 0 16px;text-align:center}
+.chip.coop{background:rgba(176,64,122,.2);border-color:rgba(214,110,170,.5);color:#ffd2ea}.chip.pre{background:rgba(255,201,74,.12);border-color:rgba(255,201,74,.45);color:#ffe3a1}
+.foot{font-size:13px;opacity:.55;line-height:1.6;margin-top:24px}
+/* 종이 카드 (입력·설정) */
 .card{background:var(--paper);color:var(--ink);border-radius:22px;padding:24px 26px;box-shadow:0 0 0 4px var(--lamp),0 10px 0 4px rgba(0,0,0,.35)}
-.card h2{font-size:24px;margin-bottom:6px}.card p.hint{font-size:15px;color:#6b6250;margin-bottom:14px;line-height:1.5}
+.card h2{font:26px Jua,sans-serif;margin-bottom:6px}.card p.hint{font-size:15px;color:#6b6250;margin-bottom:14px;line-height:1.5}
 label{display:block;font-size:15px;font-weight:700;margin:12px 0 4px}
 input{width:100%;font:inherit;font-size:19px;padding:10px 14px;border:2px solid #d8c9a0;border-radius:12px;background:#fff;color:var(--ink)}
 input:focus{outline:3px solid var(--lamp);border-color:#c99a2e}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{font:inherit;cursor:pointer;border:0}
-.go{display:block;width:100%;margin-top:20px;background:#2f9e57;color:#fff;font-size:22px;font-weight:700;padding:14px;border-radius:999px;box-shadow:0 5px 0 #1b6a39}
+.go{display:block;width:100%;margin-top:20px;background:#2f9e57;color:#fff;font:24px Jua,sans-serif;padding:14px;border-radius:999px;box-shadow:0 5px 0 #1b6a39}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #1b6a39}
 .link{background:none;color:#4a5aa8;text-decoration:underline;font-size:15px;margin-top:14px}
-.err{color:var(--danger);font-weight:700;margin-top:10px;min-height:1.2em}
-.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
-.post{background:#fff;border:3px solid #e6d6ad;border-radius:16px;padding:14px;text-align:left;color:var(--ink)}
-.post b{display:block;font-size:24px}.post span{font-size:14px;color:#6b6250}
-.post.on{border-color:#2f9e57;background:#eaf8ee}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-.mode{border-radius:18px;padding:16px;font-size:20px;font-weight:700;color:#fff;background:#3a4a8c;box-shadow:0 5px 0 #1b2450}
-.mode small{display:block;font-size:13px;font-weight:400;opacity:.9;margin-top:4px}
-.mode.main{background:#d9402f;box-shadow:0 5px 0 #7a1f18}
-details{margin-top:16px}summary{cursor:pointer;font-weight:700;color:#4a5aa8}
-.places{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.places input{font-size:15px;padding:6px 8px}
-#tch{position:fixed;right:14px;bottom:12px;background:rgba(255,255,255,.12);color:#cfd6ff;font-size:14px;padding:6px 14px;border-radius:999px}
-.sec{margin-top:22px;padding-top:16px;border-top:2px dashed #e0d0a6}.sec h3{font-size:19px;margin-bottom:6px}
-.grid{display:grid;grid-template-columns:90px repeat(4,1fr);gap:6px;align-items:center;font-size:15px}
-.grid button{background:#3a4a8c;color:#fff;border-radius:10px;padding:8px 4px;font-size:14px}.grid button.pv{background:#d9402f}.grid button.ts{background:#6b6250}
+.dk .link,.link.dk{color:#aab6ff}
+.err{color:var(--danger);font-weight:700;margin-top:10px;min-height:1.2em}.dk .err{color:#ff8a7a}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:6px}
+.post{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 18px;text-align:left;color:#fff}
+.post:hover{border-color:var(--lamp)}.post b{display:block;font:28px Jua,sans-serif}.post span{font-size:14px;opacity:.75}
+.post.on{border-color:#2f9e57;background:rgba(47,158,87,.15)}
+/* 학생: 오늘 할 일 */
+.me{display:flex;align-items:center;gap:14px;margin-bottom:14px}.me b{font:34px Jua,sans-serif;color:var(--lamp)}.me span{opacity:.75;font-size:16px}
+.today{display:block;width:100%;background:#d9402f;color:#fff;border-radius:24px;padding:26px 24px;text-align:center;box-shadow:0 7px 0 #7a1f18;margin:4px 0 18px}
+.today b{display:block;font:40px Jua,sans-serif}.today small{display:block;font-size:16px;opacity:.92;margin-top:6px}
+.today.coop{background:#b0407a;box-shadow:0 7px 0 #6a1f48}.today.pre{background:#2f9e57;box-shadow:0 7px 0 #1b6a39}.today.off{background:#3a4a8c;box-shadow:0 7px 0 #1b2450}
+.today:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.alt{display:block;margin:-6px auto 10px;background:rgba(255,255,255,.08);color:#dfe4ff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 18px;font-size:15px}
+.links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+/* 선생님 탭 */
+.tabs{display:flex;gap:8px;margin-bottom:16px}.tabs button{flex:1;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);color:#fff;border-radius:16px;padding:12px 6px;font:22px Jua,sans-serif}
+.tabs button.on{background:var(--lamp);border-color:var(--lamp);color:var(--ink)}
+.tday{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:14px;font-size:16px;line-height:1.6}.tday b{font:26px Jua,sans-serif;color:var(--lamp);display:block}
+.sec{margin-top:22px;padding-top:16px;border-top:2px dashed #e0d0a6}.sec:first-child{margin-top:0;padding-top:0;border:0}.sec h3{font:22px Jua,sans-serif;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:120px repeat(4,1fr);gap:6px;align-items:center;font-size:15px}
+.grid button{background:#3a4a8c;color:#fff;border-radius:10px;padding:9px 4px;font-size:14px}.grid button.pv{background:#d9402f}.grid button.ts{background:#6b6250}
 select{font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:2px solid #d8c9a0}
 .chk{display:flex;align-items:center;gap:8px;font-size:15px;margin:8px 0}.chk input{width:auto}
-.warn{background:#c0392b;color:#fff;border-radius:10px;padding:8px 14px;font-size:15px;margin:6px 6px 0 0}
+.warn{background:#c0392b;color:#fff;border-radius:10px;padding:9px 14px;font-size:15px;margin:6px 6px 0 0}
 .note{font-size:14px;color:#6b6250;margin-top:6px;line-height:1.5}
-.role{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.role button{border-radius:22px;padding:34px 10px;font-size:30px;font-weight:700;color:#fff;background:#2f9e57;box-shadow:0 7px 0 #1b6a39}.role button.t{background:#3a4a8c;box-shadow:0 7px 0 #1b2450}.role small{display:block;font-size:15px;font-weight:400;margin-top:8px;opacity:.9}
 .room{display:flex;flex-direction:column;gap:8px;margin:10px 0}.room .r{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border:3px solid #e6d6ad;border-radius:14px;padding:10px 14px;font-size:20px}
-.room .r b{font-size:22px}.room .st{font-size:16px;padding:4px 10px;border-radius:999px;background:#e9e3d2;color:#6b6250;white-space:nowrap}.room .st.ok{background:#2f9e57;color:#fff}.room .st.go{background:#d9402f;color:#fff}.room .st.wt{background:#ffc94a;color:#1c2340}
+.room .r b{font:24px Jua,sans-serif}.room .st{font-size:16px;padding:4px 10px;border-radius:999px;background:#e9e3d2;color:#6b6250;white-space:nowrap}.room .st.ok{background:#2f9e57;color:#fff}.room .st.go{background:#d9402f;color:#fff}.room .st.wt{background:#ffc94a;color:#1c2340}
 .room .ab{font-size:14px;padding:6px 10px;border-radius:10px;background:#efe7d3;color:#6b6250}.room .ab.on{background:#6b6250;color:#fff}.room .r.abs{opacity:.55}
-#cstart{font-size:28px;padding:18px}#cstart:disabled{background:#9aa;box-shadow:none}
-@media(max-width:560px){main{padding:18px 10px 40px}h1{font-size:34px}.card{padding:18px 14px}.grid{grid-template-columns:70px repeat(4,1fr);font-size:13px}.role button{font-size:24px;padding:26px 6px}}
+#cstart{font-size:30px;padding:18px}#cstart:disabled{background:#9aa;box-shadow:none}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;color:#4a5aa8}
+.places{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}.places input{font-size:15px;padding:6px 8px}
 #story{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;cursor:pointer;display:none}
 #story .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .9s}
 #story .bg.on{opacity:1;animation:kb 7s ease-out forwards}
 @keyframes kb{from{transform:scale(1.0)}to{transform:scale(1.08)}}
-#story .cap{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(92%,980px);background:rgba(13,19,48,.86);border:3px solid #ffc94a;border-radius:20px;padding:18px 26px;font-size:clamp(20px,3.2vw,34px);line-height:1.45;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+#story .cap{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);width:min(92%,980px);background:rgba(13,19,48,.86);border:3px solid #ffc94a;border-radius:20px;padding:18px 26px;font:clamp(22px,3.2vw,36px)/1.45 Jua,sans-serif;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.35)}
 #story .kids{position:absolute;left:50%;bottom:25%;transform:translateX(-50%);display:flex;gap:2.5vw;align-items:flex-end;opacity:0;transition:opacity .6s}
-#story .kids.on{opacity:1}#story .kids div{text-align:center;color:#ffc94a;font-size:clamp(16px,2vw,24px);text-shadow:0 2px 0 #000}#story .kids img{display:block;height:clamp(90px,17vh,170px);image-rendering:pixelated;margin:4px auto 0;filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
+#story .kids.on{opacity:1}#story .kids div{text-align:center;color:#ffc94a;font:clamp(16px,2vw,26px) Jua,sans-serif;text-shadow:0 2px 0 #000}#story .kids img{display:block;height:clamp(90px,17vh,170px);image-rendering:pixelated;margin:4px auto 0;filter:drop-shadow(0 6px 4px rgba(0,0,0,.5))}
 #story .skip{position:absolute;right:18px;top:16px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;padding:8px 18px;border-radius:999px}
 #story .dots{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;gap:8px}#story .dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}#story .dots i.on{background:#ffc94a}
-#load{text-align:center;font-size:22px;padding:30px}
+#load{text-align:center;font-size:22px;padding:30px;opacity:.8}
 </style></head><body><main>
-<h1>우리 마을 수비대</h1><p class="sub">좀비로부터 우리 마을을 지켜라!</p>
+<header><div class="badge" id="bdg"><b>·</b><small></small></div><div class="ttl"><small id="hsub">좀비로부터 우리 마을을 지켜라!</small><h1>우리 마을 수비대</h1></div><button class="home" id="hm">처음</button></header>
 <div id="app"><div id="load">불러오는 중…</div></div>
-<button id="tch">선생님</button>
 <div id="story"></div>
 </main>
 <script>
@@ -69,6 +90,14 @@ const PLACE_DEF=['마을 경로당','강가 교회','중학교','체육관','보
 const $=id=>document.getElementById(id), app=$('app');
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 오늘이 어떤 날인지: 방학 전(미리보기) / 각자 판 / 🤝 협동(수요일) / 쉬는 날 / 끝 */
+const WD='일월화수목금토';
+function dayInfo(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),i=DATES.findIndex(x=>x.getTime()==t.getTime());
+  if(t<DATES[0])return {k:'pre',i:-1,t};if(i>=0)return {k:DATES[i].getDay()==3?'coop':'solo',i,t};if(t>DATES[DATES.length-1])return {k:'end',i:-1,t};return {k:'off',i:-1,t}}
+const DAYTXT={pre:'방학 전 미리보기 기간 · 1월 4일 본게임 시작',solo:'오늘은 각자 판 날',coop:'오늘은 🤝 다 같이 협동판 날',off:'오늘은 쉬는 날',end:'겨울방학 수비대가 끝났어요'};
+const dlabel=t=>`${t.getMonth()+1}월 ${t.getDate()}일 ${WD[t.getDay()]}요일`;
+function header(){const D=dayInfo();$('bdg').innerHTML=`<b>${D.t.getDate()}</b><small>${WD[D.t.getDay()]}요일</small>`;$('hsub').textContent=dlabel(D.t)+' · '+DAYTXT[D.k]}
+$('hm').onclick=()=>roleScreen();
 async function docId(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('vg7k2q:'+code.trim().toLowerCase()));return 's_'+[...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function loadCfg(code){
   const r=await fetch(FB.base+await docId(code)+'?key='+FB.key);
@@ -102,7 +131,7 @@ function setupScreen(code,cfg){
   <details><summary>마을 장소 이름 (고르지 않아도 돼요)</summary><div class="places">${cfg.places.map((p,i)=>`<input id="pl${i}" value="${esc(p)}">`).join('')}</div></details>
   <label>${isNew?'선생님 비밀번호 (선생님 칸에 들어갈 때 써요)':'선생님 비밀번호 바꾸기 (바꿀 때만 넣어요)'}</label><input id="pw" type="password" autocomplete="new-password">
   <div class="err" id="err"></div><button class="go" id="ok">저장하기</button><button class="link" id="back">${isNew?'코드 다시 넣기':'선생님 칸으로'}</button></div>`;
-  $('back').onclick=()=>isNew?codeScreen():teacherScreen(code,cfg);
+  $('back').onclick=()=>isNew?codeScreen():teacherScreen(code,cfg,'','set');
   $('ok').onclick=async()=>{
     const n={school:$('sc').value.trim(),kids:POSTS.map((_,i)=>$('k'+i).value.trim()),homes:[0,1,2].map(i=>$('h'+i).value.trim()),places:cfg.places.map((_,i)=>$('pl'+i).value.trim()||PLACE_DEF[i]),pin:cfg.pin};
     if(!n.school||n.kids.some(x=>!x)){$('err').textContent='학교 이름과 다섯 초소의 이름을 모두 넣어 주세요.';return}
@@ -111,7 +140,7 @@ function setupScreen(code,cfg){
     if(pw)n.pin=await pinHash(pw);
     n.homes=n.homes.map((h,i)=>h||(n.kids[POSTS.findIndex(p=>p.h==i)]+'네'));
     $('err').textContent='저장하는 중…';
-    try{await saveCfg(code,n,isNew);ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(n));isNew?pickScreen(code,n):teacherScreen(code,n,'저장했어요.')}
+    try{await saveCfg(code,n,isNew);ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(n));isNew?pickScreen(code,n):teacherScreen(code,n,'저장했어요.','set')}
     catch(e){$('err').textContent=e.message=='exists'?'이미 쓰고 있는 코드예요. 다른 코드를 골라 주세요.':'저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}}}
 
 
@@ -136,87 +165,116 @@ function story(cfg,done){
   el.onclick=null;
   go()}
 
-/* 3. 초소 고르기 */
+/* 3. 학생: 초소 고르기 → 오늘 할 일 (날짜가 판을 정함) */
+const LOCK=false; /* 본안 공개 때 true: 고른 이름을 이 브라우저에 고정 */
 function pickScreen(code,cfg){
-  let sel=ls.get('vg_post');
-  const pre=new Date()<new Date(2027,0,4);
-  const LOCK=false; /* 본안 공개 때 true: 고른 이름을 이 브라우저에 고정 */
-  let ask=null,unl=false;
-  const draw=()=>{const si=POSTS.findIndex(p=>p.k==sel);
-    if(ask!=null){const i=POSTS.findIndex(p=>p.k==ask);app.innerHTML=`<div class="card" style="text-align:center"><h2>${esc(cfg.kids[i])} 맞아요?</h2>
-      <p class="hint" style="font-size:20px">한 번 고르면 <b>이 노트북에서는 다른 이름으로 바꿀 수 없어요.</b></p>
-      <div class="modes"><button class="mode main" id="yes">네, 제가 ${esc(cfg.kids[i])}예요</button><button class="mode" id="no">아니에요, 다시 고를래요</button></div></div>`;
-      $('yes').onclick=()=>{sel=ask;ask=null;ls.set('vg_post',sel);draw()};$('no').onclick=()=>{ask=null;draw()};return}
-    app.innerHTML=`<div class="card"><h2>${esc(cfg.school)} 수비대</h2><p class="hint">${!LOCK?'내 초소를 골라요.':sel?`이 노트북은 <b>${esc(cfg.kids[si])}</b> 초소예요.`:'내 이름을 골라요. 한 번 고르면 이 노트북은 내 것이 돼요.'}</p>
-    <div class="posts">${POSTS.map((p,i)=>LOCK&&sel&&sel!=p.k?'':`<button class="post ${sel==p.k?'on':''}" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
-    ${sel?`<div class="modes"><button class="mode ${pre?'main':''}" data-m="preview">방학 전 미리보기<small>본게임 평일 한 판과 같아요</small></button><button class="mode ${pre?'':'main'}" data-m="release">본 게임<small>1월 4일부터 날짜별</small></button><button class="mode" data-m="coop" style="grid-column:1/-1;background:#b0407a;box-shadow:0 5px 0 #6a1f48">🤝 협동판<small>다섯 초소가 함께 · 약 40분 · 수요일</small></button></div>`:''}
-    <div class="err" id="err"></div><button class="link" id="again">📖 이야기 다시 보기</button>
-    ${LOCK&&sel?(unl?`<div style="margin-top:10px"><input id="upw" type="password" placeholder="선생님 비밀번호" style="max-width:220px"> <button class="link" id="uok">이름 고정 풀기</button></div>`:'<button class="link" id="unl" style="opacity:.55;font-size:14px">🔒 선생님: 이름 바꾸기</button>'):''}</div>`;
+  const sel=ls.get('vg_post');if(sel&&POSTS.some(p=>p.k==sel))return homeScreen(code,cfg);
+  let ask=null;
+  const draw=()=>{
+    if(ask!=null){const i=POSTS.findIndex(p=>p.k==ask);app.innerHTML=`<h2 class="q">${esc(cfg.kids[i])} 맞아요?</h2>
+      <p style="font-size:18px;opacity:.85;margin-bottom:16px">${LOCK?'한 번 고르면 <b>이 노트북에서는 다른 이름으로 바꿀 수 없어요.</b>':'이 노트북은 이제 이 초소로 들어가요.'}</p>
+      <button class="pick" id="yes"><span class="ic">🙋</span><b>네, 제가 ${esc(cfg.kids[i])}예요</b><span>내 초소로 가요</span></button>
+      <button class="pick" id="no"><b>아니에요, 다시 고를래요</b></button>`;
+      $('yes').onclick=()=>{ls.set('vg_post',ask);homeScreen(code,cfg)};$('no').onclick=()=>{ask=null;draw()};return}
+    app.innerHTML=`<h2 class="q">${esc(cfg.school)} 수비대 · 내 이름을 골라요</h2>
+    <div class="posts">${POSTS.map((p,i)=>`<button class="post" data-k="${p.k}"><b>${esc(cfg.kids[i])}</b><span>${i+1}번 초소 · ${p.g}학년</span></button>`).join('')}</div>
+    <div class="links"><button class="link dk" id="again">📖 이야기 보기</button></div>`;
     $('again').onclick=()=>story(cfg);
+    app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{ask=b.dataset.k;draw()})};
+  draw()}
+function homeScreen(code,cfg){
+  const sel=ls.get('vg_post'),i=POSTS.findIndex(p=>p.k==sel),D=dayInfo(),t=D.t;let unl=false;
+  const T={pre:{m:'preview',c:'pre',b:'▶ 미리보기 한 판',s:'본게임 평일 한 판과 똑같아요 · 약 15~20분'},
+    solo:{m:'release',c:'',b:`▶ 출동! ${t.getMonth()+1}월 ${t.getDate()}일 밤`,s:'오늘의 각자 판 · 약 15~20분'},
+    coop:{m:'coop',c:'coop',b:'🤝 협동판 들어가기',s:'친구들과 다 같이 · 선생님이 시작해요 · 약 40분'},
+    off:{m:'release',c:'off',b:'본게임 열기',s:'오늘은 쉬는 날이에요 · 빠진 날 만회와 기록 보기'},
+    end:{m:'release',c:'off',b:'본게임 열기',s:'내 기록과 점수를 볼 수 있어요'}}[D.k];
+  const draw=()=>{app.innerHTML=`<div class="me"><b>${esc(cfg.kids[i])} 초소</b><span>${i+1}번 초소 · ${POSTS[i].g}학년 문제</span></div>
+    <button class="today ${T.c}" id="go"><b>${T.b}</b><small>${T.s}</small></button>
+    ${D.k=='coop'?'<button class="alt" id="solo">협동이 안 될 때: 각자 판 열기 (선생님이 말할 때만)</button>':''}
+    <div class="err dk" id="err"></div>
+    <div class="links"><button class="link dk" id="again">📖 이야기 다시 보기</button>${!LOCK?'<button class="link dk" id="chg">다른 이름 고르기</button>':unl?'':'<button class="link dk" id="unl" style="opacity:.6">🔒 선생님: 이름 바꾸기</button>'}</div>
+    ${LOCK&&unl?'<div style="margin-top:10px;text-align:center"><input id="upw" type="password" placeholder="선생님 비밀번호" style="max-width:240px"> <button class="link dk" id="uok">이름 고정 풀기</button></div>':''}`;
+    $('go').onclick=()=>launch(cfg,sel,T.m,{code});
+    if($('solo'))$('solo').onclick=()=>launch(cfg,sel,'release',{code});
+    $('again').onclick=()=>story(cfg);
+    if($('chg'))$('chg').onclick=()=>{ls.set('vg_post','');pickScreen(code,cfg)};
     if($('unl'))$('unl').onclick=()=>{unl=true;draw();$('upw').focus()};
-    if($('uok')){const go=async()=>{if(cfg.pin&&cfg.pin===await pinHash($('upw').value)){sel='';unl=false;ls.set('vg_post','');draw()}else $('err').textContent='비밀번호가 맞지 않아요.'};$('uok').onclick=go;$('upw').onkeydown=e=>{if(e.key=='Enter')go()}}
-    app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{if(!LOCK){sel=b.dataset.k;ls.set('vg_post',sel);draw();return}if(sel)return;ask=b.dataset.k;draw()});
-    app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>launch(cfg,sel,b.dataset.m,{code}))};
+    if($('uok')){const go=async()=>{if(cfg.pin&&cfg.pin===await pinHash($('upw').value)){ls.set('vg_post','');pickScreen(code,cfg)}else $('err').textContent='비밀번호가 맞지 않아요.'};$('uok').onclick=go;$('upw').onkeydown=e=>{if(e.key=='Enter')go()}}};
   draw()}
 
 /* 4. 선생님 칸 */
 const DATES=(()=>{const r=[],d=new Date(2027,0,4);while(r.length<16){const w=d.getDay();if(w>0&&w<6)r.push(new Date(d));d.setDate(d.getDate()+1)}return r})();
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
-function roleScreen(){
-  app.innerHTML=`<div class="card"><h2 style="text-align:center">누가 들어왔나요?</h2><div class="role"><button id="rs">🧒 학생<small>게임하러 왔어요</small></button><button class="t" id="rt">🧑‍🏫 선생님<small>협동 시작·설정</small></button></div></div>`;
-  $('rs').onclick=()=>{ls.set('vg_role','s');boot()};$('rt').onclick=()=>loginScreen(true)}
+function roleScreen(){if(RW){clearInterval(RW);RW=null}const D=dayInfo();
+  app.innerHTML=`<h2 class="q">누구세요?</h2>
+  <button class="pick" id="rt"><span class="ic">🧑‍🏫</span><b>선생님</b><span>협동 시작 · 결석 체크 · 아이별 판 열기 · 학교 설정</span></button>
+  <button class="pick" id="rs"><span class="ic">🧒</span><b>학생</b><span>내 초소로 출동해요 · 선생님께 받은 학교 코드가 필요해요 (처음 한 번)</span></button>
+  <div class="chip ${D.k=='coop'?'coop':D.k=='pre'?'pre':''}">${D.k=='coop'?'🤝 오늘은 수요일 협동판 날이에요 · 선생님이 협동방에서 시작해요':D.k=='pre'?'🌙 지금은 방학 전 미리보기 기간 · 1월 4일부터 본게임이 열려요':D.k=='solo'?'🏠 오늘은 각자 판 날 · 내 초소에서 한 판 (약 15~20분)':D.k=='off'?'😴 오늘은 쉬는 날이에요':'🎉 겨울방학 수비대가 끝났어요'}</div>
+  <p class="foot">문제와 풀이는 학년별 교과 단원에 맞춰 만들었어요. 게임 속 사진은 위키미디어 공용의 자유 이용 사진이며, 사진 아래에 출처를 적었어요.</p>`;
+  $('rs').onclick=()=>{ls.set('vg_role','s');boot()};
+  $('rt').onclick=async()=>{const c=sessionStorage.getItem('vg_t');if(c){try{const cfg=await loadCfg(c);if(cfg){teacherScreen(c,cfg);return}}catch(e){}}loginScreen(true)}}
 function loginScreen(persist){
   const code0=ls.get('vg_tcode')||ls.get('vg_code')||'';
   app.innerHTML=`<div class="card"><h2>선생님 칸</h2><p class="hint">학교 코드와 선생님 비밀번호를 넣어 주세요.</p>
   <label>학교 코드</label><input id="code" value="${esc(code0)}" autocomplete="off">
   <label>선생님 비밀번호</label><input id="pw" type="password" autocomplete="current-password">
   <div class="err" id="err"></div><button class="go" id="ok">들어가기</button><button class="link" id="back">돌아가기</button></div>`;
-  $('back').onclick=()=>persist?roleScreen():location.reload();
+  $('back').onclick=()=>roleScreen();
   const go=async()=>{const c=$('code').value.trim(),p=$('pw').value;$('err').textContent='확인하는 중…';
     let cfg;try{cfg=await loadCfg(c)}catch(e){$('err').textContent='인터넷 연결을 확인해 주세요.';return}
     if(!cfg){$('err').textContent='없는 학교 코드예요.';return}
     if(!cfg.pin||cfg.pin!==await pinHash(p)){$('err').textContent='비밀번호가 맞지 않아요.';return}
     sessionStorage.setItem('vg_t',c);if(persist){ls.set('vg_role','t');ls.set('vg_tcode',c);ls.set('vg_tpin',cfg.pin)}teacherScreen(c,cfg)};
   $('ok').onclick=go;$('pw').onkeydown=e=>{if(e.key=='Enter')go()};(code0?$('pw'):$('code')).focus()}
-function teacherScreen(code,cfg,msg){
-  const mine=ls.get('vg_code')==code;
-  app.innerHTML=`<div class="card"><h2>선생님 칸 · ${esc(cfg.school)}</h2><p class="hint">${msg?'<b>'+esc(msg)+'</b> ':''}학교 코드: ${esc(code)}</p>
-  <div class="sec" style="margin-top:4px;border:0;padding-top:0"><h3 style="font-size:24px">🤝 협동방</h3><p class="note">아이들이 협동판에서 「준비!」를 누르면 초록으로 바뀌어요. 준비한 아이들로 시작해요.</p>
+function teacherScreen(code,cfg,msg,tab){
+  tab=tab||'today';if(RW){clearInterval(RW);RW=null}
+  const mine=ls.get('vg_code')==code,D=dayInfo(),M=msg?`<p class="hint"><b>${esc(msg)}</b></p>`:'';
+  const tabs=`<div class="tabs">${[['today','오늘'],['kids','아이별 판 열기'],['set','설정']].map(([k,n])=>`<button data-t="${k}" class="${tab==k?'on':''}">${n}</button>`).join('')}</div>`;
+  let body='';
+  if(tab=='today')body=`<div class="tday"><b>${dlabel(D.t)}</b>${DAYTXT[D.k]}${D.k=='coop'?' — 아이들이 협동판에서 「준비!」를 누르면 아래에 초록으로 표시돼요. 준비한 아이들로 시작해요.':D.k=='pre'?' — 아이들은 미리보기 한 판을 해요. 협동판을 시험해 보려면 아래 협동방을 쓰세요.':' — 아이들은 각자 판을 해요. 협동방은 필요할 때만 쓰세요.'}</div>
+   <div class="card">${M}<div class="sec"><h3>🤝 협동방</h3>
    <div class="room" id="room"><p class="note">불러오는 중…</p></div>
    <button class="go" id="cstart" disabled>▶ 시작</button><p class="note" id="rnote" style="text-align:center"></p>
-   <button class="warn" id="ckick" style="background:#8a2f2f">🚪 모두 내보내기 (협동판을 끝내고 처음 화면으로)</button></div>
-  <button class="go" id="set" style="margin-top:16px;background:#3a4a8c;box-shadow:0 5px 0 #1b2450">학교 설정 (이름·집·장소·비밀번호)</button>
-  <div class="sec"><h3>초소 바로 열기</h3>
+   <button class="warn" id="ckick" style="background:#8a2f2f">🚪 모두 내보내기 (협동판을 끝내고 처음 화면으로)</button>
+   <button class="warn" id="cclr" style="background:#3a4a8c">협동방 정리하기 (나간 친구 표시 지우기)</button>
+   <p class="note">선생님 칸에서 연 협동판도 같은 방에 들어가요(그 아이 초소 자리를 차지해요).</p></div>
+   <div class="err" id="err"></div></div>`;
+  else if(tab=='kids')body=`<div class="card">${M}<div class="sec"><h3>아이별 판 바로 열기</h3>
    <label class="chk"><input type="checkbox" id="dev" checked> 개발자 모드(F9) 켜고 열기</label>
-   <label class="chk">날짜: <select id="day"><option value="">실제 오늘</option><option value="2026-12-21">방학 전 (12/21)</option>${DATES.map(d=>`<option value="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}">${md(d)}${d.getDay()==3?' (수)':''}</option>`).join('')}</select></label>
+   <label class="chk">날짜: <select id="day"><option value="">실제 오늘</option><option value="2026-12-21">방학 전 (12/21)</option>${DATES.map(d=>`<option value="${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}">${md(d)}${d.getDay()==3?' (수) 🤝':''}</option>`).join('')}</select></label>
    <div class="grid"><span></span><b>미리보기</b><b>본 게임</b><b>테스트판</b><b>협동</b>
    ${POSTS.map((p,i)=>`<span><b>${esc(cfg.kids[i])}</b> ${p.g}학년</span><button class="pv" data-p="${p.k}" data-m="preview">열기</button><button data-p="${p.k}" data-m="release">열기</button><button class="ts" data-p="${p.k}" data-m="test">열기</button><button class="pv" style="background:#b0407a" data-p="${p.k}" data-m="coop">열기</button>`).join('')}</div>
-   <p class="note">여기서 연 게임의 기록은 아이 기록과 따로 저장돼요. 아이 노트북에서 열어도 아이 기록은 그대로예요.</p></div>
-  <div class="sec"><h3>협동방 관리</h3><p class="note">선생님 칸에서 연 협동판도 같은 방에 들어가요(그 아이 초소 자리를 차지해요).</p>
-   <button class="warn" id="cclr" style="background:#3a4a8c">협동방 정리하기 (나간 친구 표시 지우기)</button></div>
-  <div class="sec"><h3>이 노트북</h3>
+   <p class="note">여기서 연 게임의 기록은 아이 기록과 따로 저장돼요. 아이 노트북에서 열어도 아이 기록은 그대로예요.</p></div><div class="err" id="err"></div></div>`;
+  else body=`<div class="card">${M}<div class="sec"><h3>학교</h3><p class="note">${esc(cfg.school)} · 학교 코드: ${esc(code)}</p>
+   <button class="go" id="set" style="background:#3a4a8c;box-shadow:0 5px 0 #1b2450">학교 설정 (이름·집·장소·비밀번호)</button></div>
+   <div class="sec"><h3>이 노트북</h3>
    <p class="note">기억된 학교: ${mine?esc(cfg.school):'없음'} · 기억된 초소: ${(()=>{const k=ls.get('vg_post');const i=POSTS.findIndex(p=>p.k==k);return i<0?'없음':esc(cfg.kids[i])})()}</p>
    ${mine?'':'<button class="warn" id="use" style="background:#2f9e57">이 노트북을 이 학교로 정하기</button>'}
    <button class="warn" id="rp">이름 고정 풀기 (기억된 초소 지우기)</button><button class="warn" id="rr">이 노트북 게임 기록 지우기</button>
+   <p class="note">각 게임 안의 「🔒 선생님」(도움 단계·점수 기록·수요일 각자 판 열기)은 같은 선생님 비밀번호로 열려요.</p>
    <div class="err" id="err"></div></div>
-  <button class="link" id="out">선생님 칸 나가기</button> &nbsp; <button class="link" id="tolearn">이 기기를 학생용으로 바꾸기</button></div>`;
-  roomWatch(code,cfg);
-  $('tolearn').onclick=()=>{ls.set('vg_role','s');ls.set('vg_tcode','');ls.set('vg_tpin','');sessionStorage.removeItem('vg_t');location.reload()};
-  $('set').onclick=()=>setupScreen(code,cfg);
-  let kArm=false;$('ckick').onclick=async()=>{if(!kArm){kArm=true;$('ckick').textContent='정말 모두 내보낼까요? 한 번 더 누르세요';$('rnote').textContent='협동판에 있는 아이들이 모두 처음 화면으로 돌아가요. 하던 판은 기록 없이 끝나요.';return}
-    const id=await docId(code)+'_coop',K=['p1','p2','p3','p4','p5'],o={kick:String(Date.now()),ct2:''};K.forEach(k=>o[k]='');
-    const q=Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&'),f={};for(const k in o)f[k]={stringValue:o[k]};
-    try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'모두 내보냈어요. 아이 화면이 몇 초 안에 처음 화면으로 돌아가요.')}catch(e){$('err').textContent='내보내지 못했어요. 인터넷 연결을 확인해 주세요.'}};
-  $('cclr').onclick=async()=>{const id=await docId(code)+'_coop',q=['p1','p2','p3','p4','p5'].map(k=>'updateMask.fieldPaths='+k).join('&'),f={};['p1','p2','p3','p4','p5'].forEach(k=>f[k]={stringValue:''});
-    try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'협동방을 정리했어요.')}catch(e){$('err').textContent='정리하지 못했어요.'}};
-  app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{code,dev:$('dev').checked,day:$('day').value,sandbox:true}));
-  if($('use'))$('use').onclick=()=>{ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(cfg));teacherScreen(code,cfg,'이 노트북을 이 학교로 정했어요.')};
-  $('rp').onclick=()=>{ls.set('vg_post','');teacherScreen(code,cfg,'이름 고정을 풀었어요. 다음에 아이가 이름을 다시 골라요.')};
-  let armed=false;
-  $('rr').onclick=()=>{if(!armed){armed=true;$('rr').textContent='정말 지울까요? 한 번 더 누르세요';$('err').textContent='다섯 초소의 날짜별 점수와 미리보기 기록이 이 노트북에서 모두 지워져요. 되돌릴 수 없어요.';return}
-    let n=0;try{for(const k of Object.keys(localStorage))if(/^p[1-5]_village_/.test(k)){localStorage.removeItem(k);n++}}catch(e){}
-    teacherScreen(code,cfg,`이 노트북 게임 기록을 지웠어요 (${n}개).`)};
-  $('out').onclick=()=>{sessionStorage.removeItem('vg_t');if(ls.get('vg_role')=='t'){ls.set('vg_role','');ls.set('vg_tpin','')}location.reload()}}
+   <div class="sec"><button class="link" id="out">선생님 칸 나가기</button> &nbsp; <button class="link" id="tolearn">이 기기를 학생용으로 바꾸기</button></div></div>`;
+  app.innerHTML=`<h2 class="q">선생님 칸 · ${esc(cfg.school)}</h2>`+tabs+body;
+  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>teacherScreen(code,cfg,'',b.dataset.t));
+  if(tab=='today'){roomWatch(code,cfg);
+    let kArm=false;$('ckick').onclick=async()=>{if(!kArm){kArm=true;$('ckick').textContent='정말 모두 내보낼까요? 한 번 더 누르세요';$('rnote').textContent='협동판에 있는 아이들이 모두 처음 화면으로 돌아가요. 하던 판은 기록 없이 끝나요.';return}
+      const id=await docId(code)+'_coop',K=['p1','p2','p3','p4','p5'],o={kick:String(Date.now()),ct2:''};K.forEach(k=>o[k]='');
+      const q=Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&'),f={};for(const k in o)f[k]={stringValue:o[k]};
+      try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'모두 내보냈어요. 아이 화면이 몇 초 안에 처음 화면으로 돌아가요.')}catch(e){$('err').textContent='내보내지 못했어요. 인터넷 연결을 확인해 주세요.'}};
+    $('cclr').onclick=async()=>{const id=await docId(code)+'_coop',q=['p1','p2','p3','p4','p5'].map(k=>'updateMask.fieldPaths='+k).join('&'),f={};['p1','p2','p3','p4','p5'].forEach(k=>f[k]={stringValue:''});
+      try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'협동방을 정리했어요.')}catch(e){$('err').textContent='정리하지 못했어요.'}}}
+  if(tab=='kids')app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{code,dev:$('dev').checked,day:$('day').value,sandbox:true}));
+  if(tab=='set'){
+    $('set').onclick=()=>setupScreen(code,cfg);
+    $('tolearn').onclick=()=>{ls.set('vg_role','s');ls.set('vg_tcode','');ls.set('vg_tpin','');sessionStorage.removeItem('vg_t');location.reload()};
+    if($('use'))$('use').onclick=()=>{ls.set('vg_code',code);ls.set('vg_cfg',JSON.stringify(cfg));teacherScreen(code,cfg,'이 노트북을 이 학교로 정했어요.','set')};
+    $('rp').onclick=()=>{ls.set('vg_post','');teacherScreen(code,cfg,'이름 고정을 풀었어요. 다음에 아이가 이름을 다시 골라요.','set')};
+    let armed=false;
+    $('rr').onclick=()=>{if(!armed){armed=true;$('rr').textContent='정말 지울까요? 한 번 더 누르세요';$('err').textContent='다섯 초소의 날짜별 점수와 미리보기 기록이 이 노트북에서 모두 지워져요. 되돌릴 수 없어요.';return}
+      let n=0;try{for(const k of Object.keys(localStorage))if(/^p[1-5]_village_/.test(k)){localStorage.removeItem(k);n++}}catch(e){}
+      teacherScreen(code,cfg,`이 노트북 게임 기록을 지웠어요 (${n}개).`,'set')};
+    $('out').onclick=()=>{sessionStorage.removeItem('vg_t');if(ls.get('vg_role')=='t'){ls.set('vg_role','');ls.set('vg_tpin','')}location.reload()}}}
 
 /* 협동방 보기 (선생님) */
 let RW=null;
@@ -239,14 +297,13 @@ async function roomWatch(code,cfg){if(RW)clearInterval(RW);const id=await docId(
    btn.onclick=async()=>{btn.disabled=true;const r=Math.max(ctl.r||0,...K.map(k=>P[k]&&P[k].r||0))+1;await put({ctl:JSON.stringify({r,ids:rd,at:Date.now()}),ct2:''});$('rnote').textContent=`${r}판 시작! (${rd.map(k=>cfg.kids[K.indexOf(k)]).join(', ')})`;setTimeout(tick,800)};
    busy=false};
   tick();RW=setInterval(tick,2000)}
-$('tch').onclick=async()=>{const c=sessionStorage.getItem('vg_t');if(c){try{const cfg=await loadCfg(c);if(cfg){teacherScreen(c,cfg);return}}catch(e){}}loginScreen()};
 
 /* 5. 게임 열기: 빈 이름표를 학교 설정으로 채움 */
 async function launch(cfg,post,mode,opt){
   opt=opt||{};const E=$('err');if(E)E.textContent='게임을 불러오는 중… (처음에는 조금 걸려요)';
   let h;try{const r=await fetch('g/'+post+'_'+mode+'.html');if(!r.ok)throw 0;h=await r.text()}catch(e){if(E)E.textContent='게임을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
   let pre='';
-  const T={SC:cfg.school,SC0:cfg.school,H1:cfg.homes[0],H2:cfg.homes[1],H3:cfg.homes[2],H2S:cfg.homes[1].replace(/네$/,'')};
+  const T={PINH:cfg.pin||'',SC:cfg.school,SC0:cfg.school,H1:cfg.homes[0],H2:cfg.homes[1],H3:cfg.homes[2],H2S:cfg.homes[1].replace(/네$/,'')};
   cfg.kids.forEach((n,i)=>T['K'+(i+1)]=n);
   cfg.places.forEach((p,i)=>T['P'+String(i+1).padStart(2,'0')]=p);
   const js=v=>String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/`/g,'\\`').replace(/\$\{/g,'$\\{').replace(/</g,'\\x3c');
@@ -259,9 +316,9 @@ async function launch(cfg,post,mode,opt){
   document.open();document.write(h);document.close()}
 
 /* 시작 */
-async function boot(){const role=ls.get('vg_role');
+async function boot(){header();const role=ls.get('vg_role');
   if(role=='t'){const c=ls.get('vg_tcode');let cfg=null;try{cfg=await loadCfg(c)}catch(e){}
-    if(cfg&&cfg.pin&&cfg.pin==ls.get('vg_tpin')){sessionStorage.setItem('vg_t',c);teacherScreen(c,cfg);$('tch').style.display='none';return}
+    if(cfg&&cfg.pin&&cfg.pin==ls.get('vg_tpin')){sessionStorage.setItem('vg_t',c);teacherScreen(c,cfg);return}
     loginScreen(true);return}
   if(role!='s'&&!ls.get('vg_code')){roleScreen();return}
   const code=ls.get('vg_code');if(!code){codeScreen();return}
