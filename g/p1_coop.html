@@ -617,8 +617,7 @@ var REVMAX=2;const REVN=()=>REVMAX+(HELP||0);
 var KBK=1.6,WKP=[.03,.045],TPK=[26,1.3,.75,1.8];
 /* 왕좀비 체력은 나올 때 내 타워 힘(강화 단계 합)을 보고 정해요: 타워가 셀수록 보스도 튼튼 → 잘하는 아이도 보스전이 길어요 */
 function towerK(){if(!TPK)return 1;const tp=Object.values(S.towers).reduce((a,w)=>a+(w.k=='fix'?0:w.lv),0);return Math.max(TPK[2],Math.min(TPK[3],Math.pow(Math.max(1,tp)/TPK[0],TPK[1])))}var GS=1.5,CNTK=1.5,BHPK=.45,STUNR=270,STUNT=3;/* 보스(협동은 두 대장)를 쓰러뜨리면 그 순간 끝: 남은 좀비는 도망가요 */
-function bossEnd(){S.queue.length=0;for(const z of S.z)if(z.hp>0&&!z.gone){z.gone=true;z.hp=0;if(S.fx.length<240)S.fx.push({k:'fly',zk:z.k,x:z.x,y:z.y-(z.T.air?40:0),vx:30+Math.random()*90,vy:60+Math.random()*80,sp:(Math.random()<.5?-1:1)*(6+Math.random()*7),t:.55,dur:.55})}
- say(DAY1?'대왕 냄비머리가 쓰러지자 좀비들이 도망가요!':'👑 대장이 쓰러지자 좀비들이 모두 도망가요!',4)}
+function bossEnd(){S.queue.length=0;S.bossEnd=true}
 const dyn=()=>{if(DAY1||S.ok+S.no<4)return 1;const a=S.ok/(S.ok+S.no);return Math.max(TU.df,Math.min(1,1-Math.max(0,Math.min(a,.58)<.58?.28:.86-a)*TU.dl-Math.max(0,.58-a)*TU.d2))};var TU={hit:2.2,cnt:.42,d2:1.3,dl:.25,df:1,ot:60,cons:80,rb:1,rbHp:60,fb:1,pen:6,gold:220};
 function setMode(d,mk){DAY1=d;WAVES.length=0;if(mk)WAVES.push(...NORMALW.map(w=>Object.assign({},w,{at:Math.round(w.at*.5)})));else WAVES.push(...(d?DAY1W:NORMALW));LIMIT=mk?390:d?720:780;QGAP=d?40:52}
 let FEW=false;
@@ -684,7 +683,8 @@ function update(dt){
  for(const k in S.cd)S.cd[k]=Math.max(0,S.cd[k]-dt);if(S.skLock>0)S.skLock-=dt;
  const nx=WAVES[S.wave+1];if(nx&&!S.queue.length&&S.real>=nx.at)startWave();
  S.gapT-=dt;if(S.queue.length){if(S.real>=S.nextPack&&S.gapT<=0){spawnPack(S.queue.shift());S.gapT=2.5;S.nextPack+=S.step}}
- else if((S.wave==WAVES.length-1||S.won)&&!S.z.filter(z=>!z.gone).length)return finish();
+ else if(S.won&&S.bossEnd)return finish();
+ else if(S.wave==WAVES.length-1&&!S.z.filter(z=>!z.gone).length)return finish();
  if(S.freeze>0)S.freeze-=dt;
  for(const z of S.z){
   if(z.slow>0){z.slow-=dt;if(z.slow<=0)z.sf=0}
@@ -814,10 +814,11 @@ const DAWN=5;
 function fallen(){if(S.state!='play')return;S.state='fallen';closeQ();closeMenu();const k='boss',b=S.z.find(z=>z.k==k&&z.hp>0);S.res={won:false,fell:true,name:ZT[k].n,left:b?Math.max(1,Math.ceil(b.hp/b.max*100)):null};S.downT=null;say('초소가 무너졌어요…',99);setTimeout(result,2200)}
 function finish(){if(S.state=='end'||S.state=='dawn')return;S.state='dawn';closeQ();closeMenu();S.score+=Math.round(S.hp)*3;
  const k=DAY1?'mid':'boss',b=S.z.find(z=>z.k==k&&z.hp>0);S.res={won:!!S.won,fell:!DAY1&&S.hp<=0,name:ZT[k].n,left:b?Math.max(1,Math.ceil(b.hp/b.max*100)):null};
- S.dawnT=0;S.dawn=0;S.queue=[];S.fx=[];S.freeze=0;S.rage=1;S.rushT=0;for(const z of S.z){z.flee=true;z.fade=1;z.shield=false;z.slow=0;z.flash=0}
- say(S.z.length?'해가 떴어요! 좀비들이 도망가요!':'해가 떴어요!',99)}
+ S.dawnT=0;S.dawn=0;S.queue=[];S.fx=S.bossEnd?S.fx.filter(f=>f.k=='die'||f.k=='star'):[];S.freeze=0;S.rage=1;S.rushT=0;for(const z of S.z){z.flee=true;z.fade=1;z.shield=false;z.slow=0;z.flash=0}
+ for(const z of S.z){z.yell=Math.random()<.2?['으악!','도망가!','살려줘!','히익!'][Math.floor(Math.random()*4)]:'!';z.jit=Math.random()*6}
+ say(S.won&&S.bossEnd?(DAY1?'대왕 냄비머리가 쓰러졌어요! 좀비들이 겁먹고 도망가요!':'👑 대장이 쓰러졌어요! 좀비들이 겁먹고 도망가요!'):S.z.length?'해가 떴어요! 좀비들이 도망가요!':'해가 떴어요!',99)}
 /* 해가 뜨고 남은 좀비는 왔던 길로 도망 */
-function dawnTick(dt){S.dawnT+=dt;S.dawn=Math.min(1,S.dawnT/2.5);
+function dawnTick(dt){S.dawnT+=dt;S.dawn=Math.min(1,S.dawnT/2.5);if(S.fx.length){for(const f of S.fx)f.t-=dt;S.fx=S.fx.filter(f=>f.t>0)}
  if(S.dawnT>.7)for(const z of S.z){z.d-=(z.T.boss?330:430)*(z.v||1)*dt;z.anim=(z.anim||z.i)+dt*(z.T.boss?8:15);const p=along(z.path,Math.max(0,Math.min(z.d,z.L-.01)));if(p){z.x=p[0]+Math.min(0,z.d);z.y=p[1]+z.off*.6}z.fade=Math.max(0,1-Math.max(0,S.dawnT-3)/1.6)}
  if(S.dawnT>=DAWN){S.z=[];result()}}
 function result(){S.state='end';const R=S.res;const RL=rvPick();const prev=(SV.st[CUR]||{}).best||0,nw=!DAY1&&!MK&&S.score>prev&&prev>0;const extra=record();
@@ -1419,7 +1420,7 @@ function drawZ(z){const k=z.k,air=z.T.air,boss=!!z.T.boss,lift=air?30+Math.sin(t
  if(boss&&z.slam>0){const r=40+(.3-z.slam)*260;x2.save();x2.globalAlpha=Math.max(0,z.slam/.3);x2.strokeStyle='#fff3c4';x2.lineWidth=6;x2.beginPath();x2.ellipse(z.x+(fl?-30:30),z.y+16,r,r*.32,0,0,7);x2.stroke();x2.restore()}
  if(S.freeze>0){x2.fillStyle='#d9f6ff';x2.beginPath();const w=boss?44:12,h=boss?30:11,gy=bottom+2;for(let i=-1;i<2;i++){x2.moveTo(z.x+i*w-5,gy);x2.lineTo(z.x+i*w,gy-h*(i?.7:1));x2.lineTo(z.x+i*w+5,gy)}x2.fill()}
  if(boss&&z.shield){const cy=bottom-H*.48;for(let i=0;i<48;i++){const g=i/48*6.283+t*.9,R=100+Math.sin(t*5+i)*3;x2.fillStyle=i%4?'rgba(198,130,255,.85)':'#f3dcff';x2.fillRect(z.x+Math.cos(g)*R*.9-3,cy+Math.sin(g)*R-3,7,7)}ell(x2,z.x,cy,86,96,'rgba(175,100,255,.09)',0)}
- if(z.flee)return;
+ if(z.flee){if(!boss&&S.dawnT<3.2){const j=S.dawnT<.7?Math.sin(t*40+(z.jit||0))*2:0;txt(z.yell||'!',z.x+j,bottom-H-(air?0:8)-Math.min(10,S.dawnT*14),z.yell&&z.yell.length>1?18:28,'#ff5a4a')}return}
  if(k=='mid')txt('대왕 냄비머리',z.x,bottom-H-30,20,'#ffb36b');
  if(boss&&z.rage>0)txt('💢'.repeat(z.rage)+' 화남',z.x,bottom-H-(k=='queen'||k=='mid'?52:30),20,'#ff6b5a');
  if(k=='queen'){txt('👸 여왕좀비',z.x,bottom-H-30,20,'#ff9ad5');if(z.castT>0)for(let i=0;i<8;i++){const g=i/8*6.283+t*3;pstar(z.x+Math.cos(g)*70,bottom-H*.55+Math.sin(g)*60,i%2?'#ff8fd0':'#fff0fa',5+Math.sin(t*9+i)*2)}}
