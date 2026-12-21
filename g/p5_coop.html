@@ -744,7 +744,8 @@ function update(dt){
  {const nb=WAVES[S.wave+1],bw=S.bw||(S.bw={});if(nb&&nb.l.bat&&!bw[S.wave+1]&&S.real>nb.at-(window.A2ART?12:6)){bw[S.wave+1]=1;S.batT=window.A2ART?9:4.5;say(window.A2ART?'🦇 곧 박쥐가 와요! 좀비처럼 큰길 따라 날아와요. 번개탑을 준비해요':'🦇 박쥐 떼가 좀비 길로 날아와요! 번개탑으로 막아요',window.A2ART?6:4.5)}if(S.batT>0)S.batT-=dt}
  if(!DAY1&&S.hp<=0){if(S.downT==null)S.downT=20;S.downT-=dt;if(S.downT<=0){S.downT=0;return fallen()}}else S.downT=null;
  S.qT-=dt;if(S.qT<=0)S.due=true;
- if(!DAY1&&S.wave==WAVES.length-1){if(!S.final){S.final=true;say('⚔ 결전 시간! 이제 기술 문제만 나와요',4)}S.due=false;S.qT=QGAP}
+ if(!DAY1&&!S.warn1&&(typeof PH=='undefined'||PH==1)&&S.wave<WAVES.length-1){const lw=WAVES[WAVES.length-1];if(lw&&lw.at<1e8&&S.real>=lw.at-60){S.warn1=1;S.warnT=8;say(`⏰ 1분 뒤 ${lw.l.boss?'👑 왕좀비':'대왕 냄비머리'} 등장! 그때부터는 돈 문제가 없어요. 지금 타워를 지어 두세요!`,8)}}
+ if(!DAY1&&S.wave==WAVES.length-1){if(!S.final){S.final=true;say('⚔ 결전 시간! 이제 돈 문제는 없고 기술 문제만 나와요',4)}S.due=false;S.qT=QGAP}
  for(const k in S.cd)S.cd[k]=Math.max(0,S.cd[k]-dt);if(S.skLock>0)S.skLock-=dt;
  const nx=WAVES[S.wave+1];if(nx&&!S.queue.length&&S.real>=nx.at)startWave();
  S.gapT-=dt;if(S.queue.length){if(S.real>=S.nextPack&&S.gapT<=0){spawnPack(S.queue.shift());S.gapT=2.5;S.nextPack+=S.step}}
