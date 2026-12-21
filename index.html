@@ -184,19 +184,21 @@ function pickScreen(code,cfg){
   draw()}
 function homeScreen(code,cfg){
   const sel=ls.get('vg_post'),i=POSTS.findIndex(p=>p.k==sel),D=dayInfo(),t=D.t;let unl=false;
-  const T={pre:{m:'preview',c:'pre',b:'▶ 미리보기 한 판',s:'본게임 평일 한 판과 똑같아요 · 약 15~20분'},
+  const T={pre:{m:'preview',c:'pre',b:'▶ 미리보기 각자 판',s:'내 초소에서 혼자 · 본게임 평일 한 판과 똑같아요 · 약 15~20분'},
     solo:{m:'release',c:'',b:`▶ 출동! ${t.getMonth()+1}월 ${t.getDate()}일 밤`,s:'오늘의 각자 판 · 약 15~20분'},
     coop:{m:'coop',c:'coop',b:'🤝 협동판 들어가기',s:'친구들과 다 같이 · 선생님이 시작해요 · 약 40분'},
     off:{m:'release',c:'off',b:'본게임 열기',s:'오늘은 쉬는 날이에요 · 빠진 날 만회와 기록 보기'},
     end:{m:'release',c:'off',b:'본게임 열기',s:'내 기록과 점수를 볼 수 있어요'}}[D.k];
   const draw=()=>{app.innerHTML=`<div class="me"><b>${esc(cfg.kids[i])} 초소</b><span>${i+1}번 초소 · ${POSTS[i].g}학년 문제</span></div>
     <button class="today ${T.c}" id="go"><b>${T.b}</b><small>${T.s}</small></button>
+    ${D.k=='pre'?'<button class="today coop" id="pco"><b>🤝 협동판 미리보기</b><small>친구들과 다 같이 · 선생님이 시작해요 · 약 40분</small></button>':''}
     ${D.k=='coop'?'<button class="alt" id="solo">협동이 안 될 때: 각자 판 열기 (선생님이 말할 때만)</button>':''}
     <div class="err dk" id="err"></div>
     <div class="links"><button class="link dk" id="again">📖 이야기 다시 보기</button>${!LOCK?'<button class="link dk" id="chg">다른 이름 고르기</button>':unl?'':'<button class="link dk" id="unl" style="opacity:.6">🔒 선생님: 이름 바꾸기</button>'}</div>
     ${LOCK&&unl?'<div style="margin-top:10px;text-align:center"><input id="upw" type="password" placeholder="선생님 비밀번호" style="max-width:240px"> <button class="link dk" id="uok">이름 고정 풀기</button></div>':''}`;
     $('go').onclick=()=>launch(cfg,sel,T.m,{code});
     if($('solo'))$('solo').onclick=()=>launch(cfg,sel,'release',{code});
+    if($('pco'))$('pco').onclick=()=>launch(cfg,sel,'coop',{code});
     $('again').onclick=()=>story(cfg);
     if($('chg'))$('chg').onclick=()=>{ls.set('vg_post','');pickScreen(code,cfg)};
     if($('unl'))$('unl').onclick=()=>{unl=true;draw();$('upw').focus()};
@@ -210,7 +212,7 @@ function roleScreen(){if(RW){clearInterval(RW);RW=null}const D=dayInfo();
   app.innerHTML=`<h2 class="q">누구세요?</h2>
   <button class="pick" id="rt"><span class="ic">🧑‍🏫</span><b>선생님</b><span>협동 시작 · 결석 체크 · 아이별 판 열기 · 학교 설정</span></button>
   <button class="pick" id="rs"><span class="ic">🧒</span><b>학생</b><span>내 초소로 출동해요 · 선생님께 받은 학교 코드가 필요해요 (처음 한 번)</span></button>
-  <div class="chip ${D.k=='coop'?'coop':D.k=='pre'?'pre':''}">${D.k=='coop'?'🤝 오늘은 수요일 협동판 날이에요 · 선생님이 협동방에서 시작해요':D.k=='pre'?'🌙 지금은 방학 전 미리보기 기간 · 1월 4일부터 본게임이 열려요':D.k=='solo'?'🏠 오늘은 각자 판 날 · 내 초소에서 한 판 (약 15~20분)':D.k=='off'?'😴 오늘은 쉬는 날이에요':'🎉 겨울방학 수비대가 끝났어요'}</div>
+  <div class="chip ${D.k=='coop'?'coop':D.k=='pre'?'pre':''}">${D.k=='coop'?'🤝 오늘은 수요일 협동판 날이에요 · 선생님이 협동방에서 시작해요':D.k=='pre'?'🌙 지금은 방학 전 미리보기 기간 · 각자 판과 협동판을 미리 해 볼 수 있어요':D.k=='solo'?'🏠 오늘은 각자 판 날 · 내 초소에서 한 판 (약 15~20분)':D.k=='off'?'😴 오늘은 쉬는 날이에요':'🎉 겨울방학 수비대가 끝났어요'}</div>
   <p class="foot">문제와 풀이는 학년별 교과 단원에 맞춰 만들었어요. 게임 속 사진은 위키미디어 공용의 자유 이용 사진이며, 사진 아래에 출처를 적었어요.</p>`;
   $('rs').onclick=()=>{ls.set('vg_role','s');boot()};
   $('rt').onclick=async()=>{const c=sessionStorage.getItem('vg_t');if(c){try{const cfg=await loadCfg(c);if(cfg){teacherScreen(c,cfg);return}}catch(e){}}loginScreen(true)}}
