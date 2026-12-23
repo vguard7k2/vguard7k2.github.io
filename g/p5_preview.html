@@ -1792,4 +1792,11 @@ function teacher(){show(`<h2>선생님 (미리보기)</h2><p class="note">이 �
  const g=id=>document.getElementById(id);
  g('t3').onclick=()=>{if(confirm('미리보기 기록을 지울까요?'))saveFB([]);teacher()};g('t0').onclick=showTitle;g('t5').onclick=()=>{SV.help=0;SV.hard=0;SV.easyN=0;SV.tough=0;SV.pf=0;saveSV();teacher()}}
 showTitle();
+
+/* 학생 게임 시간 잠금: 오전 9시 ~ 오후 2시만 (하던 판은 끝까지, 끝나면 잠김) */
+(function(){if(!window.TLOCK)return;const ok=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=540&&m<840};let L=null;
+ const chk=()=>{const busy=typeof S!='undefined'&&S&&S.state=='play';if(ok()||busy){if(L&&ok()){L.remove();L=null}return}if(L)return;
+  L=document.createElement('div');L.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,12,32,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 34px var(--sans,sans-serif)';
+  L.innerHTML='<div style="font-size:70px">🔒</div><div>지금은 게임 시간이 아니에요</div><div style="font-size:22px;font-weight:400;margin-top:12px;opacity:.85">오전 9시 ~ 오후 2시, 학교에서 만나요!</div>';document.body.appendChild(L)};
+ setInterval(chk,15000);setTimeout(chk,500)})();
 </script></body></html>

@@ -182,6 +182,8 @@ function pickScreen(code,cfg){
     $('again').onclick=()=>story(cfg);
     app.querySelectorAll('.post').forEach(b=>b.onclick=()=>{ask=b.dataset.k;draw()})};
   draw()}
+/* 학생 게임 시간: 오전 9시 ~ 오후 2시 (노트북 시계 기준) */
+const inHours=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=540&&m<840};
 function homeScreen(code,cfg){
   const sel=ls.get('vg_post'),i=POSTS.findIndex(p=>p.k==sel),D=dayInfo(),t=D.t;let unl=false;
   const T={pre:{m:'preview',c:'pre',b:'▶ 미리보기 각자 판',s:'내 초소에서 혼자 · 본게임 평일 한 판과 똑같아요 · 약 15~20분'},
@@ -189,10 +191,11 @@ function homeScreen(code,cfg){
     coop:{m:'coop',c:'coop',b:'🤝 협동판 들어가기',s:'친구들과 다 같이 · 선생님이 시작해요 · 약 40분'},
     off:{m:'release',c:'off',b:'본게임 열기',s:'오늘은 쉬는 날이에요 · 빠진 날 만회와 기록 보기'},
     end:{m:'release',c:'off',b:'본게임 열기',s:'내 기록과 점수를 볼 수 있어요'}}[D.k];
-  const draw=()=>{app.innerHTML=`<div class="me"><b>${esc(cfg.kids[i])} 초소</b><span>${i+1}번 초소 · ${POSTS[i].g}학년 문제</span></div>
-    <button class="today ${T.c}" id="go"><b>${T.b}</b><small>${T.s}</small></button>
-    ${D.k=='pre'?'<button class="today coop" id="pco"><b>🤝 협동판 미리보기</b><small>친구들과 다 같이 · 선생님이 시작해요 · 약 40분</small></button>':''}
-    ${D.k=='coop'?'<button class="alt" id="solo">협동이 안 될 때: 각자 판 열기 (선생님이 말할 때만)</button>':''}
+  const draw=()=>{const open=inHours();app.innerHTML=`<div class="me"><b>${esc(cfg.kids[i])} 초소</b><span>${i+1}번 초소 · ${POSTS[i].g}학년 문제</span></div>
+    ${open?'':'<div class="today off" style="cursor:default"><b>🔒 지금은 게임 시간이 아니에요</b><small>오전 9시 ~ 오후 2시, 학교에서 만나요!</small></div>'}
+    <button class="today ${T.c}" id="go" style="${open?'':'display:none'}"><b>${T.b}</b><small>${T.s}</small></button>
+    ${D.k=='pre'&&open?'<button class="today coop" id="pco"><b>🤝 협동판 미리보기</b><small>친구들과 다 같이 · 선생님이 시작해요 · 약 40분</small></button>':''}
+    ${D.k=='coop'&&open?'<button class="alt" id="solo">협동이 안 될 때: 각자 판 열기 (선생님이 말할 때만)</button>':''}
     <div class="err dk" id="err"></div>
     <div class="links"><button class="link dk" id="again">📖 이야기 다시 보기</button>${!LOCK?'<button class="link dk" id="chg">다른 이름 고르기</button>':unl?'':'<button class="link dk" id="unl" style="opacity:.6">🔒 선생님: 이름 바꾸기</button>'}</div>
     ${LOCK&&unl?'<div style="margin-top:10px;text-align:center"><input id="upw" type="password" placeholder="선생님 비밀번호" style="max-width:240px"> <button class="link dk" id="uok">이름 고정 풀기</button></div>':''}`;
@@ -203,7 +206,7 @@ function homeScreen(code,cfg){
     if($('chg'))$('chg').onclick=()=>{ls.set('vg_post','');pickScreen(code,cfg)};
     if($('unl'))$('unl').onclick=()=>{unl=true;draw();$('upw').focus()};
     if($('uok')){const go=async()=>{if(cfg.pin&&cfg.pin===await pinHash($('upw').value)){ls.set('vg_post','');pickScreen(code,cfg)}else $('err').textContent='비밀번호가 맞지 않아요.'};$('uok').onclick=go;$('upw').onkeydown=e=>{if(e.key=='Enter')go()}}};
-  draw()}
+  draw();const tw=setInterval(()=>{if(!document.getElementById('go')){clearInterval(tw);return}const o=inHours();if(o!=(document.getElementById('go').style.display!='none'))draw()},30000)}
 
 /* 4. 선생님 칸 */
 const DATES=(()=>{const r=[],d=new Date(2027,0,4);while(r.length<16){const w=d.getDay();if(w>0&&w<6)r.push(new Date(d));d.setDate(d.getDate()+1)}return r})();
@@ -268,7 +271,7 @@ function teacherScreen(code,cfg,msg,tab){
       try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'모두 내보냈어요. 아이 화면이 몇 초 안에 처음 화면으로 돌아가요.')}catch(e){$('err').textContent='내보내지 못했어요. 인터넷 연결을 확인해 주세요.'}};
     $('cclr').onclick=async()=>{const id=await docId(code)+'_coop',q=['p1','p2','p3','p4','p5'].map(k=>'updateMask.fieldPaths='+k).join('&'),f={};['p1','p2','p3','p4','p5'].forEach(k=>f[k]={stringValue:''});
       try{await fetch(FB.base+id+'?key='+FB.key+'&'+q,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:f})});teacherScreen(code,cfg,'협동방을 정리했어요.')}catch(e){$('err').textContent='정리하지 못했어요.'}}}
-  if(tab=='kids')app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{code,dev:$('dev').checked,day:$('day').value,sandbox:true}));
+  if(tab=='kids')app.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>launch(cfg,b.dataset.p,b.dataset.m,{code,tch:1,dev:$('dev').checked,day:$('day').value,sandbox:true}));
   if(tab=='set'){
     $('set').onclick=()=>setupScreen(code,cfg);
     $('tolearn').onclick=()=>{ls.set('vg_role','s');ls.set('vg_tcode','');ls.set('vg_tpin','');sessionStorage.removeItem('vg_t');location.reload()};
@@ -305,7 +308,7 @@ async function roomWatch(code,cfg){if(RW)clearInterval(RW);const id=await docId(
 
 /* 5. 게임 열기: 빈 이름표를 학교 설정으로 채움 */
 async function launch(cfg,post,mode,opt){
-  opt=opt||{};const E=$('err');if(E)E.textContent='게임을 불러오는 중… (처음에는 조금 걸려요)';
+  opt=opt||{};const E=$('err');const stu=!opt.tch&&!opt.sandbox&&!opt.spec&&!opt.dev&&!opt.day;if(stu&&!inHours()){if(E)E.textContent='지금은 게임 시간이 아니에요. (오전 9시 ~ 오후 2시)';return}if(E)E.textContent='게임을 불러오는 중… (처음에는 조금 걸려요)';
   let h;try{const r=await fetch('g/'+post+'_'+mode+'.html');if(!r.ok)throw 0;h=await r.text()}catch(e){if(E)E.textContent='게임을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
   let pre='';
   const T={PINH:cfg.pin||'',SC:cfg.school,SC0:cfg.school,H1:cfg.homes[0],H2:cfg.homes[1],H3:cfg.homes[2],H2S:cfg.homes[1].replace(/네$/,'')};
@@ -317,6 +320,7 @@ async function launch(cfg,post,mode,opt){
   if(mode=='coop'&&opt.code){const room=await docId(opt.code)+'_coop';pre+=`<script>var COOP=${JSON.stringify({base:FB.base,key:FB.key,room,me:opt.spec?'tv':post,spec:!!opt.spec,names:cfg.kids,school:cfg.school}).replace(/</g,'\\u003c')}<\/script>`}
   if(opt.day){const [y,m,d]=opt.day.split('-').map(Number);pre+=`<script>(function(){const R=Date,F=new R(${y},${m-1},${d},10,0).getTime()-R.now();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+F)}static now(){return R.now()+F}}window.Date=D})()<\/script>`}
   if(opt.dev)h=h.replace('</body>',`<script>window.DEVOK=1;setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'F9'})),400)<\/script></body>`);
+  if(stu)pre+='<script>window.TLOCK=1<\/script>';
   if(pre)h=h.replace('<head>','<head>'+pre);
   document.open();document.write(h);document.close()}
 

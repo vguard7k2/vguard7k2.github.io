@@ -1757,4 +1757,11 @@ function records(){let t='날짜\t점수\t실력\t속도\t수비\t시도\n';DATE
  [1,2,4,8,16].forEach(v=>{const b=document.createElement('button');b.textContent='×'+v;b.style.cssText='padding:4px 9px;border-radius:8px;border:0;background:#3a4a8c;color:#fff;cursor:pointer';b.onclick=()=>{SP=v;[...d.children].forEach(c=>c.style.background=c===b?'#ffc94a':'#3a4a8c');b.style.color=v==SP?'#222':'#fff';[...d.children].forEach(c=>c.style.color=c.style.background=='rgb(255, 201, 74)'?'#222':'#fff')};d.appendChild(b)});
  document.body.appendChild(d);const M=document.createElement('button');M.textContent='🏠 메인으로';M.style.cssText='position:fixed;left:8px;bottom:44px;z-index:99;display:none;padding:5px 12px;border-radius:8px;border:0;background:#2f9e57;color:#fff;font:15px sans-serif;cursor:pointer';M.onclick=()=>location.reload();document.body.appendChild(M);addEventListener('keydown',e=>{if(e.key=='F9'){e.preventDefault();if(!window.DEVOK)return;DEV=!DEV;d.style.display=DEV?'flex':'none';M.style.display=DEV?'block':'none';if(!DEV){SP=1;[...d.children].forEach((c,i)=>{c.style.background=i?'#3a4a8c':'#ffc94a';c.style.color=i?'#fff':'#222'})}const o=document.getElementById('over');if(S.state=='ready'&&o&&o.style.display=='flex')showTitle()}})})();
 showTitle();
+
+/* 학생 게임 시간 잠금: 오전 9시 ~ 오후 2시만 (하던 판은 끝까지, 끝나면 잠김) */
+(function(){if(!window.TLOCK)return;const ok=()=>{const d=new Date(),m=d.getHours()*60+d.getMinutes();return m>=540&&m<840};let L=null;
+ const chk=()=>{const busy=typeof S!='undefined'&&S&&S.state=='play';if(ok()||busy){if(L&&ok()){L.remove();L=null}return}if(L)return;
+  L=document.createElement('div');L.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,12,32,.96);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 34px var(--sans,sans-serif)';
+  L.innerHTML='<div style="font-size:70px">🔒</div><div>지금은 게임 시간이 아니에요</div><div style="font-size:22px;font-weight:400;margin-top:12px;opacity:.85">오전 9시 ~ 오후 2시, 학교에서 만나요!</div>';document.body.appendChild(L)};
+ setInterval(chk,15000);setTimeout(chk,500)})();
 </script></body></html>
