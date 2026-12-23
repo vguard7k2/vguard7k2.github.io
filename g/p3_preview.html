@@ -481,6 +481,12 @@ function imgPicto(names,vals,big){let b='';names.forEach((n,i)=>{const y=18+i*34
  for(let k=0;k<B;k++){b+=IC_(x+12,y+12,12,'#a5d6a7','#2e7d32',2);x+=28}for(let k=0;k<S;k++){b+=IC_(x+6,y+12,6,'#a5d6a7','#2e7d32',2);x+=16}});
  const y=22+names.length*34;b+=IC_(80,y+8,12,'#a5d6a7','#2e7d32',2)+IT_(100,y+8,13,`${big}그루`,{a:'start'})+IC_(170,y+8,6,'#a5d6a7','#2e7d32',2)+IT_(182,y+8,13,'1그루',{a:'start'});
  return ISV(300,y+26,b)}
+/* 그림그래프: 맨 위에 약속(큰 그림·작은 그림이 얼마인지), 아래에 줄마다 그림을 늘어놓아요 */
+function imgPicto2(rows,big,small,unit,col){col=col||['#ffcc80','#ef6c00'];const P=(x,y,r)=>IC_(x,y,r,col[0],col[1],2)+IC_(x,y-r*.25,r*.32,'#fff8e1',col[1],1.2);
+ let b=`<rect x="6" y="4" width="288" height="34" rx="10" fill="#fff8e1" stroke="#e0c080" stroke-width="1.5"/>`+IT_(20,21,14,'약속',{a:'start',c:'#a0522d'})+P(76,21,12)+IT_(94,21,14,`= ${big}${unit}`,{a:'start'})+P(186,21,6)+IT_(198,21,14,`= ${small}${unit}`,{a:'start'});
+ const w=Math.max(300,...rows.map(r=>84+r[1]*30+r[2]*17+10));
+ rows.forEach((r,i)=>{const y=58+i*38;b+=IL_(8,y-17,w-8,y-17,'#ddd',1)+IT_(70,y,15,r[0],{a:'end'});let x=80;for(let k=0;k<r[1];k++){b+=P(x+12,y,12);x+=30}for(let k=0;k<r[2];k++){b+=P(x+6,y+5,6);x+=17}});
+ return ISV(w,58+rows.length*38-10,b)}
 /* 4학년 */
 function imgProtractor(deg){const cx=150,cy=150,R=120;let b=`<path d="M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R},${cy} Z" fill="#fff8e1" stroke="#555" stroke-width="2"/>`;
  for(let a=0;a<=180;a+=10){const t=a*Math.PI/180,x1=cx+Math.cos(Math.PI-t)*R,y1=cy-Math.sin(Math.PI-t)*R,l=a%30?8:14;b+=IL_(x1,y1,cx+Math.cos(Math.PI-t)*(R-l),cy-Math.sin(Math.PI-t)*(R-l),'#555',a%30?1:2);if(a%30==0)b+=IT_(cx+Math.cos(Math.PI-t)*(R-28),cy-Math.sin(Math.PI-t)*(R-28),12,a,{c:'#555'})}
@@ -489,7 +495,7 @@ function imgProtractor(deg){const cx=150,cy=150,R=120;let b=`<path d="M${cx-R},$
 function imgBars(names,vals,unit,title){const H=130,x0=46,top=Math.ceil(Math.max(...vals)/unit/5)*5*unit||unit*5,lines=top/unit,bw=34;let b='';
  for(let k=0;k<=lines;k++){const y=10+H-k/lines*H;b+=IL_(x0,y,x0+names.length*56+10,y,k%5?'#ddd':'#bbb',1);if(k%5==0)b+=IT_(x0-6,y,11,k*unit,{a:'end'})}
  names.forEach((n,i)=>{const x=x0+14+i*56,h=vals[i]/top*H;b+=`<rect x="${x}" y="${10+H-h}" width="${bw}" height="${h}" fill="${IPAL[i%6]}" stroke="#333" stroke-width="1.5"/>`+IT_(x+bw/2,H+24,13,n)});
- b+=IL_(x0,10,x0,10+H,'#333',2)+IL_(x0,10+H,x0+names.length*56+10,10+H,'#333',2)+IT_(x0-30,4,11,`(${title})`,{a:'start'});return ISV(x0+names.length*56+20,H+50,`<g transform="translate(0,14)">${b}</g>`)}
+ b+=IL_(x0,10,x0,10+H,'#333',2)+IL_(x0,10+H,x0+names.length*56+10,10+H,'#333',2)+IT_(x0+8,-4,11,`(${title})`,{a:'start'});return ISV(x0+names.length*56+20,H+50,`<g transform="translate(0,14)">${b}</g>`)}
 function imgLine(times,vals,lo,hi){const H=130,x0=40,w=50;let b='';for(let v=lo;v<=hi;v++){const y=10+H-(v-lo)/(hi-lo)*H;b+=IL_(x0,y,x0+times.length*w,y,'#e0e0e0',1);if((v-lo)%2==0)b+=IT_(x0-6,y,11,v,{a:'end'})}
  const P=vals.map((v,i)=>[x0+w/2+i*w,10+H-(v-lo)/(hi-lo)*H]);b+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e53935" stroke-width="3"/>`+P.map(p=>IC_(p[0],p[1],4,'#e53935','#e53935')).join('');
  times.forEach((t,i)=>b+=IT_(x0+w/2+i*w,H+24,12,t));b+=IL_(x0,10,x0,10+H,'#333',2)+IL_(x0,10+H,x0+times.length*w,10+H,'#333',2)+IT_(x0-34,4,11,'(도)',{a:'start'});return ISV(x0+times.length*w+10,H+50,`<g transform="translate(0,14)">${b}</g>`)}

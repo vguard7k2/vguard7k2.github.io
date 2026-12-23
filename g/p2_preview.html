@@ -304,8 +304,8 @@ const QB={grade:4,ratio:{m:.62,e:.19,t:.19},tw:{국어:2,사회:1,과학:1},M:[
  ['1-4 평면도형의 이동',2,()=>pick([{q:'오른쪽을 가리키는 화살표(→)를<br>오른쪽으로 뒤집으면?',o:opts('왼쪽을 가리킨다',['오른쪽을 가리킨다','위쪽을 가리킨다','아래쪽을 가리킨다']),e:`오른쪽으로 뒤집으면 왼쪽과 오른쪽이 바뀌어요.<br>→ <b>왼쪽을 가리킨다</b>`},{q:'시계 방향으로 90°씩 4번 돌리면<br>도형은 어떻게 될까?',o:opts('처음과 같다',['뒤집힌다','거꾸로 된다','옆으로 눕는다']),e:`90° × 4 = 360°, 한 바퀴 돌아요.<br>→ <b>처음과 같다</b>`},{q:'시계 방향으로 270° 돌린 것과<br>같은 것은?',o:opts('시계 반대 방향으로 90°',['시계 방향으로 90°','시계 방향으로 180°','위쪽으로 뒤집기']),e:`시계 방향 270° + 시계 반대 방향 90° = 한 바퀴(360°)예요.<br>→ <b>시계 반대 방향으로 90°</b>`}])],
  /* 1-5 막대그래프 */
  ['1-5 막대그래프',0,()=>({q:'막대그래프에서 가장 긴 막대는<br>무엇을 나타낼까?',o:opts('가장 많은 것',['가장 적은 것','중간인 것','알 수 없다']),e:`막대가 길수록 수가 커요.<br>가장 긴 막대 → <b>가장 많은 것</b>`})],
- ['1-5 막대그래프',1,()=>{const u=pick([2,5,10]),n=ri(3,9);return num(`세로 눈금 한 칸이 ${u}명일 때<br>${n}칸인 막대는 몇 명?`,u*n,[n,u+n,u*(n+1)],`한 칸이 ${u}명이니까 ${n}칸은<br>${u} × ${n} = <b>${u*n}명</b>`)}],
- ['1-5 막대그래프',2,()=>{const u=pick([2,5]),a=ri(3,9),b=ri(2,a-1);return num(`눈금 한 칸이 ${u}명. 축구 ${a}칸, 야구 ${b}칸.<br>축구는 야구보다 몇 명 많을까?`,(a-b)*u,[a-b,(a+b)*u,(a-b)*u+u],`칸 수 차이: ${a} − ${b} = ${a-b}칸<br>${a-b}칸 × ${u}명 = <b>${(a-b)*u}명</b>`)}],
+ ['1-5 막대그래프',1,()=>{const u=pick([2,5,10]),n=ri(3,9),k=ri(0,2),N=['축구','피구','줄넘기'],v=N.map((_,j)=>j==k?n*u:ri(2,9)*u);return Object.assign(num(`막대그래프를 보고 ${N[k]}${ijo(N[k],'을','를')} 좋아하는 학생은<br>몇 명인지 구해 보세요. (세로 눈금 한 칸 = ${u}명)`,u*n,[n,u+n,u*(n+1)],`세로 눈금 한 칸이 ${u}명이에요.<br>${N[k]} 막대는 ${n}칸 → ${u} × ${n} = <b>${u*n}명</b>`),{img:imgBars(N,v,u,'명')})}],
+ ['1-5 막대그래프',2,()=>{const u=pick([2,5]),a=ri(3,9),b=ri(2,a-1);return Object.assign(num(`막대그래프를 보고 축구를 좋아하는 학생은<br>야구보다 몇 명 더 많은지 구해 보세요. (눈금 한 칸 = ${u}명)`,(a-b)*u,[a-b,(a+b)*u,(a-b)*u+u],`칸 수 차이: ${a} − ${b} = ${a-b}칸<br>${a-b}칸 × ${u}명 = <b>${(a-b)*u}명</b>`),{img:imgBars(['축구','야구'],[a*u,b*u],u,'명')})}],
  /* 1-6 규칙과 관계 */
  ['1-6 규칙과 관계',0,()=>{const s=ri(2,9),k=ri(2,9);return num(`${s}, ${s+k}, ${s+2*k}, ${s+3*k}, □<br>□는?`,s+4*k,[s+5*k,s+3*k+1,s+4*k+1],`${k}씩 커지는 규칙이에요.<br>${s+3*k} + ${k} = <b>${s+4*k}</b>`)}],
  ['1-6 규칙과 관계',1,()=>{const s=ri(2,5),k=pick([2,3]);return num(`${s}, ${s*k}, ${s*k*k}, □<br>□는?`,s*k**3,[s*k*k+s*k,s*k*k*2,s*k**3+k],`앞의 수에 ${k}${eul(k)} 곱하는 규칙이에요.<br>${s*k*k} × ${k} = <b>${s*k**3}</b>`)}],
@@ -340,7 +340,7 @@ const QB={grade:4,ratio:{m:.62,e:.19,t:.19},tw:{국어:2,사회:1,과학:1},M:[
 /* 2-6 꺾은선그래프 */
  ['2-6 꺾은선그래프',0,()=>pick([{q:'시간에 따라 변하는 모습을<br>나타내기 좋은 그래프는?',o:opts('꺾은선그래프',['막대그래프','그림그래프','표']),e:`시간에 따라 변하는 모습 → <b>꺾은선그래프</b><br>크기 비교는 막대그래프!`},{q:'꺾은선그래프에서 선이 오른쪽 위로<br>올라가면 값은?',o:opts('늘어난다',['줄어든다','그대로다','없어진다']),e:`선이 오른쪽 위로 올라가면 값이 <b>늘어나요</b>.`}])],
  ['2-6 꺾은선그래프',1,()=>({q:'꺾은선그래프에서 필요 없는 부분을<br>줄여 그릴 때 쓰는 선은?',o:opts('물결선',['점선','눈금선','대각선']),e:`필요 없는 부분을 줄여 그릴 때는 <b>물결선</b>(≈)을 써요.`})],
- ['2-6 꺾은선그래프',2,()=>{const t=[ri(8,12)];for(let i=0;i<3;i++)t.push(t[i]+ri(1,6));const d=t.slice(1).map((v,i)=>v-t[i]),m=d.indexOf(Math.max(...d)),h=['9시','10시','11시','12시'];if(d.filter(x=>x==d[m]).length>1)t[m+1]+=1;const d2=t.slice(1).map((v,i)=>v-t[i]),m2=d2.indexOf(Math.max(...d2));return{q:`기온: ${h.map((x,i)=>x+' '+t[i]+'도').join(', ')}.<br>기온이 가장 많이 오른 때는?`,o:opts(`${h[m2]}~${h[m2+1]}`,[0,1,2].filter(i=>i!=m2).map(i=>`${h[i]}~${h[i+1]}`).concat(['변화 없음'])),e:`구간마다 오른 만큼을 비교해요.<br>${[0,1,2].map(i=>`${h[i]}~${h[i+1]}: ${d2[i]}도`).join(', ')}<br>가장 많이 오른 때 → <b>${h[m2]}~${h[m2+1]}</b>`}}],
+ ['2-6 꺾은선그래프',2,()=>{const t=[ri(8,12)];for(let i=0;i<3;i++)t.push(t[i]+ri(1,6));const d=t.slice(1).map((v,i)=>v-t[i]),m=d.indexOf(Math.max(...d)),h=['9시','10시','11시','12시'];if(d.filter(x=>x==d[m]).length>1)t[m+1]+=1;const d2=t.slice(1).map((v,i)=>v-t[i]),m2=d2.indexOf(Math.max(...d2));return{img:imgLine(h,t,Math.min(...t)-1-((Math.min(...t)-1)%2),Math.max(...t)+1),q:`꺾은선그래프를 보고<br>기온이 가장 많이 오른 때를 골라 보세요.`,o:opts(`${h[m2]}~${h[m2+1]}`,[0,1,2].filter(i=>i!=m2).map(i=>`${h[i]}~${h[i+1]}`).concat(['변화 없음'])),e:`구간마다 오른 만큼을 비교해요.<br>${[0,1,2].map(i=>`${h[i]}~${h[i+1]}: ${d2[i]}도`).join(', ')}<br>가장 많이 오른 때 → <b>${h[m2]}~${h[m2+1]}</b>`}}],
  ['2-6 꺾은선그래프',2,()=>{const a=ri(12,30),b=a+ri(3,15);return num(`꺾은선그래프에서 키가 3월 ${a}cm,<br>6월 ${b}cm일 때 몇 cm 자랐을까?`,b-a,[a+b,b,b-a+1],`자란 키 = 나중 키 − 처음 키<br>${b} − ${a} = <b>${b-a}cm</b>`)}]
 ],
 E:[
@@ -548,6 +548,12 @@ function imgPicto(names,vals,big){let b='';names.forEach((n,i)=>{const y=18+i*34
  for(let k=0;k<B;k++){b+=IC_(x+12,y+12,12,'#a5d6a7','#2e7d32',2);x+=28}for(let k=0;k<S;k++){b+=IC_(x+6,y+12,6,'#a5d6a7','#2e7d32',2);x+=16}});
  const y=22+names.length*34;b+=IC_(80,y+8,12,'#a5d6a7','#2e7d32',2)+IT_(100,y+8,13,`${big}그루`,{a:'start'})+IC_(170,y+8,6,'#a5d6a7','#2e7d32',2)+IT_(182,y+8,13,'1그루',{a:'start'});
  return ISV(300,y+26,b)}
+/* 그림그래프: 맨 위에 약속(큰 그림·작은 그림이 얼마인지), 아래에 줄마다 그림을 늘어놓아요 */
+function imgPicto2(rows,big,small,unit,col){col=col||['#ffcc80','#ef6c00'];const P=(x,y,r)=>IC_(x,y,r,col[0],col[1],2)+IC_(x,y-r*.25,r*.32,'#fff8e1',col[1],1.2);
+ let b=`<rect x="6" y="4" width="288" height="34" rx="10" fill="#fff8e1" stroke="#e0c080" stroke-width="1.5"/>`+IT_(20,21,14,'약속',{a:'start',c:'#a0522d'})+P(76,21,12)+IT_(94,21,14,`= ${big}${unit}`,{a:'start'})+P(186,21,6)+IT_(198,21,14,`= ${small}${unit}`,{a:'start'});
+ const w=Math.max(300,...rows.map(r=>84+r[1]*30+r[2]*17+10));
+ rows.forEach((r,i)=>{const y=58+i*38;b+=IL_(8,y-17,w-8,y-17,'#ddd',1)+IT_(70,y,15,r[0],{a:'end'});let x=80;for(let k=0;k<r[1];k++){b+=P(x+12,y,12);x+=30}for(let k=0;k<r[2];k++){b+=P(x+6,y+5,6);x+=17}});
+ return ISV(w,58+rows.length*38-10,b)}
 /* 4학년 */
 function imgProtractor(deg){const cx=150,cy=150,R=120;let b=`<path d="M${cx-R},${cy} A${R},${R} 0 0 1 ${cx+R},${cy} Z" fill="#fff8e1" stroke="#555" stroke-width="2"/>`;
  for(let a=0;a<=180;a+=10){const t=a*Math.PI/180,x1=cx+Math.cos(Math.PI-t)*R,y1=cy-Math.sin(Math.PI-t)*R,l=a%30?8:14;b+=IL_(x1,y1,cx+Math.cos(Math.PI-t)*(R-l),cy-Math.sin(Math.PI-t)*(R-l),'#555',a%30?1:2);if(a%30==0)b+=IT_(cx+Math.cos(Math.PI-t)*(R-28),cy-Math.sin(Math.PI-t)*(R-28),12,a,{c:'#555'})}
@@ -556,7 +562,7 @@ function imgProtractor(deg){const cx=150,cy=150,R=120;let b=`<path d="M${cx-R},$
 function imgBars(names,vals,unit,title){const H=130,x0=46,top=Math.ceil(Math.max(...vals)/unit/5)*5*unit||unit*5,lines=top/unit,bw=34;let b='';
  for(let k=0;k<=lines;k++){const y=10+H-k/lines*H;b+=IL_(x0,y,x0+names.length*56+10,y,k%5?'#ddd':'#bbb',1);if(k%5==0)b+=IT_(x0-6,y,11,k*unit,{a:'end'})}
  names.forEach((n,i)=>{const x=x0+14+i*56,h=vals[i]/top*H;b+=`<rect x="${x}" y="${10+H-h}" width="${bw}" height="${h}" fill="${IPAL[i%6]}" stroke="#333" stroke-width="1.5"/>`+IT_(x+bw/2,H+24,13,n)});
- b+=IL_(x0,10,x0,10+H,'#333',2)+IL_(x0,10+H,x0+names.length*56+10,10+H,'#333',2)+IT_(x0-30,4,11,`(${title})`,{a:'start'});return ISV(x0+names.length*56+20,H+50,`<g transform="translate(0,14)">${b}</g>`)}
+ b+=IL_(x0,10,x0,10+H,'#333',2)+IL_(x0,10+H,x0+names.length*56+10,10+H,'#333',2)+IT_(x0+8,-4,11,`(${title})`,{a:'start'});return ISV(x0+names.length*56+20,H+50,`<g transform="translate(0,14)">${b}</g>`)}
 function imgLine(times,vals,lo,hi){const H=130,x0=40,w=50;let b='';for(let v=lo;v<=hi;v++){const y=10+H-(v-lo)/(hi-lo)*H;b+=IL_(x0,y,x0+times.length*w,y,'#e0e0e0',1);if((v-lo)%2==0)b+=IT_(x0-6,y,11,v,{a:'end'})}
  const P=vals.map((v,i)=>[x0+w/2+i*w,10+H-(v-lo)/(hi-lo)*H]);b+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e53935" stroke-width="3"/>`+P.map(p=>IC_(p[0],p[1],4,'#e53935','#e53935')).join('');
  times.forEach((t,i)=>b+=IT_(x0+w/2+i*w,H+24,12,t));b+=IL_(x0,10,x0,10+H,'#333',2)+IL_(x0,10+H,x0+times.length*w,10+H,'#333',2)+IT_(x0-34,4,11,'(도)',{a:'start'});return ISV(x0+times.length*w+10,H+50,`<g transform="translate(0,14)">${b}</g>`)}
