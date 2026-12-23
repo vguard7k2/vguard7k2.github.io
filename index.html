@@ -237,6 +237,7 @@ function teacherScreen(code,cfg,msg,tab){
   if(tab=='today')body=`<div class="tday"><b>${dlabel(D.t)}</b>${DAYTXT[D.k]}${D.k=='coop'?' — 아이들이 협동판에서 「준비!」를 누르면 아래에 초록으로 표시돼요. 준비한 아이들로 시작해요.':D.k=='pre'?' — 아이들은 미리보기 한 판을 해요. 협동판을 시험해 보려면 아래 협동방을 쓰세요.':' — 아이들은 각자 판을 해요. 협동방은 필요할 때만 쓰세요.'}</div>
    <div class="card">${M}<div class="sec"><h3>🤝 협동방</h3>
    <div class="room" id="room"><p class="note">불러오는 중…</p></div>
+   <button class="go" id="spec" style="background:#b0407a;box-shadow:0 5px 0 #6a1f48;margin-top:6px">👀 협동판 관전하기 (교실 큰 화면)</button><p class="note" style="text-align:center">관전 화면은 보기만 해요. 시작·내보내기는 이 선생님 칸(휴대폰 등)에서 해요.</p>
    <button class="go" id="cstart" disabled>▶ 시작</button><p class="note" id="rnote" style="text-align:center"></p>
    <button class="warn" id="ckick" style="background:#8a2f2f">🚪 모두 내보내기 (협동판을 끝내고 처음 화면으로)</button>
    <button class="warn" id="cclr" style="background:#3a4a8c">협동방 정리하기 (나간 친구 표시 지우기)</button>
@@ -260,6 +261,7 @@ function teacherScreen(code,cfg,msg,tab){
   app.innerHTML=`<h2 class="q">선생님 칸 · ${esc(cfg.school)}</h2>`+tabs+body;
   app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>teacherScreen(code,cfg,'',b.dataset.t));
   if(tab=='today'){roomWatch(code,cfg);
+    $('spec').onclick=()=>launch(cfg,'p1','coop',{code,spec:true});
     let kArm=false;$('ckick').onclick=async()=>{if(!kArm){kArm=true;$('ckick').textContent='정말 모두 내보낼까요? 한 번 더 누르세요';$('rnote').textContent='협동판에 있는 아이들이 모두 처음 화면으로 돌아가요. 하던 판은 기록 없이 끝나요.';return}
       const id=await docId(code)+'_coop',K=['p1','p2','p3','p4','p5'],o={kick:String(Date.now()),ct2:''};K.forEach(k=>o[k]='');
       const q=Object.keys(o).map(k=>'updateMask.fieldPaths='+k).join('&'),f={};for(const k in o)f[k]={stringValue:o[k]};
@@ -311,7 +313,7 @@ async function launch(cfg,post,mode,opt){
   const js=v=>String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"').replace(/`/g,'\\`').replace(/\$\{/g,'$\\{').replace(/</g,'\\x3c');
   h=h.replace(/@@([A-Z0-9]+)@@/g,(m,k)=>k in T?js(T[k]):'');
   if(opt.sandbox)h=h.replace(/_village_/g,'_village_tch_');
-  if(mode=='coop'&&opt.code){const room=await docId(opt.code)+'_coop';pre+=`<script>var COOP=${JSON.stringify({base:FB.base,key:FB.key,room,me:post,names:cfg.kids,school:cfg.school}).replace(/</g,'\\u003c')}<\/script>`}
+  if(mode=='coop'&&opt.code){const room=await docId(opt.code)+'_coop';pre+=`<script>var COOP=${JSON.stringify({base:FB.base,key:FB.key,room,me:opt.spec?'tv':post,spec:!!opt.spec,names:cfg.kids,school:cfg.school}).replace(/</g,'\\u003c')}<\/script>`}
   if(opt.day){const [y,m,d]=opt.day.split('-').map(Number);pre+=`<script>(function(){const R=Date,F=new R(${y},${m-1},${d},10,0).getTime()-R.now();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+F)}static now(){return R.now()+F}}window.Date=D})()<\/script>`}
   if(opt.dev)h=h.replace('</body>',`<script>setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'F9'})),400)<\/script></body>`);
   if(pre)h=h.replace('<head>','<head>'+pre);

@@ -1762,6 +1762,7 @@ async function coTick(){if(!CO||GONE||coBusy&&performance.now()-coBusy<9000)retu
   lastR=CTL.r;
   if(PH==3)hostCheck();
   if(PH==3&&CT2&&CT2.r==myR)enterAct2();
+  if(SPEC){specTick();return}
   await coSet({[CO.me]:JSON.stringify(myState())});
   drawTeam();if(PH==0)drawLobby();if(PH==3)drawWait();if(PH==5)drawTeamResult()}
  catch(e){const n=document.getElementById('cnote');if(n)n.textContent='연결이 잠깐 끊겼어요. 다시 잇는 중…'}
@@ -2101,4 +2102,29 @@ const wban=document.createElement('div');wban.style.cssText='position:absolute;l
 setInterval(()=>{const on=PH==4&&!CUT&&simOn&&S.state=='play'&&CSTEP*DT<A2W[0].at;wban.style.display=on?'block':'none';
  if(on)wban.textContent=`⏳ 좀비가 오기까지 ${Math.ceil(A2W[0].at-CSTEP*DT)}초! 학교 둘레에 타워를 지어요`;window.A2ART=PH==4||PH==5},200);
 function repaintA2(){if(repaintA2.done)return;repaintA2.done=1;window.A2ART=true;try{sd=11;sd3=7;sd4=5;sd5=23;paintArt()}catch(e){console.warn(e)}}
+
+/* ===== 👀 선생님 관전 (교실 큰 화면) =====
+   방 문서를 읽기만 하고 아무것도 쓰지 않아요. 대기실·1막은 아이별 현황판, 2막은 같은 사건으로 같은 전투를 계산해 그대로 보여 줘요 */
+var SPEC=!!(CO&&CO.spec);
+const SST={in:['들어옴','#9aa7d8'],ready:['준비 완료','#2f9e57'],a1:['1막 싸우는 중','#d9402f'],w:['1막 끝 · 친구 응원','#ffc94a'],a2:['학교 결전','#b0407a'],done:['끝','#9aa7d8']};
+function specTick(){if(PH==6){if(CTL.r>myR)myR=CTL.r;if(CT2&&CT2.r==CTL.r&&CTL.r){myR=CT2.r;document.getElementById('wrap').classList.remove('cover');enterAct2();return}specDraw()}
+ if(PH==5&&CTL.r>myR){const b=document.getElementById('spagain');if(b)b.textContent='▶ 새 판이 시작됐어요 · 다시 관전하기'}}
+function specDraw(){const ids=CTL.r&&CTL.ids?CTL.ids:CK.filter(k=>TEAM[k]);const a1=CTL.r&&CTL.at?CTL.at+6000+A1MIN*60000:0,left=a1?Math.max(0,Math.ceil((a1-sNow())/1000)):0;
+ const head=!CTL.r?'대기실 · 아이들이 「준비!」를 누르면 선생님 칸에서 시작해요':left>0?`1막 진행 중 · 남은 시간 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'1막이 끝났어요 · 곧 학교 결전이 시작돼요';
+ const card=k=>{const v=TEAM[k],on=chgT[k]&&performance.now()-chgT[k]<12000,s=v?SST[v.st]||['?','#999']:['아직 안 들어옴','#666'];const n=v?(v.ok||0)+(v.no||0):0,acc=n?Math.round((v.ok||0)/n*100):null,hp=v?Math.max(0,Math.min(100,v.hp||0)):0;
+  return `<div style="background:rgba(255,255,255,.07);border:3px solid ${PCOL[k]};border-radius:18px;padding:14px 16px;text-align:left;opacity:${v&&on?1:.55}">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font:30px var(--sans);color:${PCOL[k]}">${nm(k)}</b><span style="background:${s[1]};color:#111;border-radius:999px;padding:3px 12px;font-size:17px">${s[0]}</span></div>
+  ${v&&(v.st=='a1'||v.st=='w')?`<div style="margin:10px 0 4px;font-size:17px">초소 체력 ${Math.round(hp)}%</div><div style="height:14px;background:#333;border-radius:7px;overflow:hidden"><div style="width:${hp}%;height:100%;background:${hp>50?'#2f9e57':hp>25?'#ffc94a':'#e8503f'}"></div></div>`:''}
+  <div style="margin-top:8px;font-size:18px;line-height:1.6">${v&&v.st=='a1'?`단계 ${Math.min(7,v.w||0)}/7 · `:''}${acc!=null?`정답 ${v.ok}/${n} (${acc}%)`:'아직 푼 문제 없음'}${v&&v.k?` · 처치 ${v.k}`:''}${v&&v.a1!=null?`<br>1막 ${v.a1?'✔ 성공':'✘ 실패'}`:''}${v&&!on?'<br>⚠ 연결이 끊긴 것 같아요':''}</div></div>`};
+ show(`<h1 style="font-size:40px">👀 협동판 관전 · ${SCHN()}</h1><p class="note" style="font-size:24px;color:#ffe3a1;margin:6px 0 16px">${head}</p>
+ <div style="display:grid;grid-template-columns:repeat(${Math.min(3,Math.max(1,ids.length))},minmax(230px,1fr));gap:14px;max-width:1100px;margin:0 auto">${ids.map(card).join('')||'<p class="note">아직 들어온 친구가 없어요</p>'}</div>
+ <p class="note" style="margin-top:16px">이 화면은 보기만 해요. 학교 결전이 시작되면 자동으로 전투 화면으로 바뀌어요.</p>`)}
+if(SPEC){
+ const st=document.createElement('style');st.textContent='#acts,#coin,#nq,#menu,#tm,#padbtn{display:none!important}#specb{position:absolute;left:14px;top:62px;z-index:6;background:rgba(176,64,122,.9);color:#fff;border-radius:999px;padding:6px 16px;font:18px var(--sans);pointer-events:none}';document.head.appendChild(st);
+ {const b=document.createElement('div');b.id='specb';b.textContent='👀 선생님 관전 중';document.getElementById('wrap').appendChild(b)}
+ openQ=function(){};openMenu=function(){};emit=function(){};cv.onclick=null;
+ showTitle=function(){document.getElementById('wrap').classList.add('cover');PH=6;specDraw()};
+ showTitle();
+ const _dtr=drawTeamResult;drawTeamResult=function(){_dtr();const el=document.getElementById('tres');if(el&&!document.getElementById('spagain'))el.insertAdjacentHTML('afterend','<button class="go" id="spagain" onclick="location.reload()">처음 화면으로</button>')};
+}
 </script></body></html>
