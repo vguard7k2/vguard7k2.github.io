@@ -237,8 +237,8 @@ function teacherScreen(code,cfg,msg,tab){
   if(tab=='today')body=`<div class="tday"><b>${dlabel(D.t)}</b>${DAYTXT[D.k]}${D.k=='coop'?' — 아이들이 협동판에서 「준비!」를 누르면 아래에 초록으로 표시돼요. 준비한 아이들로 시작해요.':D.k=='pre'?' — 아이들은 미리보기 한 판을 해요. 협동판을 시험해 보려면 아래 협동방을 쓰세요.':' — 아이들은 각자 판을 해요. 협동방은 필요할 때만 쓰세요.'}</div>
    <div class="card">${M}<div class="sec"><h3>🤝 협동방</h3>
    <div class="room" id="room"><p class="note">불러오는 중…</p></div>
-   <button class="go" id="spec" style="background:#b0407a;box-shadow:0 5px 0 #6a1f48;margin-top:6px">👀 협동판 관전하기 (교실 큰 화면)</button><p class="note" style="text-align:center">관전 화면은 보기만 해요. 시작·내보내기는 이 선생님 칸(휴대폰 등)에서 해요.</p>
    <button class="go" id="cstart" disabled>▶ 시작</button><p class="note" id="rnote" style="text-align:center"></p>
+   <button class="go" id="spec" style="background:#b0407a;box-shadow:0 5px 0 #6a1f48;margin-top:2px">👀 협동판 관전하기 (교실 큰 화면)</button><p class="note" style="text-align:center">관전 화면은 보기만 해요. 시작·내보내기는 이 선생님 칸(휴대폰 등)에서 해요.</p>
    <button class="warn" id="ckick" style="background:#8a2f2f">🚪 모두 내보내기 (협동판을 끝내고 처음 화면으로)</button>
    <button class="warn" id="cclr" style="background:#3a4a8c">협동방 정리하기 (나간 친구 표시 지우기)</button>
    <p class="note">선생님 칸에서 연 협동판도 같은 방에 들어가요(그 아이 초소 자리를 차지해요).</p></div>
@@ -297,8 +297,9 @@ async function roomWatch(code,cfg){if(RW)clearInterval(RW);const id=await docId(
    $('room').querySelectorAll('.ab').forEach(b=>b.onclick=async()=>{const k=b.dataset.k,a=abs.includes(k)?abs.filter(x=>x!=k):[...abs,k];await put({abs:JSON.stringify(a)});tick()});
    const rd=K.filter(k=>on(k)&&P[k].st=='ready'&&!abs.includes(k)),playing=K.some(k=>on(k)&&['a1','w','a2'].includes(P[k].st)&&P[k].r==ctl.r);
    const btn=$('cstart');btn.disabled=!rd.length;btn.textContent=rd.length?`▶ 시작 (${rd.length}명)`:'▶ 시작';
+   {const sp=$('spec');if(sp){sp.textContent=playing?'👀 지금 협동판 관전하기 (교실 큰 화면)':'👀 협동판 관전하기 (교실 큰 화면)';sp.style.fontSize=playing?'26px':'';sp.style.padding=playing?'16px':''}}
    $('rnote').textContent=playing?`지금 ${ctl.r}판 진행 중${ct2&&ct2.r==ctl.r?' · 2막 학교 결전':''}. 끝난 아이들이 다시 준비하면 다음 판을 시작할 수 있어요.`:rd.length?'준비한 아이들로 시작할 수 있어요.':'아이들이 「준비!」를 누르길 기다려요.';
-   btn.onclick=async()=>{btn.disabled=true;const r=Math.max(ctl.r||0,...K.map(k=>P[k]&&P[k].r||0))+1;await put({ctl:JSON.stringify({r,ids:rd,at:Date.now()}),ct2:''});$('rnote').textContent=`${r}판 시작! (${rd.map(k=>cfg.kids[K.indexOf(k)]).join(', ')})`;setTimeout(tick,800)};
+   btn.onclick=async()=>{btn.disabled=true;const r=Math.max(ctl.r||0,...K.map(k=>P[k]&&P[k].r||0))+1;await put({ctl:JSON.stringify({r,ids:rd,at:Date.now()}),ct2:''});$('rnote').textContent=`${r}판 시작! (${rd.map(k=>cfg.kids[K.indexOf(k)]).join(', ')}) · 아래 「관전하기」로 볼 수 있어요`;setTimeout(tick,800)};
    busy=false};
   tick();RW=setInterval(tick,2000)}
 
