@@ -316,7 +316,7 @@ async function launch(cfg,post,mode,opt){
   if(opt.sandbox)h=h.replace(/_village_/g,'_village_tch_');
   if(mode=='coop'&&opt.code){const room=await docId(opt.code)+'_coop';pre+=`<script>var COOP=${JSON.stringify({base:FB.base,key:FB.key,room,me:opt.spec?'tv':post,spec:!!opt.spec,names:cfg.kids,school:cfg.school}).replace(/</g,'\\u003c')}<\/script>`}
   if(opt.day){const [y,m,d]=opt.day.split('-').map(Number);pre+=`<script>(function(){const R=Date,F=new R(${y},${m-1},${d},10,0).getTime()-R.now();class D extends R{constructor(...a){a.length?super(...a):super(R.now()+F)}static now(){return R.now()+F}}window.Date=D})()<\/script>`}
-  if(opt.dev)h=h.replace('</body>',`<script>setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'F9'})),400)<\/script></body>`);
+  if(opt.dev)h=h.replace('</body>',`<script>window.DEVOK=1;setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:'F9'})),400)<\/script></body>`);
   if(pre)h=h.replace('<head>','<head>'+pre);
   document.open();document.write(h);document.close()}
 
