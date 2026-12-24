@@ -1734,7 +1734,7 @@ let TEAM={},CTL={r:0},CT2=null,ABS=[],myR=0,lastR=null,seenT={},chgT={},coBusy=0
 const online=k=>k==CO.me||(chgT[k]&&performance.now()-chgT[k]<12000);
 const inRound=k=>{const v=k==CO.me?{r:myR}:TEAM[k];return v&&v.r==myR&&CTL.ids&&CTL.ids.includes(k)};
 function myState(){const st=PH==0?(ready?'ready':'in'):PH==1?'a1':PH==3?'w':PH==4?'a2':'done';
- return {r:myR,st,hp:Math.round(S.hp),k:S.kills+(S.kills0||0),ok:S.ok,no:S.no,w:S.wave+1,u:S.ult?1:0,sc:a1Res?a1Res.t:0,a1:a1Res?(a1Res.ok?1:0):null,dn:a1Res?a1Res.at:0,t:Date.now(),sid:SID,s0:S0}}
+ return {r:myR,st,hp:Math.round(S.hp),k:S.kills+(S.kills0||0),ok:S.ok,no:S.no,w:S.wave+1,u:S.ult?1:0,mo:Math.round(PH==1?S.money+towVal():S.money||0),sc:a1Res?a1Res.t:0,a1:a1Res?(a1Res.ok?1:0):null,dn:a1Res?a1Res.at:0,t:Date.now(),sid:SID,s0:S0}}
 async function coTick(){if(!CO||GONE||coBusy&&performance.now()-coBusy<9000)return;coBusy=performance.now();
  try{const d=await coGet();
   try{const c=JSON.parse(d.ctl||'{"r":0}');if(!(c.r<CTL.r))CTL=c}catch(e){}
@@ -1752,7 +1752,7 @@ async function coTick(){if(!CO||GONE||coBusy&&performance.now()-coBusy<9000)retu
    SPSeen[f]=c}
   {let v=null;try{v=d[CO.me]?JSON.parse(d[CO.me]):null}catch(e){}if(v&&v.sid&&v.sid!==SID&&(v.s0||0)>S0){gone();return}}
   {const kk=d.kick||'';if(firstSync)KICK0=kk;else if(kk&&kk!==KICK0){kickOut();return}}
-  if(firstSync){firstSync=false;if(!myR)myR=CTL.r}
+  if(firstSync){firstSync=false;let mv=null;try{mv=d[CO.me]?JSON.parse(d[CO.me]):null}catch(e){}if(!myR)myR=CTL.r;if(canRejoin(mv)){rejoin(mv);return}}
   else if(PH==0&&ready&&CTL.r>myR&&CTL.r!=lastR&&CTL.ids&&CTL.ids.includes(CO.me)&&!cdT)countdown();
   lastR=CTL.r;
   if(PH==3)hostCheck();
@@ -1812,8 +1812,19 @@ function mkA1(){return NORMALW.map((w,i,a)=>{const last=i==a.length-1,l={};for(c
  return Object.assign({},w,{at:i?Math.round(w.at*A1K):w.at,dur:last?50:w.dur?Math.round(w.dur*A1K):w.dur,rush:Math.round(w.rush*A1C),l},last?{n:'대왕 냄비머리와 마지막 떼',tip:'마지막 대왕 냄비머리! 1막 끝까지 버텨요!'}:{})})}
 function startAct1(){PH=1;if(repaintA2.done){window.A2ART=false;repaintA2.done=0;try{sd=11;sd3=7;sd4=5;sd5=23;paintArt()}catch(e){}}myR=CTL.r;a1Res=null;SPSeen={};SENT={};ultSent={};tokens=0;MYEV=[];CT2=null;
  BDMG=20;BTOW=3;BPUSH=[180,400];BRAGE_N=2;CNTK=1.5;STUNT=3;PRM=1;UCM=1;DMM=1;RGM=1;MAXLV=4;CUR=1;MK=false;HELP=0;STG=1.55;FEW=false;setMode(false,false);WAVES.length=0;WAVES.push(...mkA1());LIMIT=A1MIN*60;
- {const c=CTL.at?CTL.at+6000:0;A1END=(c&&Math.abs(c-sNow())<90000?c:sNow())+A1MIN*60000}
- RVW=[];reset();S.money=260;rvGive();begin();say(`🤝 협동 1막! ${A1MIN}분 동안 내 초소를 지켜요`,5);coTick()}
+ {const c=CTL.at?CTL.at+6000:0;A1END=(c&&(REJ||Math.abs(c-sNow())<90000)?c:sNow())+A1MIN*60000}
+ RVW=[];reset();S.money=260;rvGive();begin();
+ if(REJ){const v=REJ;REJ=null;const el=Math.max(0,(sNow()-(A1END-A1MIN*60000))/1000);S.real=el;let wi=-1;WAVES.forEach((w,i)=>{if(w.at<=el)wi=i});S.wave=wi-1;
+  S.money=Math.max(260,v.mo||0);S.hp=v.hp>0?v.hp:40;S.ok=v.ok||0;S.no=v.no||0;S.kills0=v.k||0;say('🔌 다시 들어왔어요! 남은 1막을 이어서 지켜요 (지었던 타워 값은 돈으로 돌려받았어요)',6)}
+ else say(`🤝 협동 1막! ${A1MIN}분 동안 내 초소를 지켜요`,5);coTick()}
+/* 튕겼다가 다시 들어오기: 방에 남아 있는 내 상태를 보고 이어서 */
+var REJ=null;
+function towVal(){let v=0;for(const w of Object.values(S.towers||{})){if(!w||!TW[w.k])continue;v+=TW[w.k].cost;for(let l=1;l<w.lv;l++)v+=Math.round((window.UCM||1)*TW[w.k].cost*[1.5,2,2.5,3.75,7.5][l-1])}return v}
+function canRejoin(v){return !SPEC&&v&&CTL.r&&v.r==CTL.r&&CTL.ids&&CTL.ids.includes(CO.me)&&['a1','w','a2'].includes(v.st)&&v.sid!==SID&&CTL.at&&sNow()-CTL.at<55*60000}
+function rejoin(v){myR=CTL.r;a1Res=v.a1!=null?{ok:v.a1==1,t:v.sc||0,at:v.dn||sNow()}:null;S.ok=v.ok||0;S.no=v.no||0;S.kills0=v.k||0;tokens=0;
+ if(CT2&&CT2.r==CTL.r){if(!a1Res)a1Res={ok:false,t:0,at:sNow()};PH=3;S.money=260;enterAct2();if(v.st=='a2'&&v.mo!=null)S.money=v.mo;S.ok=v.ok||0;S.no=v.no||0;say('🔌 다시 들어왔어요! 학교 결전을 이어서 해요',5);return}
+ if(v.st=='a1'&&sNow()<CTL.at+6000+A1MIN*60000-5000){REJ=v;startAct1();return}
+ if(!a1Res)a1Res={ok:false,t:0,at:sNow()};S.money=Math.max(260,v.mo||0);S.state='end';enterWait();say('🔌 다시 들어왔어요! 친구들을 응원해요',5)}
 /* ---------- 결과 가로채기 ---------- */
 const _res=result;
 result=function(){
