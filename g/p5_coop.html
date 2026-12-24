@@ -2048,16 +2048,17 @@ setInterval(()=>{const t=PH==4&&A2&&A2.tc&&S.state=='play'&&!S.catching?A2.tc:nu
   const re=document.getElementById('tcre');if(re)re.onclick=e=>{e.stopPropagation();tcOpenQ(t,left)};
   if(tcOpen!=t.n&&me&&!done&&left>2)tcOpenQ(t,left)}
  else{tcb.style.display='none';if(S.q&&S.q.k=='tc'&&!S.q.done)closeQ()}},150);
-/* 💥 팀 필살기: 학교 위에 말풍선 하나 (「n명의 파워!」) */
-{const st=document.createElement('style');st.textContent=`@keyframes tcpop{0%{transform:translate(-50%,-100%) scale(.4);opacity:0}12%{transform:translate(-50%,-100%) scale(1.08);opacity:1}20%{transform:translate(-50%,-100%) scale(1)}85%{opacity:1}100%{transform:translate(-50%,-100%) scale(1);opacity:0}}
-#tcimp{position:absolute;z-index:63;pointer-events:none;animation:tcpop 3s ease-out forwards;background:#fffbea;color:#2a1a08;border:3px solid #ffb02e;border-radius:18px;padding:8px 16px 10px;text-align:center;white-space:nowrap;box-shadow:0 6px 16px #0007}
-#tcimp:after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-11px;border:11px solid transparent;border-top:14px solid #ffb02e;border-bottom:0}
-#tcimp .t1{font:700 22px var(--sans)}#tcimp .t2{font:700 15px var(--sans);margin-top:2px;text-shadow:0 1px 0 #0008}#tcimp .bar{display:inline-flex;gap:3px;margin:0 6px;vertical-align:middle}#tcimp .bar i{width:16px;height:9px;border-radius:3px;background:#e8dcc0}#tcimp .bar i.on{background:#ff8a1f}`;document.head.appendChild(st)}
+/* 💥 팀 필살기: 화면 가운데 터지는 말풍선 (화면 전체는 그대로) */
+{const st=document.createElement('style');st.textContent=`@keyframes tcpop{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.12) rotate(3deg);opacity:1}22%{transform:translate(-50%,-50%) scale(1) rotate(0)}85%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.04);opacity:0}}
+#tcimp{position:absolute;left:50%;top:44%;width:500px;height:280px;z-index:63;pointer-events:none;animation:tcpop 3s ease-out forwards}
+#tcimp svg{position:absolute;inset:0;filter:drop-shadow(0 8px 14px #0008)}
+#tcimp .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a1500}
+#tcimp .t1{font:700 26px var(--sans)}#tcimp .t2{font:700 50px var(--sans);color:#d8340f;line-height:1.1;text-shadow:0 3px 0 #fff}
+#tcimp .t3{font:700 17px var(--sans);margin-top:4px;text-shadow:0 1px 0 #0008}#tcimp .bar{display:inline-flex;gap:4px;margin-top:6px}#tcimp .bar i{width:22px;height:11px;border-radius:4px;background:#f3d99a;border:1.5px solid #c98a1a}#tcimp .bar i.on{background:#ff6a1f;border-color:#a8360a}`;document.head.appendChild(st)}
 function tcImpact(ch,c,who,perf){const w=document.getElementById('wrap'),o=document.getElementById('tcimp');if(o)o.remove();
- const cvs=document.getElementById('c'),W=cvs?cvs.clientWidth:innerWidth,H=cvs?cvs.clientHeight:innerHeight;
- let x=(POST[0]-cam.cx)*cam.s+W/2,y=(POST[1]-140-cam.cy)*cam.s+H/2;x=Math.max(170,Math.min(W-170,x));y=Math.max(110,Math.min(H-40,y));
- const d=document.createElement('div');d.id='tcimp';d.style.left=x+'px';d.style.top=y+'px';
- d.innerHTML=`<div class="t1">${TCO[ch][0]} ${TCO[ch][1]}! ${c}명의 파워!${perf?' ✨':''}</div><div class="t2"><span class="bar">${[0,1,2,3,4].map(i=>`<i class="${i<Math.min(5,c)?'on':''}"></i>`).join('')}</span>${who.map(k=>`<span style="color:${PCOL[k]}">${nm(k)}</span>`).join(' · ')}</div>`;
+ const d=document.createElement('div');d.id='tcimp';const F={blast:['#fff3a8','#ff9a1f'],ice:['#e6f7ff','#5bb8ff'],fix:['#e9ffe8','#3fc06a'],shield:['#fff0f8','#e0559b']}[ch]||['#fff3a8','#ff9a1f'];
+ d.innerHTML=`<svg viewBox="0 0 500 280"><polygon points="250,10 276,40 315,15 330,41 374,31 367,63 424,55 413,81 459,86 422,111 478,121 443,140 478,159 422,169 459,194 413,199 424,225 367,217 374,249 330,239 315,265 276,240 250,270 223,248 185,265 175,232 126,249 123,223 76,225 99,195 41,194 65,171 22,159 71,140 22,121 65,109 41,86 99,85 76,55 123,57 126,31 175,48 185,15 223,32" fill="${F[0]}" stroke="${F[1]}" stroke-width="9" stroke-linejoin="round"/></svg><div class="in"><div class="t1">${TCO[ch][0]} ${TCO[ch][1]}!${perf?' ✨ 완벽!':''}</div><div class="t2">${c}명의 파워!</div>
+ <div class="bar">${[0,1,2,3,4].map(i=>`<i class="${i<Math.min(5,c)?'on':''}"></i>`).join('')}</div><div class="t3">${who.map(k=>`<span style="color:${PCOL[k]}">${nm(k)}</span>`).join(' · ')}</div></div>`;
  w.appendChild(d);setTimeout(()=>d.remove(),3100)}
 const _answer=answer;answer=function(k,Q,i,sec,lim,pad){const r=_answer(k,Q,i,sec,lim,pad);
  if(PH==4&&k=='tc'){r.wait=1.2;if(A2&&A2.tc&&S.q&&S.q.tc==A2.tc.n){MYTCA[A2.tc.n]=1;emit({t:'tca',n:A2.tc.n,ok:r.good?1:0})}say(r.good?'정답! 친구들을 기다려요':'아쉬워요! 친구들을 기다려요',2.5)}return r};
