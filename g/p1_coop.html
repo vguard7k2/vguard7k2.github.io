@@ -1983,20 +1983,17 @@ setInterval(()=>{const t=PH==4&&A2&&A2.tc&&S.state=='play'&&!S.catching?A2.tc:nu
   const re=document.getElementById('tcre');if(re)re.onclick=e=>{e.stopPropagation();tcOpenQ(t,left)};
   if(tcOpen!=t.n&&me&&!done&&left>2)tcOpenQ(t,left)}
  else{tcb.style.display='none';if(S.q&&S.q.k=='tc'&&!S.q.done)closeQ()}},150);
-/* 💥 팀 필살기 임팩트: 번쩍 + 흔들림 + 「n명의 파워!」 */
-{const st=document.createElement('style');st.textContent=`@keyframes tcpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.18);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.05);opacity:0}}
-@keyframes tcflash{0%{opacity:.85}100%{opacity:0}}@keyframes tcshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-7px,-4px)}80%{transform:translate(6px,5px)}}
-#tcimp{position:absolute;left:50%;top:42%;z-index:63;pointer-events:none;text-align:center;animation:tcpop 2.6s ease-out forwards;white-space:nowrap}
-#tcimp .t1{font:700 40px var(--sans);color:#fff;text-shadow:0 0 18px #ff8a3d,0 4px 0 #0008}#tcimp .t2{font:700 92px var(--sans);color:#ffd23d;-webkit-text-stroke:4px #8a2a0a;text-shadow:0 0 30px #ff5a1f,0 8px 0 #0009;line-height:1.1}
-#tcimp .t3{font:700 26px var(--sans);margin-top:6px;text-shadow:0 3px 0 #000a}#tcimp .bar{display:inline-flex;gap:6px;margin-top:10px}#tcimp .bar i{width:44px;height:18px;border-radius:6px;background:#ffffff33;border:2px solid #fff8}#tcimp .bar i.on{background:linear-gradient(#ffe27a,#ff7a1f);box-shadow:0 0 12px #ffb02e}
-#tcfl{position:absolute;inset:0;z-index:62;pointer-events:none;animation:tcflash .5s ease-out forwards}`;document.head.appendChild(st)}
-function tcImpact(ch,c,who,perf){const w=document.getElementById('wrap');for(const id of['tcimp','tcfl']){const o=document.getElementById(id);if(o)o.remove()}
- const fl=document.createElement('div');fl.id='tcfl';fl.style.background=ch=='ice'?'#bfe9ff':ch=='fix'?'#b8ffcf':'#fff3c4';w.appendChild(fl);
- const d=document.createElement('div');d.id='tcimp';const pw=Math.min(5,c);
- d.innerHTML=`<div class="t1">${TCO[ch][0]} ${TCO[ch][1]}${perf?' · ✨ 완벽!':''}</div><div class="t2">${c}명의 파워!</div><div class="bar">${[0,1,2,3,4].map(i=>`<i class="${i<pw?'on':''}"></i>`).join('')}</div><div style="font:700 22px var(--sans);color:#ffe3a1">파워 ${Math.min(100,c*20)}</div>
- <div class="t3">${who.map(k=>`<span style="color:${PCOL[k]}">${nm(k)}</span>`).join(' · ')}</div>`;w.appendChild(d);
- const cvs=document.getElementById('c');if(cvs){cvs.style.animation='none';void cvs.offsetWidth;cvs.style.animation='tcshake .45s linear 2'}
- setTimeout(()=>{d.remove();fl.remove()},2700)}
+/* 💥 팀 필살기: 학교 위에 말풍선 하나 (「n명의 파워!」) */
+{const st=document.createElement('style');st.textContent=`@keyframes tcpop{0%{transform:translate(-50%,-100%) scale(.4);opacity:0}12%{transform:translate(-50%,-100%) scale(1.08);opacity:1}20%{transform:translate(-50%,-100%) scale(1)}85%{opacity:1}100%{transform:translate(-50%,-100%) scale(1);opacity:0}}
+#tcimp{position:absolute;z-index:63;pointer-events:none;animation:tcpop 3s ease-out forwards;background:#fffbea;color:#2a1a08;border:3px solid #ffb02e;border-radius:18px;padding:8px 16px 10px;text-align:center;white-space:nowrap;box-shadow:0 6px 16px #0007}
+#tcimp:after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-11px;border:11px solid transparent;border-top:14px solid #ffb02e;border-bottom:0}
+#tcimp .t1{font:700 22px var(--sans)}#tcimp .t2{font:700 15px var(--sans);margin-top:2px;text-shadow:0 1px 0 #0008}#tcimp .bar{display:inline-flex;gap:3px;margin:0 6px;vertical-align:middle}#tcimp .bar i{width:16px;height:9px;border-radius:3px;background:#e8dcc0}#tcimp .bar i.on{background:#ff8a1f}`;document.head.appendChild(st)}
+function tcImpact(ch,c,who,perf){const w=document.getElementById('wrap'),o=document.getElementById('tcimp');if(o)o.remove();
+ const cvs=document.getElementById('c'),W=cvs?cvs.clientWidth:innerWidth,H=cvs?cvs.clientHeight:innerHeight;
+ let x=(POST[0]-cam.cx)*cam.s+W/2,y=(POST[1]-140-cam.cy)*cam.s+H/2;x=Math.max(170,Math.min(W-170,x));y=Math.max(110,Math.min(H-40,y));
+ const d=document.createElement('div');d.id='tcimp';d.style.left=x+'px';d.style.top=y+'px';
+ d.innerHTML=`<div class="t1">${TCO[ch][0]} ${TCO[ch][1]}! ${c}명의 파워!${perf?' ✨':''}</div><div class="t2"><span class="bar">${[0,1,2,3,4].map(i=>`<i class="${i<Math.min(5,c)?'on':''}"></i>`).join('')}</span>${who.map(k=>`<span style="color:${PCOL[k]}">${nm(k)}</span>`).join(' · ')}</div>`;
+ w.appendChild(d);setTimeout(()=>d.remove(),3100)}
 const _answer=answer;answer=function(k,Q,i,sec,lim,pad){const r=_answer(k,Q,i,sec,lim,pad);
  if(PH==4&&k=='tc'){r.wait=1.2;if(A2&&A2.tc&&S.q&&S.q.tc==A2.tc.n){MYTCA[A2.tc.n]=1;emit({t:'tca',n:A2.tc.n,ok:r.good?1:0})}say(r.good?'정답! 친구들을 기다려요':'아쉬워요! 친구들을 기다려요',2.5)}return r};
 /* 라운드 끝 → 정비 시간, 정비 끝 → 다음 라운드 (모든 노트북이 같은 걸음에서 똑같이 계산) */
